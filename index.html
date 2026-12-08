@@ -1278,15 +1278,10 @@ const CONFIG = {
   rushMaxHours: 14,        // longer jobs can't be promised for tomorrow
   roundTo: 0.50,           // round final price up to this step
   density: { PLA: 1.24, PETG: 1.27 },                    // g/cm³
-  gramsPerHour: { draft: 23, standard: 19.5, fine: 16 }, // throughput by layer height (0.24 / 0.20 / 0.16)
-  materialSpeed: { PLA: 1.0, PETG: 1.0 },                // same print time in PLA and PETG on these profiles
-  // Calibrated on a real job (backplate, lying flat):
-  // PLA 0.16 mm → 108 g, 6 h 49 min · 0.20 mm → 5 h 38 min in both PLA and PETG. 0.24 is extrapolated.
+  layerMm: { draft: 0.24, standard: 0.20, fine: 0.16 },  // layer height per finish
   infill: { standard: 0.15, strong: 0.40, solid: 1.0 },
-  shellMm: 0.9,            // average walls + top/bottom thickness, mm
-  supportDensity: 0.10,    // support volume fill (tree supports are sparse)
-  overhangNz: -0.85,       // downward faces flatter than ~30° from horizontal need support
-  warmupHours: 0.12,       // prep: heating, levelling (~7 min)
+  // Grams and print time come from the layer-by-layer estimator (PRINT, below), which copies the Bambu Studio preset.
+  overhangNz: -0.85,       // orientation choice: downward faces flatter than ~30° from horizontal need support
   bedMm: 256,              // largest piece: 256 × 256 × 256 mm
   maxFileMB: 25,           // keep ≤ 25: the order receiver (Apps Script) has a request size limit
   whatsapp: '353832059510',
@@ -1347,6 +1342,7 @@ async function handleFile(file) {
   clearModel();
   render();
 
+  loadClipper().catch(() => {});
   const isStep = ext === 'step' || ext === 'stp';
   if (isStep) setViewerMsg('<div class="spinner"></div><span>Reading your STEP file…<br>this can take a few seconds</span>');
 
@@ -1650,6 +1646,7 @@ function openEdgeCount(p) {
 function analyse() {
   const s = parseFloat($('units').value);
   state.analysis = analyseMesh(state.positions, s);
+  state.oriented = null; state.profiles = {};
   if (state.openEdges === undefined || state.lastPositions !== state.positions) {
     state.openEdges = openEdgeCount(state.positions);
     state.lastPositions = state.positions;
@@ -1681,6 +1678,417 @@ $('units').addEventListener('change', async () => {
   }
 });
 
+/* ---------- Print estimator (a small slicer) ----------
+   Mirrors João's Bambu Studio preset on the P2S ("0.16mm 15% infill", layer height set per quality).
+   Slices the oriented mesh into layers, builds the wall, solid and infill regions with polygon offsets
+   (ClipperLib, loaded on demand) and times every path with the printer's acceleration and corner limits.
+   Constants marked "fitted" were calibrated on five real Bambu Studio slices (Dec 2026): Xbox stand,
+   Sauron eyes ×2, Sauron tower, Pocket opener + peeler, QT50 battery box. Within about ±10% on all five. */
+const PRINT = {
+  wOuter: 0.42, wInner: 0.45, wSolid: 0.42, wTop: 0.42, wSparse: 0.45, wFirst: 0.5, wSupport: 0.42,
+  topLayers: 9, bottomLayers: 7,
+  vOuter: 60, vInner: 120, vSolid: 150, vTop: 150, vFirst: 50, vFirstInfill: 105, vSparseMax: 150,
+  overhang: [[0.5, 40], [0.75, 20], [1.0, 10]],          // overhang fraction above -> outer wall speed
+  acc: 4000, accOuter: 2000, accTop: 2000, accFirst: 500, jerk: 9,
+  maxFlow: { PLA: 12, PETG: 12 }, density: { PLA: 1.24, PETG: 1.27 },
+  minLayerTime: 8, minSpeed: 20, brimMm: 5,
+  supportNz: -0.7071, supportBed: 0.063, supportModel: 0.293, // fitted: support mm3 per mm3 of column
+  timeFactor: 1.20,   // fitted: travel, retractions and other moves not modelled
+  gyroidK: 27,        // fitted: gyroid speed (mm/s) per mm of line spacing
+  supportSpeed: 30,   // fitted: effective tree-support speed (mm/s)
+  prepHours: 7 / 60
+};
+const SC = 1000;      // clipper works in integer microns
+
+function cl() { return (typeof ClipperLib !== 'undefined') ? ClipperLib : globalThis.ClipperLib; }
+
+function offsetPaths(paths, deltaMm) {
+  if (!paths.length) return [];
+  const C = cl(), co = new C.ClipperOffset(2, 0.25 * SC), out = new C.Paths();
+  co.AddPaths(paths, C.JoinType.jtMiter, C.EndType.etClosedPolygon);
+  co.Execute(out, deltaMm * SC);
+  return out;
+}
+function boolPaths(a, b, type) {
+  const C = cl();
+  if (!a.length) return (type === C.ClipType.ctUnion) ? b.slice() : [];
+  if (!b.length) return (type === C.ClipType.ctIntersection) ? [] : a.slice();
+  const c = new C.Clipper(), out = new C.Paths();
+  c.AddPaths(a, C.PolyType.ptSubject, true); c.AddPaths(b, C.PolyType.ptClip, true);
+  c.Execute(type, out, C.PolyFillType.pftNonZero, C.PolyFillType.pftNonZero);
+  return out;
+}
+const inter = (a, b) => boolPaths(a, b, cl().ClipType.ctIntersection);
+const diff = (a, b) => boolPaths(a, b, cl().ClipType.ctDifference);
+function areaMm2(paths) { let s = 0; for (const p of paths) s += cl().Clipper.Area(p); return s / (SC * SC); }
+
+// time to run a closed polyline at speed v with acceleration a and corner speed limited by jerk
+function ringTime(path, v, a) {
+  const n = path.length; if (n < 3) return [0, 0];
+  const L = [], dx = [], dy = [];
+  for (let i = 0; i < n; i++) {
+    const p = path[i], q = path[(i + 1) % n];
+    const ex = (q.X - p.X) / SC, ey = (q.Y - p.Y) / SC, l = Math.hypot(ex, ey);
+    if (l > 1e-4) { L.push(l); dx.push(ex / l); dy.push(ey / l); }
+  }
+  const m = L.length; if (m < 3) return [0, 0];
+  const J = PRINT.jerk, vj = new Float64Array(m);
+  for (let i = 0; i < m; i++) {
+    const j = (i + 1) % m, c = Math.max(-1, Math.min(1, dx[i] * dx[j] + dy[i] * dy[j]));
+    const s = Math.sqrt(Math.max(0, (1 - c) / 2));          // sin(turn / 2)
+    vj[i] = s > 1e-6 ? Math.min(v, J / (2 * s)) : v;
+  }
+  let t = 0, len = 0;
+  for (let i = 0; i < m; i++) {
+    const vin = vj[(i + m - 1) % m], vout = vj[i], l = L[i];
+    let vp = Math.min(v, Math.sqrt(Math.max((2 * a * l + vin * vin + vout * vout) / 2, 1e-9)));
+    vp = Math.max(vp, Math.min(vin, vout));
+    const da = Math.max(vp * vp - vin * vin, 0) / (2 * a), dd = Math.max(vp * vp - vout * vout, 0) / (2 * a);
+    t += Math.max(vp - vin, 0) / a + Math.max(vp - vout, 0) / a + Math.max(l - da - dd, 0) / vp;
+    len += l;
+  }
+  return [t, len];
+}
+function ringsTime(paths, v, a) { let t = 0, l = 0; for (const p of paths) { const r = ringTime(p, v, a); t += r[0]; l += r[1]; } return [t, l]; }
+
+function lineTime(l, v, a) { return l >= v * v / a ? l / v + v / a : 2 * Math.sqrt(l / a); }
+// parallel lines (spacing sp, at 45 degrees) clipped to the region: total time and length
+function hatchTime(paths, sp, v, a) {
+  if (!paths.length) return [0, 0];
+  const r = Math.SQRT1_2, edges = [];
+  let y0 = Infinity, y1 = -Infinity;
+  for (const p of paths) for (let i = 0; i < p.length; i++) {
+    const A = p[i], B = p[(i + 1) % p.length];
+    const ax = (A.X + A.Y) * r / SC, ay = (A.Y - A.X) * r / SC, bx = (B.X + B.Y) * r / SC, by = (B.Y - B.X) * r / SC;
+    edges.push(ax, ay, bx, by); y0 = Math.min(y0, ay); y1 = Math.max(y1, ay);
+  }
+  let t = 0, len = 0;
+  for (let y = y0 + sp / 2; y < y1; y += sp) {
+    const xs = [];
+    for (let e = 0; e < edges.length; e += 4) {
+      const ay = edges[e + 1], by = edges[e + 3];
+      if ((ay <= y) !== (by <= y)) xs.push(edges[e] + (y - ay) / (by - ay) * (edges[e + 2] - edges[e]));
+    }
+    xs.sort((p, q) => p - q);
+    for (let k = 0; k + 1 < xs.length; k += 2) { const l = xs[k + 1] - xs[k]; if (l > 0.05) { t += lineTime(l, v, a); len += l; } }
+  }
+  return [t, len];
+}
+
+// slice the mesh into closed contours per layer (Clipper paths, solid side by mesh normals)
+function sliceLayers(pos, h) {
+  const nT = pos.length / 9, P = new Float64Array(pos.length);
+  let mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < pos.length; i += 3) for (let k = 0; k < 3; k++) { mn[k] = Math.min(mn[k], pos[i + k]); mx[k] = Math.max(mx[k], pos[i + k]); }
+  for (let i = 0; i < pos.length; i += 3) for (let k = 0; k < 3; k++) P[i + k] = pos[i + k] - mn[k];
+  const ext = [mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]];
+  const N = Math.max(1, Math.floor(ext[2] / h + 1e-6));
+  const zlo = new Float64Array(nT), zhi = new Float64Array(nT), nz = new Float64Array(nT), nxy = new Float64Array(nT * 2);
+  for (let t = 0; t < nT; t++) {
+    const o = t * 9;
+    const ux = P[o + 3] - P[o], uy = P[o + 4] - P[o + 1], uz = P[o + 5] - P[o + 2];
+    const vx = P[o + 6] - P[o], vy = P[o + 7] - P[o + 1], vz = P[o + 8] - P[o + 2];
+    const cx = uy * vz - uz * vy, cy = uz * vx - ux * vz, cz = ux * vy - uy * vx, l = Math.hypot(cx, cy, cz) || 1;
+    nz[t] = cz / l; nxy[2 * t] = cx / l; nxy[2 * t + 1] = cy / l;
+    zlo[t] = Math.min(P[o + 2], P[o + 5], P[o + 8]); zhi[t] = Math.max(P[o + 2], P[o + 5], P[o + 8]);
+  }
+  const order = Array.from({ length: nT }, (_, i) => i).sort((a, b) => zlo[a] - zlo[b]);
+  const layers = []; let ptr = 0, active = [];
+  const q = v => Math.round(v * 1e4);
+  for (let i = 0; i < N; i++) {
+    const z = (i + 0.5) * h;
+    while (ptr < nT && zlo[order[ptr]] < z) active.push(order[ptr++]);
+    active = active.filter(t => zhi[t] > z);
+    const segs = [], ovh = [0, 0, 0, 0];
+    for (const t of active) {
+      const o = t * 9, pts = [];
+      for (let e = 0; e < 3; e++) {
+        let a = o + e * 3, b = o + ((e + 1) % 3) * 3;
+        if (P[a + 2] > P[b + 2]) { const s = a; a = b; b = s; }
+        if (P[a + 2] < z && P[b + 2] > z) {
+          const f = (z - P[a + 2]) / (P[b + 2] - P[a + 2]);
+          pts.push(P[a] + f * (P[b] - P[a]), P[a + 1] + f * (P[b + 1] - P[a + 1]));
+        }
+      }
+      if (pts.length !== 4) continue;
+      let [x0, y0, x1, y1] = pts;
+      // solid on the left: outward normal must point to the right of the direction
+      if ((y1 - y0) * nxy[2 * t] - (x1 - x0) * nxy[2 * t + 1] < 0) { [x0, y0, x1, y1] = [x1, y1, x0, y0]; }
+      segs.push(x0, y0, x1, y1);
+      const sxy = Math.hypot(nxy[2 * t], nxy[2 * t + 1]), len = Math.hypot(x1 - x0, y1 - y0);
+      const frac = (nz[t] < 0 && sxy > 1e-9) ? h * (-nz[t]) / sxy / PRINT.wOuter : 0;
+      let c = 0; while (c < 3 && frac > PRINT.overhang[c][0]) c++;
+      ovh[c] += len;   // ovh[0]: normal speed, ovh[1..3]: slowed classes
+    }
+    layers.push({ poly: ringsToPoly(segs, q), ovh });
+  }
+  return { N, h, ext, P, layers };
+}
+
+// Chain slice segments into closed rings. Segments come oriented by the mesh normals (solid on the
+// left). Chaining ignores direction so flipped triangles don't break rings; gaps from missing
+// triangles are bridged to the nearest open end. Rings whose segments agree with the normals are
+// united by winding (overlapping bodies merge); if any ring has mixed normals, even-odd is used.
+function ringsToPoly(segs, q) {
+  const C = cl(), ns = segs.length / 4; if (!ns) return [];
+  const map = new Map(), used = new Uint8Array(ns);
+  const key = (s, e) => q(segs[4 * s + 2 * e]) + ',' + q(segs[4 * s + 2 * e + 1]);
+  for (let s = 0; s < ns; s++) for (let e = 0; e < 2; e++) { const k = key(s, e); const a = map.get(k); if (a) a.push(s, e); else map.set(k, [s, e]); }
+  const next = (k) => { const a = map.get(k); if (a) for (let i = 0; i < a.length; i += 2) if (!used[a[i]]) return [a[i], a[i + 1]]; return null; };
+  const closed = [], open = [];
+  for (let s0 = 0; s0 < ns; s0++) {
+    if (used[s0]) continue;
+    used[s0] = 1;
+    const fwd = [[segs[4 * s0], segs[4 * s0 + 1]], [segs[4 * s0 + 2], segs[4 * s0 + 3]]];
+    let agree = 1, n = 1;
+    const startKey = key(s0, 0);
+    let k = key(s0, 1), isClosed = false;
+    for (;;) {
+      if (k === startKey) { isClosed = true; break; }
+      const nx = next(k); if (!nx) break;
+      const [s, e] = nx; used[s] = 1; n++; agree += e === 0 ? 1 : -1;
+      const o = 1 - e; fwd.push([segs[4 * s + 2 * o], segs[4 * s + 2 * o + 1]]); k = key(s, o);
+    }
+    if (isClosed) { fwd.pop(); closed.push({ pts: fwd, agree, n }); continue; }
+    // extend backwards from the start
+    let kb = startKey; const back = [];
+    for (;;) {
+      const nx = next(kb); if (!nx) break;
+      const [s, e] = nx; used[s] = 1; n++; agree += e === 1 ? 1 : -1;
+      const o = 1 - e; back.push([segs[4 * s + 2 * o], segs[4 * s + 2 * o + 1]]); kb = key(s, o);
+    }
+    open.push({ pts: back.reverse().concat(fwd), agree, n });
+  }
+  // bridge open chains: join each end to the nearest open end (or its own start) within 5 mm
+  if (open.length && open.length <= 3000) {
+    const d2 = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2;
+    const alive = open.map(() => true);
+    for (let i = 0; i < open.length; i++) {
+      if (!alive[i]) continue;
+      alive[i] = false; const A = open[i];
+      for (;;) {
+        const end = A.pts[A.pts.length - 1];
+        let best = d2(end, A.pts[0]), bj = -1, brev = false;
+        for (let j = 0; j < open.length; j++) {
+          if (!alive[j]) continue;
+          const B = open[j], ds = d2(end, B.pts[0]), de = d2(end, B.pts[B.pts.length - 1]);
+          if (ds < best) { best = ds; bj = j; brev = false; }
+          if (de < best) { best = de; bj = j; brev = true; }
+        }
+        if (bj < 0 || best > 25) break;
+        const B = open[bj]; alive[bj] = false;
+        A.pts = A.pts.concat(brev ? B.pts.slice().reverse() : B.pts); A.agree += brev ? -B.agree : B.agree; A.n += B.n;
+      }
+      closed.push(A);
+    }
+  } else for (const A of open) closed.push(A);
+  const rings = [], trusted = closed.every(r => Math.abs(r.agree) >= 0.8 * r.n);
+  for (const r of closed) {
+    if (r.pts.length < 3) continue;
+    let path = r.pts.map(p => ({ X: Math.round(p[0] * SC), Y: Math.round(p[1] * SC) }));
+    if (trusted && r.agree < 0) path = path.reverse();
+    rings.push(path);
+  }
+  if (!rings.length) return [];
+  const c = new C.Clipper(), poly = new C.Paths(), ft = trusted ? C.PolyFillType.pftNonZero : C.PolyFillType.pftEvenOdd;
+  c.AddPaths(rings, C.PolyType.ptSubject, true);
+  c.Execute(C.ClipType.ctUnion, poly, ft, ft);
+  return C.Clipper.CleanPolygons(poly, 0.02 * SC);
+}
+
+// per-layer geometry and timings, independent of infill and quantity
+function buildLayers(sl, material) {
+  const { N, h, layers } = sl, cap = (v, w) => Math.min(v, (PRINT.maxFlow[material] || 12) / (w * h));
+  const wO = PRINT.wOuter, wI = PRINT.wInner;
+  const F = layers.map(L => offsetPaths(L.poly, -(wO + wI)));
+  // core = region covered by every layer from i - bottom to i + top (sparse-table intersection)
+  const W = PRINT.topLayers + PRINT.bottomLayers + 1;
+  let T = F, span = 1; const tables = [F];
+  while (span * 2 <= W) {
+    const nxt = []; for (let i = 0; i + span < T.length; i++) nxt.push(inter(T[i], T[i + span]));
+    T = nxt; span *= 2; tables.push(T);
+  }
+  const out = [];
+  for (let i = 0; i < N; i++) {
+    const L = layers[i], first = i === 0, rec = { t: 0, path: 0, sparseArea: 0, solidVol: 0 };
+    if (!L.poly.length) { out.push(rec); continue; }
+    const vO = first ? PRINT.vFirst : PRINT.vOuter, vI = first ? PRINT.vFirst : PRINT.vInner;
+    const aO = first ? PRINT.accFirst : PRINT.accOuter, a = first ? PRINT.accFirst : PRINT.acc;
+    // outer wall, with overhang slow-down shares from the mesh normals
+    const [tO, lO] = ringsTime(offsetPaths(L.poly, -wO / 2), cap(vO, wO), aO);
+    let tOut = tO;
+    const ovTot = L.ovh[0] + L.ovh[1] + L.ovh[2] + L.ovh[3];
+    if (ovTot > 0 && !first) for (let c = 1; c <= 3; c++) {
+      const v = Math.min(PRINT.overhang[c - 1][1], cap(vO, wO));
+      tOut += lO * L.ovh[c] / ovTot * Math.max(0, 1 / v - 1 / cap(vO, wO));
+    }
+    const [tI, lI] = ringsTime(offsetPaths(L.poly, -(wO + wI / 2)), cap(vI, wI), a);
+    rec.t += tOut + tI; rec.path += lO + lI;
+    const f = F[i];
+    const wallArea = areaMm2(L.poly) - areaMm2(f);
+    rec.solidVol += Math.max(0, wallArea) * h * (1 - (1 - Math.PI / 4) * h / wO);   // rounded line ends
+    if (!f.length) { out.push(rec); continue; }
+    let core = [];
+    const lo = i - PRINT.bottomLayers;
+    if (!first && lo >= 0 && i + PRINT.topLayers < N) {
+      const top = tables[tables.length - 1], s = 1 << (tables.length - 1);
+      core = inter(top[lo], top[lo + W - s]);
+    }
+    const solid = core.length ? diff(f, offsetPaths(core, 0.01)) : f;
+    const sparseArea = core.length ? areaMm2(f) - areaMm2(solid) : 0;
+    rec.sparseArea = Math.max(0, sparseArea);
+    rec.solidVol += areaMm2(solid) * h;
+    if (first) {
+      const [t1, l1] = hatchTime(solid, PRINT.wFirst, cap(PRINT.vFirstInfill, PRINT.wFirst), PRINT.accFirst);
+      rec.t += t1; rec.path += l1;
+    } else if (solid.length) {
+      const topR = i + 1 < N ? inter(diff(f, F[i + 1]), solid) : solid;
+      const internal = topR.length ? diff(solid, topR) : solid;
+      const [tT, lT] = hatchTime(topR, PRINT.wTop, cap(PRINT.vTop, PRINT.wTop), PRINT.accTop);
+      rec.t += tT; rec.path += lT;
+      let cur = offsetPaths(internal, -PRINT.wSolid / 2), n = 0;
+      while (cur.length && n < 2000) {
+        const [ts, ls] = ringsTime(cur, cap(PRINT.vSolid, PRINT.wSolid), a);
+        rec.t += ts; rec.path += ls; cur = offsetPaths(cur, -PRINT.wSolid); n++;
+      }
+    }
+    out.push(rec);
+  }
+  // brim: outer contours of the first layer, brimMm wide
+  let brim = 0;
+  for (const p of layers[0].poly) if (cl().Clipper.Area(p) > 0) brim += ringTime(p, PRINT.vFirst, PRINT.accFirst)[1];
+  return { layers: out, brimLen: brim * PRINT.brimMm / PRINT.wFirst, h };
+}
+
+// support volume (mm3, before infill) from 1 mm columns under down-facing surfaces
+function supportColumns(sl) {
+  const P = sl.P, nT = P.length / 9, cell = 1;
+  const nx = Math.ceil(sl.ext[0] / cell) + 1, ny = Math.ceil(sl.ext[1] / cell) + 1;
+  const cols = new Map();
+  for (let t = 0; t < nT; t++) {
+    const o = t * 9;
+    const x0 = P[o], y0 = P[o + 1], x1 = P[o + 3], y1 = P[o + 4], x2 = P[o + 6], y2 = P[o + 7];
+    const ux = x1 - x0, uy = y1 - y0, uz = P[o + 5] - P[o + 2], vx = x2 - x0, vy = y2 - y0, vz = P[o + 8] - P[o + 2];
+    const cx = uy * vz - uz * vy, cy = uz * vx - ux * vz, cz = ux * vy - uy * vx;
+    const len = Math.sqrt(cx * cx + cy * cy + cz * cz);
+    if (len <= 1e-12) continue;
+    const nzt = cz / len;
+    const dd = (y1 - y2) * (x0 - x2) + (x2 - x1) * (y0 - y2);
+    if (Math.abs(dd) < 1e-12) continue;
+    const i0 = Math.max(Math.ceil(Math.min(x0, x1, x2) / cell - 0.5), 0), i1 = Math.min(Math.floor(Math.max(x0, x1, x2) / cell - 0.5), nx - 1);
+    const j0 = Math.max(Math.ceil(Math.min(y0, y1, y2) / cell - 0.5), 0), j1 = Math.min(Math.floor(Math.max(y0, y1, y2) / cell - 0.5), ny - 1);
+    for (let i = i0; i <= i1; i++) {
+      const px = (i + 0.5) * cell;
+      for (let j = j0; j <= j1; j++) {
+        const py = (j + 0.5) * cell;
+        const l0 = ((y1 - y2) * (px - x2) + (x2 - x1) * (py - y2)) / dd;
+        const l1 = ((y2 - y0) * (px - x2) + (x0 - x2) * (py - y2)) / dd;
+        const l2 = 1 - l0 - l1;
+        if (l0 < 0 || l1 < 0 || l2 < 0) continue;
+        const zz = l0 * P[o + 2] + l1 * P[o + 5] + l2 * P[o + 8];
+        const k = i * ny + j;
+        let arr = cols.get(k); if (!arr) cols.set(k, arr = []);
+        arr.push(zz, nzt);
+      }
+    }
+  }
+  let bed = 0, model = 0;
+  const minGap = 2 * sl.h;
+  for (const arr of cols.values()) {
+    const idx = []; for (let m = 0; m < arr.length; m += 2) idx.push(m);
+    idx.sort((a, b) => arr[a] - arr[b] || arr[a + 1] - arr[b + 1]);
+    let top = 0, onModel = false;
+    for (const m of idx) {
+      const zz = arr[m], fz = arr[m + 1];
+      if (fz < 0) { if (fz < PRINT.supportNz && zz - top > minGap) { if (onModel) model += (zz - top) * cell * cell; else bed += (zz - top) * cell * cell; } }
+      else { top = zz; onModel = true; }
+    }
+  }
+  return PRINT.supportBed * bed + PRINT.supportModel * model;
+}
+
+// grams and hours for qty copies printed together on one plate
+function estimatePrint(built, supVol, infill, material, qty) {
+  const h = built.h, k = PRINT.timeFactor, L = built.layers, N = L.length;
+  const vg = Math.min(PRINT.vSparseMax, (PRINT.maxFlow[material] || 12) / (PRINT.wSparse * h), PRINT.gyroidK * PRINT.wSparse / infill);
+  const supPath = qty * supVol / (PRINT.wSupport * h), supLayer = supPath / N;
+  let t = 0, vol = 0;
+  for (let i = 0; i < N; i++) {
+    const r = L[i], sp = r.sparseArea * infill / PRINT.wSparse;
+    let tl = qty * (k * r.t + sp / vg) + supLayer / PRINT.supportSpeed;
+    if (i > 0) tl = Math.max(tl, Math.min(PRINT.minLayerTime, (qty * (r.path + sp) + supLayer) / PRINT.minSpeed));
+    t += tl; vol += r.solidVol + r.sparseArea * infill * h;
+  }
+  t += qty * built.brimLen / PRINT.vFirst;
+  const rho = PRINT.density[material] || 1.24;
+  const modelGrams = qty * vol * rho / 1000, supportGrams = qty * supVol * rho / 1000;
+  const modelHours = t / 3600;
+  return { modelGrams, supportGrams, grams: modelGrams + supportGrams, modelHours, hours: modelHours + PRINT.prepHours };
+}
+
+// qty copies: as many per plate as fit (with room for the brim), each plate printed together
+function estimateOrder(c, infill, material, qty) {
+  const built = c.built[PRINT.maxFlow[material] || 12], ext = c.sl.ext;
+  const foot = (ext[0] + 2 * PRINT.brimMm + 5) * (ext[1] + 2 * PRINT.brimMm + 5);
+  const perPlate = Math.max(1, Math.floor(CONFIG.bedMm * CONFIG.bedMm * 0.8 / foot));
+  const full = Math.floor(qty / perPlate), rest = qty % perPlate;
+  const add = (x, y, m) => ({ modelGrams: x.modelGrams + m * y.modelGrams, supportGrams: x.supportGrams + m * y.supportGrams,
+                              grams: x.grams + m * y.grams, modelHours: x.modelHours + m * y.modelHours, hours: x.hours + m * y.hours });
+  let r = { modelGrams: 0, supportGrams: 0, grams: 0, modelHours: 0, hours: 0 };
+  if (full) r = add(r, estimatePrint(built, c.sup, infill, material, perPlate), full);
+  if (rest) r = add(r, estimatePrint(built, c.sup, infill, material, rest), 1);
+  return r;
+}
+
+let clipperLoading = null;
+function loadClipper() {
+  if (typeof ClipperLib !== 'undefined' || globalThis.ClipperLib) return Promise.resolve();
+  return clipperLoading || (clipperLoading = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/clipper-lib@6.4.2/clipper.js';
+    s.onload = resolve;
+    s.onerror = () => { clipperLoading = null; reject(new Error('clipper')); };
+    document.head.appendChild(s);
+  }));
+}
+
+// Slices are cached per file, units and layer height (and flow limit): infill, material and quantity don't re-slice.
+// Returns null while the slice is being worked out; render() runs again when it's ready.
+function printEstimate(o) {
+  const h = CONFIG.layerMm[o.quality];
+  if (!state.oriented) {
+    const s = parseFloat($('units').value);
+    const r = rotated(state.positions, ORIENTS[state.analysis.orient].m);
+    for (let i = 0; i < r.length; i++) r[i] *= s;
+    state.oriented = r; state.profiles = {};
+  }
+  const c = state.profiles[h], fk = PRINT.maxFlow[o.material] || 12;
+  if (!c || !c.built[fk]) { scheduleSlice(h, fk); return null; }
+  return estimateOrder(c, CONFIG.infill[o.strength], o.material, o.qty);
+}
+
+function scheduleSlice(h, fk) {
+  const key = h + '|' + fk, pos = state.oriented;
+  if (state.slicing === key + '|' + state.file?.name) return;
+  state.slicing = key + '|' + state.file?.name;
+  setTimeout(async () => {
+    try {
+      await loadClipper();
+      if (state.oriented !== pos) return;
+      let c = state.profiles[h];
+      if (!c) { const sl = sliceLayers(pos, h); c = state.profiles[h] = { sl, sup: supportColumns(sl), built: {} }; }
+      const material = Object.keys(PRINT.maxFlow).find(m => PRINT.maxFlow[m] === fk) || 'PLA';
+      if (!c.built[fk]) c.built[fk] = buildLayers(c.sl, material);
+    } catch (err) {
+      console.error(err);
+      if (state.oriented === pos) state.manual = 'unreadable';
+    } finally {
+      state.slicing = null;
+    }
+    if (state.oriented === pos) render();
+  }, 30);
+}
+
 /* ---------- Pricing ---------- */
 function readOpts() {
   const fd = new FormData(form);
@@ -1692,14 +2100,13 @@ function readOpts() {
 }
 
 function computeQuote(a, o) {
-  const shell = Math.min(a.volume, a.area * CONFIG.shellMm);
-  const part = shell + Math.max(0, a.volume - shell) * CONFIG.infill[o.strength];
-  const supportVol = a.support * CONFIG.supportDensity;   // printed whenever the part needs them
-  const neededSupportGrams = supportVol / 1000 * CONFIG.density[o.material];
-  const gramsEach = (part + supportVol) / 1000 * CONFIG.density[o.material];
-  const supportGramsEach = supportVol / 1000 * CONFIG.density[o.material];
-  const grams = gramsEach * o.qty;
-  const hours = CONFIG.warmupHours + grams / (CONFIG.gramsPerHour[o.quality] * CONFIG.materialSpeed[o.material]);
+  const e = printEstimate(o);                     // sliced with João's Bambu Studio preset; supports included
+  if (!e) return null;                            // still slicing
+  const gramsEach = e.grams / o.qty;
+  const supportGramsEach = e.supportGrams / o.qty;
+  const neededSupportGrams = supportGramsEach;
+  const grams = e.grams;
+  const hours = e.hours;                          // printing + ~7 min prep per plate
   const material = grams * CONFIG.perGram;
   const machine = hours * CONFIG.perHour;
   const setup = CONFIG.baseFee + CONFIG.perPiece * o.qty;
@@ -1762,6 +2169,14 @@ function render() {
 
   const q = computeQuote(state.analysis, o);
   state.quote = q;
+  if (!q) {
+    amount.textContent = '…'; amount.classList.remove('manual');
+    $('pbLabel').textContent = o.qty > 1 ? `Your price · ${o.qty} pieces` : 'Your price';
+    $('pbMeta').textContent = 'Working out the print time…';
+    $('pbBreak').hidden = true; $('pbNote').textContent = '';
+    btn.textContent = 'Order →'; btn.disabled = true;
+    return;
+  }
   if (state.tracked !== state.file) { state.tracked = state.file; track('view_quote', { currency: 'EUR', value: q.total }); }
   $('rushSmall').textContent = q.rushFree ? 'included' : `+€${CONFIG.rushFee} · if capacity`;
   $('postSmall').textContent = `all Ireland · +€${q.shippingFee}`;
