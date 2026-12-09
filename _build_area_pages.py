@@ -88,7 +88,7 @@ PAGES = [
         "body": f"Upload your file and see the price in seconds. We print it in Cork and post it to any address with an Eircode — {POST_SMALL} for small parts, {POST_LARGE} for bigger ones. No account needed.",
         "intro_title": "Online 3D printing, priced on the spot",
         "intro": [
-            "Drop your file into the quote tool and the price appears as soon as it loads. Pick PLA or PETG, a colour and a strength, and the price updates as you go. Postage is added before you order, so there are no surprises at the end.",
+            "Drop your file into the quote tool and the price appears as soon as it loads. Pick PLA, PETG or flexible TPU, a colour and a strength, and the price updates as you go. Postage is added before you order, so there are no surprises at the end.",
             "Every file is checked by a person before it prints. If something needs fixing, we tell you before anything happens. You pay by Revolut or bank transfer once we confirm the order.",
         ],
         "uses": [
@@ -246,7 +246,7 @@ PAGES = [
             delivery_faq("Waterford"),
             postage_faq("Waterford"),
             collect_faq("Waterford"),
-            ("PLA or PETG?", "PLA suits most things: clean finish and accurate, for indoor parts, prototypes and models. PETG is stronger and handles heat better, for parts under stress or outdoors. PETG is +€1 per order."),
+            ("PLA, PETG or TPU?", "PLA suits most things: clean finish and accurate, for indoor parts, prototypes and models. PETG is stronger and handles heat better, for parts under stress or outdoors. TPU is flexible, for anything that needs to bend, grip or absorb knocks. PETG is +€1 per order, TPU +€2."),
             FILES_FAQ,
             NOFILE_FAQ,
         ],
@@ -292,7 +292,7 @@ PAGES = [
         "body": f"Upload your file and see the price in seconds. We print it in Cork and post it anywhere in County Wexford — Wexford town, Gorey, Enniscorthy, New Ross: {POST_SMALL} for small parts, {POST_LARGE} for bigger ones.",
         "intro_title": "One price to post, from Gorey to Rosslare",
         "intro": [
-            "Upload an STL, 3MF, OBJ or STEP file, choose PLA or PETG and a colour, and the price updates as you go. Postage is added before you order and costs the same to every address in the county.",
+            "Upload an STL, 3MF, OBJ or STEP file, choose PLA, PETG or flexible TPU and a colour, and the price updates as you go. Postage is added before you order and costs the same to every address in the county.",
             "Standard prints are ready in 2–3 days, or the next day if you choose it (included for prints under 4 hours). An Post usually delivers to Wexford the next working day. A person checks every file before it prints.",
         ],
         "uses": [
@@ -563,7 +563,7 @@ def build_page(p):
       <span class="section-num">02</span>
       <h2 class="section-label">What people get printed</h2>
     </div>
-    <p class="section-sub">PLA and PETG, in white, black, grey and natural. Other colours on request.</p>
+    <p class="section-sub">PLA and PETG in white, black, grey and natural. Flexible TPU in black and purple. Other colours and carbon fibre on request.</p>
   </div>
   <div class="cards3">
 {uses}

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>3D Please — Cork City 3D Printing</title>
-<meta name="description" content="Local 3D printing in Cork City. Upload your STL, 3MF or OBJ and get an instant price. PLA and PETG. Collect in Cork or get it posted anywhere in Ireland.">
+<meta name="description" content="Local 3D printing in Cork City. Upload your STL, 3MF or OBJ and get an instant price. PLA, PETG and flexible TPU. Collect in Cork or get it posted anywhere in Ireland.">
 <meta name="keywords" content="3D printing Cork, 3D print Cork City, instant 3D printing quote Cork, STL printing Ireland">
 <meta property="og:title" content="3D Please — Cork City 3D Printing">
 <meta property="og:description" content="Upload your file, see your price instantly. Collect in Cork City or we post it anywhere in Ireland.">
@@ -662,7 +662,8 @@ nav {
 .price-features li::before { content: '✓'; color: var(--accent); font-size: 12px; flex-shrink: 0; font-weight: 600; }
 
 /* MATERIALS */
-.materials-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 0 64px 64px; }
+.materials-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding: 0 64px 64px; }
+@media (max-width: 1200px) and (min-width: 901px) { .materials-grid { grid-template-columns: repeat(2, 1fr); } }
 .mat-cell {
   background: var(--paper); border: 1px solid var(--border-soft);
   border-radius: 14px; padding: 24px; transition: all 0.2s;
@@ -838,6 +839,7 @@ footer { background: var(--surface); padding: 56px 64px 32px; border-top: 1px so
               <div class="seg" role="radiogroup" aria-label="Material">
                 <input type="radio" name="material" id="m-pla" value="PLA" checked><label for="m-pla">PLA<small>included</small></label>
                 <input type="radio" name="material" id="m-petg" value="PETG"><label for="m-petg">PETG<small>+€1</small></label>
+                <input type="radio" name="material" id="m-tpu" value="TPU"><label for="m-tpu">TPU<small>flexible · +€2</small></label>
               </div>
             </div>
             <div>
@@ -852,11 +854,13 @@ footer { background: var(--surface); padding: 56px 64px 32px; border-top: 1px so
             <div class="full">
               <span class="opt-label">Colour</span>
               <div class="swatches" role="radiogroup" aria-label="Colour">
-                <span class="swatch"><input type="radio" name="colour" id="c-black" value="Black" checked><label for="c-black"><span class="chip" style="background:#232226"></span>Black</label></span>
-                <span class="swatch"><input type="radio" name="colour" id="c-white" value="White"><label for="c-white"><span class="chip" style="background:#f7f6f2"></span>White</label></span>
-                <span class="swatch"><input type="radio" name="colour" id="c-grey" value="Grey"><label for="c-grey"><span class="chip" style="background:#8f8c86"></span>Grey</label></span>
-                <span class="swatch"><input type="radio" name="colour" id="c-natural" value="Natural"><label for="c-natural"><span class="chip" style="background:#ebe1c8"></span>Natural</label></span>
+                <span class="swatch" data-mats="PLA PETG TPU"><input type="radio" name="colour" id="c-black" value="Black" checked><label for="c-black"><span class="chip" style="background:#232226"></span>Black</label></span>
+                <span class="swatch" data-mats="PLA PETG"><input type="radio" name="colour" id="c-white" value="White"><label for="c-white"><span class="chip" style="background:#f7f6f2"></span>White</label></span>
+                <span class="swatch" data-mats="PLA PETG"><input type="radio" name="colour" id="c-grey" value="Grey"><label for="c-grey"><span class="chip" style="background:#8f8c86"></span>Grey</label></span>
+                <span class="swatch" data-mats="PLA PETG"><input type="radio" name="colour" id="c-natural" value="Natural"><label for="c-natural"><span class="chip" style="background:#ebe1c8"></span>Natural</label></span>
+                <span class="swatch" data-mats="TPU" hidden><input type="radio" name="colour" id="c-purple" value="Purple" disabled><label for="c-purple"><span class="chip" style="background:#6b3fa0"></span>Purple</label></span>
               </div>
+              <p class="opt-sub" id="tpuNote" hidden>TPU is rubbery and bends back into shape: grips, bumpers, seals, cases. Black or purple.</p>
             </div>
 
             <div class="full">
@@ -1161,9 +1165,15 @@ footer { background: var(--surface); padding: 56px 64px 32px; border-top: 1px so
       <span class="mat-tag">+€1 flat</span>
     </div>
     <div class="mat-cell">
-      <div class="mat-name">Colours</div>
-      <span class="mat-best">Both materials</span>
-      <p class="mat-desc">White, black, grey, and natural always in stock. Other colours on request — 1–2 day lead time for filament sourcing.</p>
+      <div class="mat-name">TPU</div>
+      <span class="mat-best">Flexible parts</span>
+      <p class="mat-desc">Rubbery and tough, it bends and springs back. For grips, bumpers, feet, seals and protective cases. In stock in black and purple.</p>
+      <span class="mat-tag">+€2 flat</span>
+    </div>
+    <div class="mat-cell">
+      <div class="mat-name">On request</div>
+      <span class="mat-best">Colours &amp; carbon fibre</span>
+      <p class="mat-desc">PLA and PETG in white, black, grey and natural are in stock. Other colours, and PET-CF (carbon fibre) for stiff, heat-resistant parts, are ordered in for your job: a few extra days, priced by hand.</p>
       <span class="mat-tag">Ask us</span>
     </div>
   </div>
@@ -1187,8 +1197,12 @@ footer { background: var(--surface); padding: 56px 64px 32px; border-top: 1px so
       <p>Most everyday parts already exist as free models on <a href="https://www.printables.com/" target="_blank" rel="noopener">Printables</a>, <a href="https://makerworld.com/" target="_blank" rel="noopener">MakerWorld</a> or <a href="https://www.thingiverse.com/" target="_blank" rel="noopener">Thingiverse</a>. If you need something designed from scratch, <a href="https://wa.me/353832059510?text=Hi%2C%20I%20need%20a%203D%20model%20designed%20%E2%80%94%20can%20you%20recommend%20a%20designer%3F" target="_blank" rel="noopener">message us</a> and we'll recommend a designer we trust.</p>
     </details>
     <details>
-      <summary>PLA or PETG?</summary>
-      <p>PLA suits most things: clean finish and accurate, for indoor parts, prototypes and models. PETG is stronger and handles heat better, for parts under stress or in warmer places. PETG is +€1 per order.</p>
+      <summary>PLA, PETG or TPU?</summary>
+      <p>PLA suits most things: clean finish and accurate, for indoor parts, prototypes and models. PETG is stronger and handles heat better, for parts under stress or in warmer places. TPU is flexible, for anything that needs to bend, grip or absorb knocks. PETG is +€1 per order, TPU +€2. TPU prints slower, so its printer time is longer.</p>
+    </details>
+    <details>
+      <summary>Can you print carbon fibre or other colours?</summary>
+      <p>Yes, on request. We order PET-CF (carbon fibre) or the colour you need for your job, so it takes a few extra days and we price it by hand. Upload your file and say what you need in the notes, or <a href="https://wa.me/353832059510" target="_blank" rel="noopener">message us on WhatsApp</a>.</p>
     </details>
     <details>
       <summary>Is the instant price the final price?</summary>
@@ -1271,13 +1285,14 @@ const CONFIG = {
   perPiece: 0.50,          // € per piece: removal, clean-up, bagging
   perGram: 0.05,           // € per gram, supports included (~2× filament cost incl. waste)
   perHour: 0.80,           // € per printer hour (power + wear + the printer being busy) — raise first when there's a queue
-  minPrice: 6.00,          // € minimum order (before PETG / next-day extras)
+  minPrice: 6.00,          // € minimum order (before PETG / TPU / next-day extras)
   petgFlat: 1.00,          // € flat per order (glue stick, slower print)
+  tpuFlat: 2.00,           // € flat per order (dearer filament, drying, slower loading); its slow speed is in the printer time
   rushFee: 3.00,           // € next day, only for jobs longer than rushFreeHours
   rushFreeHours: 4,        // next day included for prints up to this long
   rushMaxHours: 14,        // longer jobs can't be promised for tomorrow
   roundTo: 0.50,           // round final price up to this step
-  density: { PLA: 1.24, PETG: 1.27 },                    // g/cm³
+  density: { PLA: 1.24, PETG: 1.27, TPU: 1.21 },         // g/cm³
   layerMm: { draft: 0.24, standard: 0.20, fine: 0.16 },  // layer height per finish
   infill: { standard: 0.15, strong: 0.40, solid: 1.0 },
   // Grams and print time come from the layer-by-layer estimator (PRINT, below), which copies the Bambu Studio preset.
@@ -1291,7 +1306,7 @@ const LABELS = {
   strength: { standard: 'Standard · 15%', strong: 'Strong · 40%', solid: 'Solid · 100%' },
   finish: { draft: 'Draft · 0.24 mm', standard: 'Standard · 0.20 mm', fine: 'Fine · 0.16 mm' }
 };
-const COLOURS = { Black: 0x3a393e, White: 0xf2f0ea, Grey: 0x9a968f, Natural: 0xe6dcc2 };
+const COLOURS = { Black: 0x3a393e, White: 0xf2f0ea, Grey: 0x9a968f, Natural: 0xe6dcc2, Purple: 0x6b3fa0 };
 
 /* ---------- DOM ---------- */
 const $ = id => document.getElementById(id);
@@ -1690,7 +1705,7 @@ const PRINT = {
   vOuter: 60, vInner: 120, vSolid: 150, vTop: 150, vFirst: 50, vFirstInfill: 105, vSparseMax: 150,
   overhang: [[0.5, 40], [0.75, 20], [1.0, 10]],          // overhang fraction above -> outer wall speed
   acc: 4000, accOuter: 2000, accTop: 2000, accFirst: 500, jerk: 9,
-  maxFlow: { PLA: 12, PETG: 12 }, density: { PLA: 1.24, PETG: 1.27 },
+  maxFlow: { PLA: 12, PETG: 12, TPU: 3.2 }, density: { PLA: 1.24, PETG: 1.27, TPU: 1.21 },   // TPU: Bambu Studio "Generic TPU" max volumetric speed
   minLayerTime: 8, minSpeed: 20, brimMm: 5,
   supportNz: -0.7071, supportBed: 0.063, supportModel: 0.293, // fitted: support mm3 per mm3 of column
   timeFactor: 1.20,   // fitted: travel, retractions and other moves not modelled
@@ -2113,16 +2128,17 @@ function computeQuote(a, o) {
   const raw = setup + material + machine;
   const topUp = Math.max(0, CONFIG.minPrice - raw);
   const petg = o.material === 'PETG' ? CONFIG.petgFlat : 0;
+  const tpu = o.material === 'TPU' ? CONFIG.tpuFlat : 0;
   const rushAllowed = hours <= CONFIG.rushMaxHours;
   const rushFree = hours <= CONFIG.rushFreeHours;
   const rush = o.rush && rushAllowed && !rushFree ? CONFIG.rushFee : 0;
-  const pre = raw + topUp + petg + rush;
+  const pre = raw + topUp + petg + tpu + rush;
   const printTotal = Math.ceil(pre / CONFIG.roundTo - 1e-9) * CONFIG.roundTo;
   const S = CONFIG.shipping;
   const smallParcel = grams <= S.smallMaxGrams && Math.max(...a.size) <= S.smallMaxSideMm;
   const shippingFee = smallParcel ? S.small : S.large;
   const shipping = o.post ? shippingFee : 0;
-  return { gramsEach, supportGramsEach, neededSupportGrams, grams, hours, setup, material, machine, topUp, petg, rush, rushAllowed, rushFree,
+  return { gramsEach, supportGramsEach, neededSupportGrams, grams, hours, setup, material, machine, topUp, petg, tpu, rush, rushAllowed, rushFree,
            rounding: printTotal - pre, printTotal, smallParcel, shippingFee, shipping, total: printTotal + shipping };
 }
 
@@ -2201,6 +2217,7 @@ function render() {
     ? [[`Print · ${g} g · ${fmtHours(q.hours)} <span style="opacity:.7">(minimum order)</span>`, CONFIG.minPrice]]
     : [[o.qty > 1 ? `Setup & handling · ${o.qty} pieces` : 'Setup & handling', q.setup], [`Material · ${g} g`, q.material], [`Printer time · ${fmtHours(q.hours)}`, q.machine]];
   if (q.petg) rows.push(['PETG', q.petg]);
+  if (q.tpu) rows.push(['TPU', q.tpu]);
   if (q.rush) rows.push(['Next day', q.rush]);
   else if (o.rush && q.rushFree) rows.push(['Next day · included', 0]);
   if (q.rounding > 0.004) rows.push(['Rounded up', q.rounding]);
@@ -2214,10 +2231,27 @@ function render() {
   btn.disabled = false;
 }
 
+// Each colour swatch lists the materials it's stocked in (data-mats); TPU is black or purple only.
+function syncColours() {
+  const mat = new FormData(form).get('material');
+  let picked = null;
+  form.querySelectorAll('.swatch[data-mats]').forEach(sw => {
+    const ok = sw.dataset.mats.split(' ').includes(mat), input = sw.querySelector('input');
+    sw.hidden = !ok; input.disabled = !ok;
+    if (!ok && input.checked) input.checked = false;
+    if (ok && input.checked) picked = input;
+  });
+  if (!picked) { $('c-black').checked = true; setModelColour('Black'); }
+  $('tpuNote').hidden = mat !== 'TPU';
+}
+
 form.addEventListener('change', e => {
+  if (e.target.name === 'material') syncColours();
   if (e.target.name === 'colour') setModelColour(e.target.value);
   render();
 });
+syncColours();
+window.addEventListener('pageshow', syncColours);   // browsers can restore TPU after back/reload
 $('qty').addEventListener('input', render);
 $('qtyMinus').addEventListener('click', () => { $('qty').value = Math.max(1, (parseInt($('qty').value, 10) || 1) - 1); render(); });
 $('qtyPlus').addEventListener('click', () => { $('qty').value = Math.min(100, (parseInt($('qty').value, 10) || 1) + 1); render(); });
