@@ -1697,20 +1697,32 @@ $('units').addEventListener('change', async () => {
    Mirrors João's Bambu Studio preset on the P2S ("0.16mm 15% infill", layer height set per quality).
    Slices the oriented mesh into layers, builds the wall, solid and infill regions with polygon offsets
    (ClipperLib, loaded on demand) and times every path with the printer's acceleration and corner limits.
-   Constants marked "fitted" were calibrated on five real Bambu Studio slices (Dec 2026): Xbox stand,
-   Sauron eyes ×2, Sauron tower, Pocket opener + peeler, QT50 battery box. Within about ±10% on all five. */
+   v4 (10 Dec 2026): infill in thin walls (anchored short moves), bridges, organic tree supports per overhang
+   island and travel per island per layer. Constants marked "fitted" were calibrated on five real Bambu Studio
+   slices: Xbox stand, Sauron eyes ×2, Sauron tower, QT50 battery box with name, keypad part (the last with
+   Bambu's time per line type). Within ±5% on all five. */
 const PRINT = {
-  wOuter: 0.42, wInner: 0.45, wSolid: 0.42, wTop: 0.42, wSparse: 0.45, wFirst: 0.5, wSupport: 0.42,
+  wOuter: 0.42, wInner: 0.45, wSolid: 0.42, wTop: 0.42, wSparse: 0.45, wFirst: 0.5, wSupport: 0.42, wBridge: 0.42,
   topLayers: 9, bottomLayers: 7,
-  vOuter: 60, vInner: 120, vSolid: 150, vTop: 150, vFirst: 50, vFirstInfill: 105, vSparseMax: 150,
+  vOuter: 60, vInner: 120, vSolid: 150, vTop: 150, vFirst: 50, vFirstInfill: 105, vSparseMax: 150, vBridge: 50,
   overhang: [[0.5, 40], [0.75, 20], [1.0, 10]],          // overhang fraction above -> outer wall speed
   acc: 4000, accOuter: 2000, accTop: 2000, accFirst: 500, jerk: 9,
   maxFlow: { PLA: 12, PETG: 12, TPU: 3.2 }, density: { PLA: 1.24, PETG: 1.27, TPU: 1.21 },   // TPU: Bambu Studio "Generic TPU" max volumetric speed
   minLayerTime: 8, minSpeed: 20, brimMm: 5,
-  supportNz: -0.7071, supportBed: 0.063, supportModel: 0.293, // fitted: support mm3 per mm3 of column
-  timeFactor: 1.20,   // fitted: travel, retractions and other moves not modelled
-  gyroidK: 27,        // fitted: gyroid speed (mm/s) per mm of line spacing
-  supportSpeed: 30,   // fitted: effective tree-support speed (mm/s)
+  gyroidK: 27,          // fitted: gyroid speed (mm/s) per mm of line spacing
+  anchor: { 0.15: 1.58, 0.4: 0 },   // fitted: infill anchor per line end (mm), at most the region's outline
+  accSparse: 5800,      // fitted: effective acceleration on short infill moves (mm/s2)
+  supNz: -0.966,        // Bambu threshold 15°: flat overhangs get tips, interface and a trunk
+  supNzCol: -0.866,     // steeper overhangs (up to 30°) still add support columns from the bed
+  supArea: 0.24,        // fitted: mm3 per mm2 of flat overhang (tips + interface)
+  supTrunk: 4.8,        // fitted: mm3 per mm of trunk height
+  supCol: 0.10,         // fitted: mm3 per mm3 of column from the bed under 30° overhangs
+  supTrunkArea: 150,    // overhang area (mm2) per trunk, for counting trunks per layer (travel)
+  supMinArea: 5,        // Bambu drops very small overhangs (mm2)
+  supportSpeed: 30.9,   // fitted: effective support speed (mm/s of 0.42 mm line)
+  islandSec: 1.45,      // fitted: travel, retraction and wipe per part island per layer (s)
+  trunkSec: 0.195,      // fitted: same per support trunk per layer (s)
+  timeFactor: 1.013,    // fitted: other unmodelled moves on walls and solid
   prepHours: 7 / 60
 };
 const SC = 1000;      // clipper works in integer microns
@@ -1912,24 +1924,51 @@ function ringsToPoly(segs, q) {
 }
 
 // per-layer geometry and timings, independent of infill and quantity
+// parallel lines at angle (45° or 135°), spacing sp, clipped to the region: list of segment lengths
+function hatchSegs(paths, sp, ang) {
+  if (!paths.length) return [];
+  const r = Math.SQRT1_2, sg = ang ? -1 : 1, edges = [];
+  let y0 = Infinity, y1 = -Infinity;
+  for (const p of paths) for (let i = 0; i < p.length; i++) {
+    const A = p[i], B = p[(i + 1) % p.length];
+    const ax = (A.X + sg * A.Y) * r / SC, ay = (A.Y * sg - A.X) * r / SC, bx = (B.X + sg * B.Y) * r / SC, by = (B.Y * sg - B.X) * r / SC;
+    edges.push(ax, ay, bx, by); y0 = Math.min(y0, ay); y1 = Math.max(y1, ay);
+  }
+  const out = [];
+  for (let y = y0 + sp / 2; y < y1; y += sp) {
+    const xs = [];
+    for (let e = 0; e < edges.length; e += 4) {
+      const ay = edges[e + 1], by = edges[e + 3];
+      if ((ay <= y) !== (by <= y)) xs.push(edges[e] + (y - ay) / (by - ay) * (edges[e + 2] - edges[e]));
+    }
+    xs.sort((p, q) => p - q);
+    for (let k = 0; k + 1 < xs.length; k += 2) { const l = xs[k + 1] - xs[k]; if (l > 0.05) out.push(l); }
+  }
+  return out;
+}
+function perimMm(paths) { let s = 0; for (const p of paths) for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; s += Math.hypot(b.X - a.X, b.Y - a.Y); } return s / SC; }
+function countIslands(poly) { let n = 0; for (const p of poly) if (cl().Clipper.Area(p) > 0) n++; return n; }
+
 function buildLayers(sl, material) {
   const { N, h, layers } = sl, cap = (v, w) => Math.min(v, (PRINT.maxFlow[material] || 12) / (w * h));
-  const wO = PRINT.wOuter, wI = PRINT.wInner;
+  const wO = PRINT.wOuter, wI = PRINT.wInner, wS = PRINT.wSparse;
   const F = layers.map(L => offsetPaths(L.poly, -(wO + wI)));
-  // core = region covered by every layer from i - bottom to i + top (sparse-table intersection)
   const W = PRINT.topLayers + PRINT.bottomLayers + 1;
   let T = F, span = 1; const tables = [F];
   while (span * 2 <= W) {
     const nxt = []; for (let i = 0; i + span < T.length; i++) nxt.push(inter(T[i], T[i + span]));
     T = nxt; span *= 2; tables.push(T);
   }
+  const infills = [...new Set(Object.values(CONFIG.infill))];
   const out = [];
   for (let i = 0; i < N; i++) {
-    const L = layers[i], first = i === 0, rec = { t: 0, path: 0, sparseArea: 0, solidVol: 0 };
+    const L = layers[i], first = i === 0;
+    const rec = { t: 0, path: 0, solidVol: 0, isl: 0, tBridge: 0, bridgeVol: 0, sp: {} };
+    for (const f of infills) rec.sp[f] = { t: 0, vol: 0, path: 0, n: 0, raw: 0, area: 0 };
     if (!L.poly.length) { out.push(rec); continue; }
+    rec.isl = countIslands(L.poly);
     const vO = first ? PRINT.vFirst : PRINT.vOuter, vI = first ? PRINT.vFirst : PRINT.vInner;
     const aO = first ? PRINT.accFirst : PRINT.accOuter, a = first ? PRINT.accFirst : PRINT.acc;
-    // outer wall, with overhang slow-down shares from the mesh normals
     const [tO, lO] = ringsTime(offsetPaths(L.poly, -wO / 2), cap(vO, wO), aO);
     let tOut = tO;
     const ovTot = L.ovh[0] + L.ovh[1] + L.ovh[2] + L.ovh[3];
@@ -1941,7 +1980,7 @@ function buildLayers(sl, material) {
     rec.t += tOut + tI; rec.path += lO + lI;
     const f = F[i];
     const wallArea = areaMm2(L.poly) - areaMm2(f);
-    rec.solidVol += Math.max(0, wallArea) * h * (1 - (1 - Math.PI / 4) * h / wO);   // rounded line ends
+    rec.solidVol += Math.max(0, wallArea) * h * (1 - (1 - Math.PI / 4) * h / wO);
     if (!f.length) { out.push(rec); continue; }
     let core = [];
     const lo = i - PRINT.bottomLayers;
@@ -1949,16 +1988,36 @@ function buildLayers(sl, material) {
       const top = tables[tables.length - 1], s = 1 << (tables.length - 1);
       core = inter(top[lo], top[lo + W - s]);
     }
-    const solid = core.length ? diff(f, offsetPaths(core, 0.01)) : f;
-    const sparseArea = core.length ? areaMm2(f) - areaMm2(solid) : 0;
-    rec.sparseArea = Math.max(0, sparseArea);
-    rec.solidVol += areaMm2(solid) * h;
+    const coreR = core.length ? offsetPaths(core, 0.01) : [];
+    const solid = core.length ? diff(f, coreR) : f;
+    const sparse = core.length ? inter(f, coreR) : [];
+    // sparse infill for each strength: 45°/135° lines at the infill spacing, each line end anchored along the walls;
+    // short pieces (narrow strips inside thin walls) run accel-limited
+    if (sparse.length) for (const fi of infills) {
+      const sp = wS / fi, vg = Math.min(PRINT.vSparseMax, cap(PRINT.vSparseMax, wS), PRINT.gyroidK * wS / fi);
+      const segs = hatchSegs(sparse, sp, i & 1), per = perimMm(sparse);
+      let anc = fi >= 0.99 ? 0 : Math.min(PRINT.anchor[fi] ?? 0, sp * Math.SQRT1_2);
+      if (segs.length && 2 * segs.length * anc > per) anc = per / (2 * segs.length);
+      const tAnc = anc > 0 ? 2 * lineTime(anc, vg, PRINT.accSparse) : 0;
+      let t = 0, len = 0, nSeg = 0, raw = 0;
+      for (const l of segs) { t += lineTime(l, vg, PRINT.accSparse) + tAnc; len += l + 2 * anc; nSeg++; raw += l; }
+      rec.sp[fi] = { t, vol: len * wS * h, path: len, n: nSeg, raw, area: areaMm2(sparse), per };
+    }
     if (first) {
       const [t1, l1] = hatchTime(solid, PRINT.wFirst, cap(PRINT.vFirstInfill, PRINT.wFirst), PRINT.accFirst);
-      rec.t += t1; rec.path += l1;
+      rec.t += t1; rec.path += l1; rec.solidVol += areaMm2(solid) * h;
     } else if (solid.length) {
-      const topR = i + 1 < N ? inter(diff(f, F[i + 1]), solid) : solid;
-      const internal = topR.length ? diff(solid, topR) : solid;
+      rec.solidVol += areaMm2(solid) * h;
+      // bridges: solid with nothing of the model under it
+      const br = inter(diff(solid, layers[i - 1].poly), solid);
+      const brA = br.length ? areaMm2(br) : 0;
+      let rest = solid;
+      if (brA > 1) {
+        const [tb, lb] = hatchTime(br, PRINT.wBridge, cap(PRINT.vBridge, PRINT.wBridge), PRINT.acc);
+        rec.tBridge += tb; rec.bridgeVol += lb * PRINT.wBridge * h; rest = diff(solid, br);
+      }
+      const topR = i + 1 < N ? inter(diff(f, F[i + 1]), rest) : rest;
+      const internal = topR.length ? diff(rest, topR) : rest;
       const [tT, lT] = hatchTime(topR, PRINT.wTop, cap(PRINT.vTop, PRINT.wTop), PRINT.accTop);
       rec.t += tT; rec.path += lT;
       let cur = offsetPaths(internal, -PRINT.wSolid / 2), n = 0;
@@ -1969,17 +2028,17 @@ function buildLayers(sl, material) {
     }
     out.push(rec);
   }
-  // brim: outer contours of the first layer, brimMm wide
   let brim = 0;
   for (const p of layers[0].poly) if (cl().Clipper.Area(p) > 0) brim += ringTime(p, PRINT.vFirst, PRINT.accFirst)[1];
   return { layers: out, brimLen: brim * PRINT.brimMm / PRINT.wFirst, h };
 }
 
-// support volume (mm3, before infill) from 1 mm columns under down-facing surfaces
+// Organic tree supports: overhang islands (faces flatter than the threshold), each fed by trunks that reach
+// the bed when the island is near the part's outline (or has nothing under it), else rest on the model.
 function supportColumns(sl) {
-  const P = sl.P, nT = P.length / 9, cell = 1;
+  const P = sl.P, nT = P.length / 9, cell = 1, h = sl.h;
   const nx = Math.ceil(sl.ext[0] / cell) + 1, ny = Math.ceil(sl.ext[1] / cell) + 1;
-  const cols = new Map();
+  const cols = new Map(), occ = new Uint8Array(nx * ny);
   for (let t = 0; t < nT; t++) {
     const o = t * 9;
     const x0 = P[o], y0 = P[o + 1], x1 = P[o + 3], y1 = P[o + 4], x2 = P[o + 6], y2 = P[o + 7];
@@ -2001,44 +2060,92 @@ function supportColumns(sl) {
         const l2 = 1 - l0 - l1;
         if (l0 < 0 || l1 < 0 || l2 < 0) continue;
         const zz = l0 * P[o + 2] + l1 * P[o + 5] + l2 * P[o + 8];
-        const k = i * ny + j;
+        const k = i * ny + j; occ[k] = 1;
         let arr = cols.get(k); if (!arr) cols.set(k, arr = []);
         arr.push(zz, nzt);
       }
     }
   }
-  let bed = 0, model = 0;
-  const minGap = 2 * sl.h;
-  for (const arr of cols.values()) {
-    const idx = []; for (let m = 0; m < arr.length; m += 2) idx.push(m);
-    idx.sort((a, b) => arr[a] - arr[b] || arr[a + 1] - arr[b + 1]);
-    let top = 0, onModel = false;
-    for (const m of idx) {
-      const zz = arr[m], fz = arr[m + 1];
-      if (fz < 0) { if (fz < PRINT.supportNz && zz - top > minGap) { if (onModel) model += (zz - top) * cell * cell; else bed += (zz - top) * cell * cell; } }
-      else { top = zz; onModel = true; }
+  // overhang islands for a slope threshold: 8-connected cells at about the same height
+  const minGap = 2 * h;
+  function islandsFor(thr) {
+    const cells = new Map();
+    for (const [k, arr] of cols) {
+      const idx = []; for (let m = 0; m < arr.length; m += 2) idx.push(m);
+      idx.sort((a, b) => arr[a] - arr[b] || arr[a + 1] - arr[b + 1]);
+      let top = 0, onModel = false;
+      for (const m of idx) {
+        const zz = arr[m], fz = arr[m + 1];
+        if (fz < 0) { if (fz < thr && zz - top > minGap) { let c = cells.get(k); if (!c) cells.set(k, c = []); c.push(zz, top, onModel ? 1 : 0); } }
+        else { top = zz; onModel = true; }
+      }
     }
+    const seen = new Set(), out = [];
+    const key = (k, n) => k * 64 + n;
+    for (const [k, arr] of cells) for (let n = 0; n < arr.length; n += 3) {
+      if (seen.has(key(k, n))) continue;
+      const st = [[k, n]]; seen.add(key(k, n));
+      let A = 0, zs = 0, zb = 0, open = 0, col = 0; const members = [];
+      while (st.length) {
+        const [kk, nn] = st.pop(), a = cells.get(kk), z = a[nn];
+        A++; zs += z; zb += a[nn + 1]; open += a[nn + 2] ? 0 : 1; members.push(kk); col += z;
+        const ci = Math.floor(kk / ny), cj = kk % ny;
+        for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
+          if (!di && !dj) continue; const ni = ci + di, nj = cj + dj;
+          if (ni < 0 || nj < 0 || ni >= nx || nj >= ny) continue;
+          const k2 = ni * ny + nj, b = cells.get(k2); if (!b) continue;
+          for (let m = 0; m < b.length; m += 3) if (!seen.has(key(k2, m)) && Math.abs(b[m] - z) < 1.5) { seen.add(key(k2, m)); st.push([k2, m]); }
+        }
+      }
+      if (A * cell * cell < PRINT.supMinArea) continue;
+      const z = zs / A, base = zb / A;
+      // organic trees leave sideways to the bed unless the space under the overhang is closed in by the part
+      const li = Math.max(0, Math.min(sl.N - 1, Math.floor(z / h) - 2));
+      const outer = sl.layers[li].poly.filter(p => cl().Clipper.Area(p) > 0);
+      let inside = 0, tested = 0;
+      for (let m = 0; m < members.length; m += Math.max(1, Math.floor(members.length / 15))) {
+        const kk = members[m], pt = { X: Math.round((Math.floor(kk / ny) + 0.5) * cell * SC), Y: Math.round((kk % ny + 0.5) * cell * SC) };
+        tested++; for (const p of outer) if (cl().Clipper.PointInPolygon(pt, p) !== 0) { inside++; break; }
+      }
+      const toBed = open > A / 2 || inside <= tested / 2;
+      out.push({ A: A * cell * cell, z, from: toBed ? 0 : base, col: toBed ? col * cell * cell : (z - base) * A * cell * cell });
+    }
+    return out;
   }
-  return PRINT.supportBed * bed + PRINT.supportModel * model;
+  const isl15 = islandsFor(PRINT.supNz), isl30 = islandsFor(PRINT.supNzCol);
+  // volume: tips and interface per mm2 of flat overhang + trunk per mm of height + column share for steeper overhangs
+  let vol = 0; const N = sl.N, trunks = new Float32Array(N);
+  for (const s of isl15) {
+    const H = Math.max(0, s.z - s.from);
+    vol += PRINT.supArea * s.A + PRINT.supTrunk * H;
+    const n = 1 + s.A / PRINT.supTrunkArea;
+    const l0 = Math.max(0, Math.floor(s.from / h)), l1 = Math.min(N - 1, Math.floor(s.z / h));
+    for (let l = l0; l <= l1; l++) trunks[l] += n;
+  }
+  for (const s of isl30) if (s.from === 0) vol += PRINT.supCol * s.col;
+  return { vol, trunks, islands: isl15 };
 }
 
 // grams and hours for qty copies printed together on one plate
-function estimatePrint(built, supVol, infill, material, qty) {
+function estimatePrint(built, sup, infill, material, qty) {
   const h = built.h, k = PRINT.timeFactor, L = built.layers, N = L.length;
-  const vg = Math.min(PRINT.vSparseMax, (PRINT.maxFlow[material] || 12) / (PRINT.wSparse * h), PRINT.gyroidK * PRINT.wSparse / infill);
-  const supPath = qty * supVol / (PRINT.wSupport * h), supLayer = supPath / N;
-  let t = 0, vol = 0;
+  const supPath = qty * sup.vol / (PRINT.wSupport * h);
+  const supT = supPath / PRINT.supportSpeed;
+  let t = 0, vol = 0, tTr = 0;
   for (let i = 0; i < N; i++) {
-    const r = L[i], sp = r.sparseArea * infill / PRINT.wSparse;
-    let tl = qty * (k * r.t + sp / vg) + supLayer / PRINT.supportSpeed;
-    if (i > 0) tl = Math.max(tl, Math.min(PRINT.minLayerTime, (qty * (r.path + sp) + supLayer) / PRINT.minSpeed));
-    t += tl; vol += r.solidVol + r.sparseArea * infill * h;
+    const r = L[i], s = r.sp[infill] || { t: 0, vol: 0, path: 0 };
+    const tIsl = qty * (r.isl * PRINT.islandSec + (sup.trunks[i] || 0) * PRINT.trunkSec);
+    const tl0 = qty * (k * r.t + s.t + r.tBridge) + tIsl;
+    let tl = tl0;
+    if (i > 0) tl = Math.max(tl, Math.min(PRINT.minLayerTime, qty * (r.path + s.path) / PRINT.minSpeed));
+    t += tl; tTr += tIsl;
+    vol += r.solidVol + s.vol;
   }
-  t += qty * built.brimLen / PRINT.vFirst;
+  t += supT + qty * built.brimLen / PRINT.vFirst;
   const rho = PRINT.density[material] || 1.24;
-  const modelGrams = qty * vol * rho / 1000, supportGrams = qty * supVol * rho / 1000;
+  const modelGrams = qty * vol * rho / 1000, supportGrams = qty * sup.vol * rho / 1000;
   const modelHours = t / 3600;
-  return { modelGrams, supportGrams, grams: modelGrams + supportGrams, modelHours, hours: modelHours + PRINT.prepHours };
+  return { modelGrams, supportGrams, grams: modelGrams + supportGrams, modelHours, hours: modelHours + PRINT.prepHours, tSup: supT, tTravel: tTr };
 }
 
 // qty copies: as many per plate as fit (with room for the brim), each plate printed together
