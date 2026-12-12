@@ -305,6 +305,18 @@ nav {
   font-family: var(--sans); font-size: 12.5px; color: var(--accent-text);
   text-decoration: underline; text-underline-offset: 3px;
 }
+.file-actions { display: flex; gap: 14px; flex-shrink: 0; }
+.parts { margin-top: 10px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--paper); }
+.part { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px; padding: 7px 6px 7px 12px; border-top: 1px solid var(--border-soft); }
+.part:first-child { border-top: none; }
+.part-name { font-size: 13px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.part-sub { display: block; font-family: var(--mono); font-size: 10.5px; font-weight: 400; color: var(--muted); }
+.part.bad .part-sub { color: var(--accent-text); }
+.part .stepper { height: 32px; border-radius: 8px; }
+.part .stepper button { width: 28px; font-size: 16px; }
+.part .stepper input { width: 30px; font-size: 13px; }
+.part-x { width: 28px; height: 28px; border: none; border-radius: 6px; background: none; cursor: pointer; font-size: 18px; line-height: 1; color: var(--muted); }
+.part-x:hover { background: var(--paper-warm); color: var(--ink); }
 .specs {
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
   font-family: var(--mono); font-size: 11px; color: var(--muted);
@@ -786,12 +798,12 @@ footer { background: var(--surface); padding: 56px 64px 32px; border-top: 1px so
         <!-- STEP 1: upload -->
         <div id="uploadStep">
           <label class="dropzone" id="dropzone" for="fileInput" tabindex="0">
-            <input type="file" id="fileInput" accept=".stl,.3mf,.obj,.step,.stp" hidden>
+            <input type="file" id="fileInput" accept=".stl,.3mf,.obj,.step,.stp" multiple hidden>
             <span class="dz-icon" aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m6 10 6-6 6 6"/><path d="M4 20h16"/></svg>
             </span>
             <span class="dz-title">Drop your 3D file here</span>
-            <span class="dz-sub">or tap to choose<br>STL · 3MF · OBJ · STEP — up to 25 MB</span>
+            <span class="dz-sub">or tap to choose · several parts welcome<br>STL · 3MF · OBJ · STEP — up to 25 MB</span>
           </label>
           <div class="dz-points"><span>Price in seconds</span><span>Checked by a person</span><span>Revolut or bank transfer</span></div>
           <div class="phone-path">
@@ -819,8 +831,13 @@ footer { background: var(--surface); padding: 56px 64px 32px; border-top: 1px so
           </div>
           <div class="file-row">
             <span class="file-name" id="fileName">—</span>
-            <button type="button" class="link-btn" id="changeFile">Change file</button>
+            <span class="file-actions">
+              <button type="button" class="link-btn" id="addPart" hidden>+ Add a part</button>
+              <button type="button" class="link-btn" id="changeFile">Change file</button>
+            </span>
           </div>
+          <input type="file" id="addInput" accept=".stl,.3mf,.obj,.step,.stp" multiple hidden>
+          <div class="parts" id="partsList" hidden></div>
           <div class="specs" id="specs" hidden>
             <span id="dims">—</span>
             <span>·</span>
@@ -842,7 +859,7 @@ footer { background: var(--surface); padding: 56px 64px 32px; border-top: 1px so
                 <input type="radio" name="material" id="m-tpu" value="TPU"><label for="m-tpu">TPU<small>flexible · +€2</small></label>
               </div>
             </div>
-            <div>
+            <div id="qtyField">
               <span class="opt-label">Quantity</span>
               <div class="stepper">
                 <button type="button" id="qtyMinus" aria-label="Fewer">−</button>
@@ -1316,7 +1333,7 @@ if (previewMode) $('previewStrip').hidden = false;
 document.querySelectorAll('.js-ship-small').forEach(el => { el.textContent = CONFIG.shipping.small; });
 document.querySelectorAll('.js-ship-large').forEach(el => { el.textContent = CONFIG.shipping.large; });
 
-const state = { file: null, ext: '', positions: null, analysis: null, manual: null, quote: null };
+const state = { file: null, ext: '', positions: null, analysis: null, manual: null, quote: null, more: [], qty: 1 };   // the first part lives in state itself; more = extra parts
 const track = (name, params) => { try { if (typeof gtag === 'function') gtag('event', name, params || {}); } catch (e) {} };
 // Returning customers: prefill name and contact from this browser only
 try {
@@ -1330,12 +1347,31 @@ try {
 /* ---------- File intake ---------- */
 ['dragenter', 'dragover'].forEach(ev => dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.add('drag'); }));
 ['dragleave', 'drop'].forEach(ev => dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.remove('drag'); }));
-dropzone.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) handleFile(f); });
+dropzone.addEventListener('drop', e => { intake([...e.dataTransfer.files]); });
 dropzone.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); } });
 window.addEventListener('dragover', e => e.preventDefault());
 window.addEventListener('drop', e => e.preventDefault());
-fileInput.addEventListener('change', () => { const f = fileInput.files[0]; if (f) handleFile(f); fileInput.value = ''; });
+fileInput.addEventListener('change', () => { const fs = [...fileInput.files]; fileInput.value = ''; intake(fs); });
 $('changeFile').addEventListener('click', () => fileInput.click());
+$('addPart').addEventListener('click', () => $('addInput').click());
+$('addInput').addEventListener('change', () => { const fs = [...$('addInput').files]; $('addInput').value = ''; addParts(fs); });
+
+// One or several files: the first becomes the order's first part, the rest are added to it.
+async function intake(files) {
+  if (!files.length) return;
+  const [first, ...rest] = files;
+  await handleFile(first);
+  if (!rest.length) return;
+  if (state.analysis) await addParts(rest);
+  else showUploadError('We couldn\'t read your first file, so we can\'t add the others to it here. Send this one, and send the rest on WhatsApp or email.');
+}
+
+function fileProblem(file) {
+  const ext = (file.name.split('.').pop() || '').toLowerCase();
+  if (!['stl', '3mf', 'obj', 'step', 'stp'].includes(ext)) return `${file.name}: that file type isn't supported. Use STL, 3MF, OBJ or STEP.`;
+  if (file.size > CONFIG.maxFileMB * 1024 * 1024) return `${file.name} is over ${CONFIG.maxFileMB} MB. Send it on WhatsApp or email instead.`;
+  return null;
+}
 
 async function handleFile(file) {
   const ext = (file.name.split('.').pop() || '').toLowerCase();
@@ -1345,8 +1381,9 @@ async function handleFile(file) {
   if (file.size > CONFIG.maxFileMB * 1024 * 1024) {
     showUploadError(`That file is over ${CONFIG.maxFileMB} MB. Send it on WhatsApp or email instead.`); return;
   }
-  Object.assign(state, { file, ext, positions: null, analysis: null, manual: null, quote: null });
+  Object.assign(state, { file, ext, positions: null, analysis: null, manual: null, quote: null, more: [], qty: 1, partErr: null });
   $('uploadError')?.remove();
+  renderParts();
   $('uploadStep').hidden = true;
   form.hidden = false;
   $('fileName').textContent = file.name;
@@ -1378,6 +1415,7 @@ async function handleFile(file) {
       setViewerMsg('<span style="font-size:28px">?</span><span>We couldn\'t read this file automatically.<br>Send it anyway — we\'ll check it and quote by hand.</span>');
     }
   }
+  renderParts();
   render();
 }
 
@@ -1658,16 +1696,21 @@ function openEdgeCount(p) {
   return open;
 }
 
-function analyse() {
+// Size, best way up and print-area check for one part (the first part is state itself)
+function analysePart(p) {
   const s = parseFloat($('units').value);
-  state.analysis = analyseMesh(state.positions, s);
-  state.oriented = null; state.profiles = {};
-  if (state.openEdges === undefined || state.lastPositions !== state.positions) {
-    state.openEdges = openEdgeCount(state.positions);
-    state.lastPositions = state.positions;
+  p.analysis = analyseMesh(p.positions, s);
+  p.oriented = null; p.profiles = {}; p.box = null;
+  if (p.openEdges === undefined || p.lastPositions !== p.positions) {
+    p.openEdges = openEdgeCount(p.positions);
+    p.lastPositions = p.positions;
   }
+  p.manual = Math.max(...p.analysis.size) > CONFIG.bedMm ? 'too_big' : null;
+}
+
+function analyse() {
+  analysePart(state);
   const a = state.analysis;
-  state.manual = Math.max(...a.size) > CONFIG.bedMm ? 'too_big' : null;
 
   $('specs').hidden = false;
   $('dims').textContent = a.size.map(v => v < 10 ? v.toFixed(1) : Math.round(v)).join(' × ') + ' mm';
@@ -1686,6 +1729,11 @@ function analyse() {
 }
 $('units').addEventListener('change', async () => {
   if (!state.positions) return;
+  if (isMulti()) {
+    for (const p of allParts()) if (p.positions) analysePart(p);
+    renderParts(); render(); showLayout();
+    return;
+  }
   analyse(); render();
   if (state.analysis.orient !== state.shownOrient) {
     state.shownOrient = state.analysis.orient;
@@ -2177,44 +2225,55 @@ function loadClipper() {
 // Slices are cached per file, units and layer height (and flow limit): infill, material and quantity don't re-slice.
 // Returns null while the slice is being worked out; render() runs again when it's ready.
 function printEstimate(o) {
-  const h = CONFIG.layerMm[o.quality];
-  if (!state.oriented) {
-    const s = parseFloat($('units').value);
-    const r = rotated(state.positions, ORIENTS[state.analysis.orient].m);
-    for (let i = 0; i < r.length; i++) r[i] *= s;
-    state.oriented = r; state.profiles = {};
-  }
-  const c = state.profiles[h], fk = PRINT.maxFlow[o.material] || 12;
-  if (!c || !c.built[fk]) { scheduleSlice(h, fk); return null; }
-  return estimateOrder(c, CONFIG.infill[o.strength], o.material, o.qty);
+  const c = partProfile(state, o);
+  return c ? estimateOrder(c, CONFIG.infill[o.strength], o.material, o.qty) : null;
 }
 
-function scheduleSlice(h, fk) {
-  const key = h + '|' + fk, pos = state.oriented;
-  if (state.slicing === key + '|' + state.file?.name) return;
-  state.slicing = key + '|' + state.file?.name;
+// The part turned its best way up, in mm, with its bounding box
+function ensureOriented(p) {
+  if (p.oriented) return;
+  const s = parseFloat($('units').value);
+  const r = rotated(p.positions, ORIENTS[p.analysis.orient].m);
+  const mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < r.length; i++) { const v = r[i] *= s, k = i % 3; if (v < mn[k]) mn[k] = v; if (v > mx[k]) mx[k] = v; }
+  p.oriented = r; p.profiles = {}; p.box = { mn, mx };
+}
+
+// Slice of one part at this finish and material, or null while it's being worked out
+function partProfile(p, o) {
+  const h = CONFIG.layerMm[o.quality];
+  ensureOriented(p);
+  const c = p.profiles[h], fk = PRINT.maxFlow[o.material] || 12;
+  if (!c || !c.built[fk]) { scheduleSlice(p, h, fk); return null; }
+  return c;
+}
+
+function scheduleSlice(p, h, fk) {
+  const key = h + '|' + fk, pos = p.oriented;
+  if (p.slicing === key + '|' + p.file?.name) return;
+  p.slicing = key + '|' + p.file?.name;
   setTimeout(async () => {
     try {
       await loadClipper();
-      if (state.oriented !== pos) return;
-      let c = state.profiles[h];
-      if (!c) { const sl = sliceLayers(pos, h); c = state.profiles[h] = { sl, sup: supportColumns(sl), built: {} }; }
+      if (p.oriented !== pos) return;
+      let c = p.profiles[h];
+      if (!c) { const sl = sliceLayers(pos, h); c = p.profiles[h] = { sl, sup: supportColumns(sl), built: {} }; }
       const material = Object.keys(PRINT.maxFlow).find(m => PRINT.maxFlow[m] === fk) || 'PLA';
       if (!c.built[fk]) c.built[fk] = buildLayers(c.sl, material);
     } catch (err) {
       console.error(err);
-      if (state.oriented === pos) state.manual = 'unreadable';
+      if (p.oriented === pos) p.manual = 'unreadable';
     } finally {
-      state.slicing = null;
+      p.slicing = null;
     }
-    if (state.oriented === pos) render();
+    if (p.oriented === pos) render();
   }, 30);
 }
 
 /* ---------- Pricing ---------- */
 function readOpts() {
   const fd = new FormData(form);
-  const qty = Math.min(100, Math.max(1, parseInt($('qty').value, 10) || 1));
+  const qty = isMulti() ? totalPieces() : Math.min(100, Math.max(1, parseInt($('qty').value, 10) || 1));
   return { material: fd.get('material'), colour: fd.get('colour'), strength: fd.get('strength'),
            quality: fd.get('quality'), rush: fd.get('when') === 'rush', removeSupports: fd.get('supportRemoval') !== 'leave',
            timelapse: fd.get('timelapse') === 'yes', shareOk: fd.get('timelapse') === 'yes' && $('shareOk').checked, qty,
@@ -2222,10 +2281,11 @@ function readOpts() {
 }
 
 function computeQuote(a, o) {
-  const e = printEstimate(o);                     // sliced with João's Bambu Studio preset; supports included
+  const multi = isMulti();
+  const e = multi ? multiEstimate(o) : printEstimate(o);   // sliced with João's Bambu Studio preset; supports included
   if (!e) return null;                            // still slicing
   const gramsEach = e.grams / o.qty;
-  const supportGramsEach = e.supportGrams / o.qty;
+  const supportGramsEach = multi ? e.supportEach : e.supportGrams / o.qty;
   const neededSupportGrams = supportGramsEach;
   const grams = e.grams;
   const hours = e.hours;                          // printing + ~7 min prep per plate
@@ -2242,11 +2302,12 @@ function computeQuote(a, o) {
   const pre = raw + topUp + petg + tpu + rush;
   const printTotal = Math.ceil(pre / CONFIG.roundTo - 1e-9) * CONFIG.roundTo;
   const S = CONFIG.shipping;
-  const smallParcel = grams <= S.smallMaxGrams && Math.max(...a.size) <= S.smallMaxSideMm;
+  const maxSide = multi ? Math.max(...allParts().map(p => Math.max(...p.analysis.size))) : Math.max(...a.size);
+  const smallParcel = grams <= S.smallMaxGrams && maxSide <= S.smallMaxSideMm;
   const shippingFee = smallParcel ? S.small : S.large;
   const shipping = o.post ? shippingFee : 0;
   return { gramsEach, supportGramsEach, neededSupportGrams, grams, hours, setup, material, machine, topUp, petg, tpu, rush, rushAllowed, rushFree,
-           rounding: printTotal - pre, printTotal, smallParcel, shippingFee, shipping, total: printTotal + shipping };
+           rounding: printTotal - pre, printTotal, smallParcel, shippingFee, shipping, total: printTotal + shipping, plates: e.plates || 0 };
 }
 
 const eur = v => '€' + v.toFixed(2);
@@ -2269,13 +2330,22 @@ function render() {
     : 'Pick up in Cork City centre. We send the exact address when it\'s ready.';
   $('postSmall').textContent = `all Ireland · from €${CONFIG.shipping.small}`;
 
-  if (state.manual) {
-    if (state.tracked !== state.file) { state.tracked = state.file; track('view_quote', { manual: state.manual }); }
+  if (isMulti() && state.more.some(p => !p.analysis)) {
+    amount.textContent = '…'; amount.classList.remove('manual');
+    $('pbLabel').textContent = 'Your price';
+    $('pbMeta').textContent = 'Reading your files…';
+    $('pbBreak').hidden = true; $('pbNote').textContent = '';
+    btn.textContent = 'Order →'; btn.disabled = true;
+    return;
+  }
+  const manual = orderManual();
+  if (manual) {
+    if (state.tracked !== state.file) { state.tracked = state.file; track('view_quote', { manual }); }
     state.quote = null;
     amount.textContent = 'Quoted by hand';
     amount.classList.add('manual');
     $('pbLabel').textContent = 'Your price';
-    $('pbMeta').textContent = { step: 'STEP files are checked by a person', unreadable: 'We\'ll open it in our slicer', too_big: 'Needs splitting into parts' }[state.manual];
+    $('pbMeta').textContent = { step: 'STEP files are checked by a person', unreadable: 'We\'ll open it in our slicer', too_big: 'Needs splitting into parts' }[manual];
     $('pbBreak').hidden = true;
     $('pbNote').textContent = 'Send it with your options and we\'ll reply with a fixed price, usually within a few hours.' +
       (o.post ? ` Postage is €${CONFIG.shipping.small} or €${CONFIG.shipping.large} depending on size.` : '');
@@ -2318,7 +2388,8 @@ function render() {
   $('supportNote').textContent = o.removeSupports
     ? 'We snap them off and clean the contact points before it goes out.'
     : 'Handy for delicate parts or if you\'d rather do it yourself. Same price.';
-  $('pbMeta').textContent = `≈ ${Math.max(1, Math.round(q.grams))} g · ≈ ${fmtHours(q.hours)} printing · ${sup}`;
+  const plates = isMulti() ? ` · ${q.plates} plate${q.plates === 1 ? '' : 's'}` : '';
+  $('pbMeta').textContent = `≈ ${Math.max(1, Math.round(q.grams))} g · ≈ ${fmtHours(q.hours)} printing${plates} · ${sup}`;
   const g = Math.max(1, Math.round(q.grams));
   const rows = q.topUp > 0.004
     ? [[`Print · ${g} g · ${fmtHours(q.hours)} <span style="opacity:.7">(minimum order)</span>`, CONFIG.minPrice]]
@@ -2482,23 +2553,366 @@ function startPrintReveal(mesh, size) {
   };
 }
 
-function setModelColour(name) { if (V?.mesh) V.mesh.material.color.setHex(COLOURS[name]); }
+function setModelColour(name) { if (V?.mesh) V.mesh.traverse(o => { if (o.isMesh) o.material.color.setHex(COLOURS[name]); }); }
+
+/* ---------- Several parts in one order ----------
+   The first part is `state` itself; extra parts are objects with the same fields in state.more.
+   All parts share material, colour, strength and finish. Each has its own quantity.
+   Pieces are laid out on 256 mm plates (MaxRects, 90° turns allowed, brim + 5 mm gap around each),
+   each plate is timed as one print (shared layers, one prep), and the order is sent as one 3MF
+   with every piece already placed, so it opens in Bambu Studio ready to slice. */
+const isMulti = () => state.more.length > 0;
+const allParts = () => [state, ...state.more];
+const totalPieces = () => allParts().reduce((n, p) => n + (p.qty || 1), 0);
+const orderManual = () => state.manual || state.more.find(p => p.manual)?.manual || null;
+const clampQty = v => Math.min(100, Math.max(1, v || 1));
+const dimsText = size => size.map(v => v < 10 ? v.toFixed(1) : Math.round(v)).join(' × ') + ' mm';
+
+async function addParts(files) {
+  state.partErr = null;
+  const errs = [], fresh = [];
+  for (const file of files) {
+    const err = fileProblem(file);
+    if (err) { errs.push(err); continue; }
+    if (!isMulti()) state.qty = clampQty(parseInt($('qty').value, 10));
+    const p = { file, ext: (file.name.split('.').pop() || '').toLowerCase(), qty: 1, positions: null, analysis: null, manual: null, oriented: null, profiles: {} };
+    state.more.push(p); fresh.push(p);
+  }
+  if (errs.length) state.partErr = errs.join(' ');
+  if (!fresh.length) { if (isMulti()) renderParts(); else if (state.partErr) showUploadError(state.partErr); return; }
+  renderParts(); render();
+  for (const p of fresh) {
+    try {
+      await nextFrame();
+      p.positions = await parseFile(p.file, p.ext);
+      if (!p.positions || p.positions.length < 9) throw new Error('empty');
+      analysePart(p);
+    } catch (err) {
+      console.error(err);
+      state.more = state.more.filter(x => x !== p);
+      state.partErr = (state.partErr ? state.partErr + ' ' : '') + `We couldn't read ${p.file.name} here. Send it on WhatsApp or email and we'll add it to your order.`;
+    }
+    if (!isMulti()) { backToSingle(); if (state.partErr) showUploadError(state.partErr); return; }
+    renderParts(); render(); showLayout();
+  }
+}
+
+function removePart(k) {
+  if (k === 0) {
+    const p = state.more.shift();
+    Object.assign(state, { file: p.file, ext: p.ext, positions: p.positions, analysis: p.analysis, manual: p.manual, oriented: p.oriented,
+                           profiles: p.profiles, box: p.box, openEdges: p.openEdges, lastPositions: p.lastPositions, slicing: null, qty: p.qty });
+  } else state.more.splice(k - 1, 1);
+  state.partErr = null;
+  if (!isMulti()) return backToSingle();
+  renderParts(); render(); showLayout();
+}
+
+// Back to one part: the original single-file screen, with its quantity
+function backToSingle() {
+  $('qty').value = state.qty || 1;
+  renderParts();
+  analyse();
+  $('fileName').textContent = state.file.name;
+  state.shownOrient = state.analysis.orient;
+  showModel(rotated(state.positions, ORIENTS[state.analysis.orient].m), { reveal: false });
+  render();
+}
+
+function renderParts() {
+  const multi = isMulti();
+  $('partsList').hidden = !multi;
+  $('qtyField').hidden = multi;
+  $('changeFile').hidden = multi;
+  $('addPart').hidden = !state.analysis;
+  if (!multi) { $('partsList').innerHTML = ''; return; }
+  const parts = allParts(), reading = parts.some(p => !p.analysis);
+  $('fileName').textContent = `${parts.length} parts`;
+  $('partsList').innerHTML = parts.map((p, k) => {
+    const nm = escapeHtml(p.file.name);
+    const sub = !p.analysis ? 'Reading…' : dimsText(p.analysis.size) + (p.manual === 'too_big' ? ' · bigger than our print area' : '');
+    return `<div class="part${p.manual ? ' bad' : ''}" data-k="${k}">` +
+      `<span class="part-name" title="${nm}">${nm}<span class="part-sub">${sub}</span></span>` +
+      `<span class="stepper"><button type="button" data-act="minus" aria-label="Fewer">−</button>` +
+      `<input type="number" value="${p.qty || 1}" min="1" max="100" inputmode="numeric" aria-label="How many of ${nm}">` +
+      `<button type="button" data-act="plus" aria-label="More">+</button></span>` +
+      `<button type="button" class="part-x" data-act="remove" aria-label="Remove ${nm}"${reading ? ' disabled' : ''}>×</button></div>`;
+  }).join('');
+  updateMultiSpecs();
+}
+
+function updateMultiSpecs() {
+  const parts = allParts(), ready = parts.filter(p => p.analysis), pieces = totalPieces();
+  let t = `${pieces} piece${pieces === 1 ? '' : 's'}`;
+  if (ready.length === parts.length) { const n = layoutParts(parts).plates.length; t += ` · ${n} print plate${n === 1 ? '' : 's'}`; }
+  $('specs').hidden = false;
+  $('dims').textContent = t;
+  const al = [];
+  if (state.partErr) al.push(`<div class="alert">${escapeHtml(state.partErr)}</div>`);
+  al.push('<div class="alert note">All your parts go on the print plate together, each turned the way that needs least support. One order, one setup fee.</div>');
+  for (const p of ready) if (p.manual === 'too_big') al.push(`<div class="alert">${escapeHtml(p.file.name)} is bigger than our print area (${CONFIG.bedMm} mm). We can print it in parts — send the order and we'll quote it by hand.</div>`);
+  if (ready.some(p => Math.max(...p.analysis.size) < 5)) al.push('<div class="alert">Some parts look very small. If your files are in cm or inches, change the units above.</div>');
+  if (ready.some(p => p.openEdges)) al.push('<div class="alert">Some of your files have a few gaps in the surface. We\'ll check them before printing — if that changes the price, we\'ll tell you first.</div>');
+  $('alerts').innerHTML = al.join('');
+}
+
+let layoutTimer = null;
+function partsChanged() {
+  updateMultiSpecs(); render();
+  clearTimeout(layoutTimer); layoutTimer = setTimeout(showLayout, 200);
+}
+$('partsList').addEventListener('click', e => {
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const k = +b.closest('.part').dataset.k, p = allParts()[k];
+  if (!p) return;
+  if (b.dataset.act === 'remove') { removePart(k); return; }
+  p.qty = clampQty((p.qty || 1) + (b.dataset.act === 'plus' ? 1 : -1));
+  b.parentElement.querySelector('input').value = p.qty;
+  partsChanged();
+});
+$('partsList').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); e.target.blur(); } });
+$('partsList').addEventListener('input', e => {
+  const inp = e.target.closest('input'); if (!inp) return;
+  const p = allParts()[+inp.closest('.part').dataset.k]; if (!p) return;
+  p.qty = clampQty(parseInt(inp.value, 10));
+  partsChanged();
+});
+
+/* Plate layout: MaxRects (best short side fit), largest pieces first */
+function packPlates(pieces, W, H) {
+  const bins = [];
+  const find = (b, w, h) => {
+    let best = null, bs = Infinity, bl = Infinity;
+    for (const f of b.free) for (const [ww, hh, rot] of [[w, h, false], [h, w, true]]) {
+      if (ww > f.w + 1e-6 || hh > f.h + 1e-6) continue;
+      const sh = Math.min(f.w - ww, f.h - hh), lo = Math.max(f.w - ww, f.h - hh);
+      if (sh < bs || (sh === bs && lo < bl)) { bs = sh; bl = lo; best = { x: f.x, y: f.y, w: ww, h: hh, rot }; }
+    }
+    return best;
+  };
+  const inside = (a, c) => a.x >= c.x && a.y >= c.y && a.x + a.w <= c.x + c.w && a.y + a.h <= c.y + c.h;
+  const place = (b, r) => {
+    const out = [];
+    for (const f of b.free) {
+      if (r.x >= f.x + f.w || r.x + r.w <= f.x || r.y >= f.y + f.h || r.y + r.h <= f.y) { out.push(f); continue; }
+      if (r.x > f.x) out.push({ x: f.x, y: f.y, w: r.x - f.x, h: f.h });
+      if (r.x + r.w < f.x + f.w) out.push({ x: r.x + r.w, y: f.y, w: f.x + f.w - r.x - r.w, h: f.h });
+      if (r.y > f.y) out.push({ x: f.x, y: f.y, w: f.w, h: r.y - f.y });
+      if (r.y + r.h < f.y + f.h) out.push({ x: f.x, y: r.y + r.h, w: f.w, h: f.y + f.h - r.y - r.h });
+    }
+    b.free = out.filter((a, i) => !out.some((c, j) => j !== i && inside(a, c) && (!inside(c, a) || j < i)));
+  };
+  for (const pc of pieces) {
+    let done = false;
+    for (const b of bins) {
+      const r = find(b, pc.w, pc.d);
+      if (r) { place(b, r); b.items.push({ k: pc.k, ...r }); done = true; break; }
+    }
+    if (done) continue;
+    const b = { free: [{ x: 0, y: 0, w: W, h: H }], items: [] };
+    bins.push(b);
+    const r = find(b, pc.w, pc.d);
+    if (r) { place(b, r); b.items.push({ k: pc.k, ...r }); }
+    else { b.free = []; b.items.push({ k: pc.k, x: 0, y: 0, w: pc.w, h: pc.d, rot: false }); }   // bigger than a plate: on its own
+  }
+  return bins.map(b => b.items);
+}
+
+function layoutParts(parts) {
+  const pieces = [], m = 2 * PRINT.brimMm + 5;
+  parts.forEach((p, k) => {
+    ensureOriented(p);
+    const w = p.box.mx[0] - p.box.mn[0] + m, d = p.box.mx[1] - p.box.mn[1] + m;
+    for (let i = 0; i < (p.qty || 1); i++) pieces.push({ k, w, d });
+  });
+  pieces.sort((a, b) => b.w * b.d - a.w * a.d || a.k - b.k);
+  return { plates: packPlates(pieces, CONFIG.bedMm, CONFIG.bedMm) };
+}
+
+// Where a placed piece goes: lower corner of its box (after an optional 90° turn about Z), centred in its slot
+function placement(p, it, ox) {
+  const ex = p.box.mx[0] - p.box.mn[0], ey = p.box.mx[1] - p.box.mn[1];
+  return it.rot ? { rot: true, x: ox + it.x + (it.w - ey) / 2 + ey, y: it.y + (it.h - ex) / 2 }
+                : { rot: false, x: ox + it.x + (it.w - ex) / 2, y: it.y + (it.h - ey) / 2 };
+}
+
+// One plate with several parts printed together: same model as estimatePrint, with the layers shared
+function estimatePlate(entries, infill, material) {
+  const k = PRINT.timeFactor, N = Math.max(...entries.map(e => e.built.layers.length));
+  let t = 0, vol = 0, supVol = 0;
+  for (let i = 0; i < N; i++) {
+    let tl = 0, path = 0;
+    for (const e of entries) {
+      const r = e.built.layers[i]; if (!r) continue;
+      const s = r.sp[infill] || { t: 0, vol: 0, path: 0 };
+      tl += e.n * (k * r.t + s.t + r.tBridge + r.isl * PRINT.islandSec + (e.sup.trunks[i] || 0) * PRINT.trunkSec);
+      path += e.n * (r.path + s.path);
+    }
+    if (i > 0) tl = Math.max(tl, Math.min(PRINT.minLayerTime, path / PRINT.minSpeed));
+    t += tl;
+  }
+  for (const e of entries) {
+    let v = 0;
+    for (const r of e.built.layers) v += r.solidVol + (r.sp[infill] || { vol: 0 }).vol;
+    vol += e.n * v; supVol += e.n * e.sup.vol;
+    t += e.n * e.sup.vol / (PRINT.wSupport * e.built.h) / PRINT.supportSpeed + e.n * e.built.brimLen / PRINT.vFirst;
+  }
+  const rho = PRINT.density[material] || 1.24;
+  const modelGrams = vol * rho / 1000, supportGrams = supVol * rho / 1000, modelHours = t / 3600;
+  return { modelGrams, supportGrams, grams: modelGrams + supportGrams, modelHours, hours: modelHours + PRINT.prepHours };
+}
+
+function multiEstimate(o) {
+  const parts = allParts(), profs = parts.map(p => partProfile(p, o));
+  if (profs.some(c => !c)) return null;
+  const fk = PRINT.maxFlow[o.material] || 12, infill = CONFIG.infill[o.strength], rho = PRINT.density[o.material] || 1.24;
+  const { plates } = layoutParts(parts);
+  const r = { modelGrams: 0, supportGrams: 0, grams: 0, modelHours: 0, hours: 0, plates: plates.length };
+  for (const plate of plates) {
+    const n = new Map();
+    for (const it of plate) n.set(it.k, (n.get(it.k) || 0) + 1);
+    const e = estimatePlate([...n].map(([k, c]) => ({ built: profs[k].built[fk], sup: profs[k].sup, n: c })), infill, o.material);
+    for (const key of ['modelGrams', 'supportGrams', 'grams', 'modelHours', 'hours']) r[key] += e[key];
+  }
+  r.supportEach = Math.max(...profs.map(c => c.sup.vol * rho / 1000));
+  return r;
+}
+
+// Viewer: every plate with its pieces, side by side
+async function showLayout() {
+  if (!isMulti()) return;
+  try { await initViewer(); } catch (e) {
+    console.warn(e);
+    setViewerMsg('<span>3D preview isn\'t available on this device —<br>your price below is still accurate.</span>');
+    return;
+  }
+  if (!isMulti()) return;
+  const parts = allParts().filter(p => p.analysis);
+  if (!parts.length) return;
+  const { plates } = layoutParts(parts), B = CONFIG.bedMm, GAP = 24;
+  clearModel();
+  const mat = new THREE.MeshStandardMaterial({ color: COLOURS[new FormData(form).get('colour')], roughness: 0.62, metalness: 0 });
+  const geos = parts.map(p => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(p.oriented.slice(), 3));
+    g.translate(-p.box.mn[0], -p.box.mn[1], -p.box.mn[2]);
+    g.computeVertexNormals();
+    return g;
+  });
+  const grp = new THREE.Group();
+  plates.forEach((plate, pi) => {
+    const ox = pi * (B + GAP);
+    const pts = [[0, 0], [B, 0], [B, B], [0, B]].map(([x, y]) => new THREE.Vector3(ox + x, y, 0));
+    grp.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xb4b4bb })));
+    for (const it of plate) {
+      const T = placement(parts[it.k], it, ox), m = new THREE.Mesh(geos[it.k], mat);
+      m.rotation.z = T.rot ? Math.PI / 2 : 0;
+      m.position.set(T.x, T.y, 0);
+      grp.add(m);
+    }
+  });
+  grp.rotation.x = -Math.PI / 2;
+  grp.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(grp), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+  grp.position.set(-c.x, -box.min.y, -c.z);
+  V.holder.add(grp); V.mesh = grp;
+  const r = Math.max(size.x, size.z) || 1, cam = V.camera;
+  const dist = (r / 2) / Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * 1.05;
+  cam.near = r / 200; cam.far = r * 200; cam.updateProjectionMatrix();
+  V.controls.target.set(0, 0, 0);
+  cam.position.set(dist * 0.15, dist * 0.85, dist * 0.5);
+  V.controls.autoRotate = false;
+  V.controls.update();
+  V.resize();
+  $('viewerMsg').hidden = true;
+  $('viewerHint').hidden = false;
+}
+
+// What a several-part order adds to the order sent: one 3MF file, the parts list and the overall size
+function multiOrderParts(o) {
+  const parts = allParts(), n = layoutParts(parts).plates.length;
+  let name = `${parts.length} parts - ` + parts.map(p => p.file.name.replace(/\.[^.]+$/, '')).join(' + ');
+  name = name.replace(/[\\/:*?"<>|]+/g, ' ');
+  if (name.length > 120) name = name.slice(0, 117).trim() + '...';
+  return {
+    file: { name: name + '.3mf', sizeKB: 0, type: '3mf' },
+    parts: parts.map(p => ({ name: p.file.name, quantity: p.qty || 1, sizeMm: p.analysis.size.map(v => +v.toFixed(1)) })),
+    partsLine: `${parts.length} files, ${o.qty} pieces, laid out on ${n} plate${n === 1 ? '' : 's'} in the attached 3MF: ` +
+               parts.map(p => `${p.file.name} × ${p.qty || 1}`).join(', ') + '.',
+    model: { sizeMm: [0, 1, 2].map(i => +Math.max(...parts.map(p => p.analysis.size[i])).toFixed(1)),
+             volumeCm3: +(parts.reduce((s, p) => s + (p.qty || 1) * p.analysis.volume, 0) / 1000).toFixed(2),
+             units: $('units').selectedOptions[0].text, orientation: 'laid out in the 3MF file' }
+  };
+}
+
+// One 3MF with every part (best way up, in mm) and every piece placed on its plate; plate 2 and on sit to the right
+async function build3MF() {
+  const { zipSync, strToU8 } = await import('three/addons/libs/fflate.module.js');
+  const parts = allParts(), { plates } = layoutParts(parts), B = CONFIG.bedMm, GAP = 24;
+  const enc = new TextEncoder(), chunks = [];
+  let buf = '';
+  const put = x => { buf += x; if (buf.length > 1 << 20) { chunks.push(enc.encode(buf)); buf = ''; } };
+  const f = v => String(Math.round(v * 1e4) / 1e4);
+  put('<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">\n' +
+      '<metadata name="Title">3D Please order</metadata>\n<resources>\n');
+  parts.forEach((p, k) => {
+    ensureOriented(p);
+    const P = p.oriented, mn = p.box.mn, n = P.length / 3, ids = new Map(), idx = new Uint32Array(n);
+    let nv = 0;
+    put(`<object id="${k + 1}" name="${escapeHtml(p.file.name)}" type="model"><mesh><vertices>\n`);
+    for (let i = 0; i < n; i++) {
+      const x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2], key = x + ',' + y + ',' + z;
+      let id = ids.get(key);
+      if (id === undefined) { id = nv++; ids.set(key, id); put(`<vertex x="${f(x - mn[0])}" y="${f(y - mn[1])}" z="${f(z - mn[2])}"/>\n`); }
+      idx[i] = id;
+    }
+    put('</vertices><triangles>\n');
+    for (let t = 0; t < n; t += 3) {
+      const a = idx[t], b = idx[t + 1], c = idx[t + 2];
+      if (a !== b && b !== c && a !== c) put(`<triangle v1="${a}" v2="${b}" v3="${c}"/>\n`);
+    }
+    put('</triangles></mesh></object>\n');
+  });
+  put('</resources>\n<build>\n');
+  plates.forEach((plate, pi) => {
+    for (const it of plate) {
+      const T = placement(parts[it.k], it, pi * (B + GAP));
+      put(`<item objectid="${it.k + 1}" transform="${T.rot ? '0 1 0 -1 0 0' : '1 0 0 0 1 0'} 0 0 1 ${f(T.x)} ${f(T.y)} 0"/>\n`);
+    }
+  });
+  put('</build>\n</model>\n');
+  chunks.push(enc.encode(buf));
+  const model = new Uint8Array(chunks.reduce((s, c) => s + c.length, 0));
+  let off = 0;
+  for (const c of chunks) { model.set(c, off); off += c.length; }
+  const zip = zipSync({
+    '[Content_Types].xml': strToU8('<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+      '<Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>'),
+    '_rels/.rels': strToU8('<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>'),
+    '3D/3dmodel.model': model
+  }, { level: 6 });
+  return new Blob([zip], { type: 'model/3mf' });
+}
 
 /* ---------- Order ---------- */
 function buildOrder() {
   const o = readOpts();
   const fd = new FormData(form);
   const a = state.analysis, q = state.quote;
-  return {
+  const order = {
     file: { name: state.file.name, sizeKB: Math.round(state.file.size / 1024), type: state.ext },
     options: { material: o.material, colour: o.colour, strength: o.strength, finish: o.quality, supports: !state.needsSupports ? 'Not needed' : o.removeSupports ? 'We remove them' : 'Leave them on', timelapse: o.timelapse ? (o.shareOk ? 'Yes · OK to share on Instagram' : 'Yes · private') : 'No', quantity: o.qty, ready: o.rush ? 'Next day' : '2–3 days', delivery: o.post ? 'An Post' : 'Collect in Cork' },
     model: a ? { sizeMm: a.size.map(v => +v.toFixed(1)), volumeCm3: +(a.volume / 1000).toFixed(2), units: $('units').selectedOptions[0].text, orientation: a.orientLabel || 'as uploaded' } : null,
-    quote: q ? { total: q.total, shipping: q.shipping, grams: Math.round(q.grams), hours: +q.hours.toFixed(2) } : { manual: state.manual },
+    quote: q ? { total: q.total, shipping: q.shipping, grams: Math.round(q.grams), hours: +q.hours.toFixed(2) } : { manual: orderManual() },
     customer: { name: fd.get('name').trim(), contact: fd.get('contact').trim(), notes: fd.get('notes').trim(),
                 address: o.post ? fd.get('address').trim() : '', eircode: o.post ? fd.get('eircode').trim().toUpperCase() : '' },
     website: fd.get('website') || '',   // honeypot: real people leave this empty
     page: location.href, createdAt: new Date().toISOString()
   };
+  if (isMulti()) Object.assign(order, multiOrderParts(o));
+  return order;
 }
 
 function fileToBase64(file) {
@@ -2533,13 +2947,32 @@ form.addEventListener('submit', async e => {
   if (previewMode) { showPreviewResult(order); return; }
 
   const btn = $('submitBtn'); const label = btn.textContent;
-  btn.disabled = true; btn.textContent = 'Uploading your file…';
+  btn.disabled = true; btn.textContent = isMulti() ? 'Preparing your files…' : 'Uploading your file…';
+  let payload = order, upload = state.file;
+  if (isMulti()) {
+    try {
+      await nextFrame();
+      upload = await build3MF();
+    } catch (err) {
+      console.error(err);
+      showFormError('We couldn\'t put your files together here. Send them on WhatsApp or email instead.');
+      btn.disabled = false; btn.textContent = label; return;
+    }
+    if (upload.size > CONFIG.maxFileMB * 1024 * 1024) {
+      showFormError(`Your files come to more than ${CONFIG.maxFileMB} MB together. Send them on WhatsApp or email instead.`);
+      btn.disabled = false; btn.textContent = label; return;
+    }
+    order.file.sizeKB = Math.round(upload.size / 1024);
+    // The order email shows Notes, so the parts list goes at the top of them
+    payload = { ...order, customer: { ...order.customer, notes: order.partsLine + (order.customer.notes ? '\n' + order.customer.notes : '') } };
+    btn.textContent = 'Uploading your files…';
+  }
   try {
-    const fileBase64 = await fileToBase64(state.file);
+    const fileBase64 = await fileToBase64(upload);
     const res = await fetch(CONFIG.endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ ...order, fileBase64 })
+      body: JSON.stringify({ ...payload, fileBase64 })
     });
     const data = await res.json();
     if (!data.ok) throw new Error(data.error || 'failed');
@@ -2557,7 +2990,7 @@ function showFormError(msg) { const el = $('formError'); el.textContent = msg; e
 function summaryRows(order) {
   const q = order.quote;
   const rows = [
-    ['File', order.file.name],
+    order.parts ? ['Files', order.parts.map(p => `${p.name} × ${p.quantity}`).join('\n')] : ['File', order.file.name],
     ['Material', `${order.options.material} · ${order.options.colour}`],
     ['Strength', LABELS.strength[order.options.strength]],
     ['Finish', LABELS.finish[order.options.finish]],
@@ -2572,7 +3005,7 @@ function summaryRows(order) {
   ];
   if (order.customer.address) rows.push(['Post to', `${order.customer.address}, ${order.customer.eircode}`]);
   if (order.customer.notes) rows.push(['Notes', order.customer.notes]);
-  return rows.map(([k, v]) => `<div><span>${k}</span><span>${escapeHtml(String(v))}</span></div>`).join('');
+  return rows.map(([k, v]) => `<div><span>${k}</span><span>${escapeHtml(String(v)).replace(/\n/g, '<br>')}</span></div>`).join('');
 }
 function escapeHtml(s) { return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
@@ -2600,7 +3033,9 @@ $('backBtn').addEventListener('click', () => {
   $('cardTitle').textContent = 'Instant quote';
   if (state.submitted) {            // order sent: start a fresh quote, keep name and contact
     state.submitted = false;
-    Object.assign(state, { file: null, ext: '', positions: null, analysis: null, manual: null, quote: null });
+    Object.assign(state, { file: null, ext: '', positions: null, analysis: null, manual: null, quote: null, more: [], qty: 1, partErr: null });
+    $('qty').value = 1;
+    renderParts();
     clearModel();
     $('f-notes').value = '';
     form.hidden = true;
