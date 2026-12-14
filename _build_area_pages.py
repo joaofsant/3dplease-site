@@ -68,6 +68,41 @@ def collect_faq(place):
         '"Collect in Cork" in the quote.',
     )
 
+# Northern Ireland: An Post charges the same as within the Republic (Zone 1), no customs
+# form; Royal Mail does the last leg, so delivery takes a little longer.
+NI_DELIVERY_FAQ = (
+    "How long does delivery take?",
+    "Standard prints are ready in 2–3 days, or the next day if you choose Next day in the quote "
+    "(included for prints under 4 hours, +€3 for longer ones when there's capacity). We post it the "
+    "day it's ready. An Post hands it to Royal Mail for delivery in Northern Ireland, so allow a "
+    "little longer than for an address in the Republic.",
+)
+NI_CUSTOMS_FAQ = (
+    "Is there customs or anything to pay on delivery?",
+    "No. An Post treats Northern Ireland the same as the Republic: no customs form, no import "
+    "charge, nothing to pay on the doorstep. The total you see before you order is what you pay.",
+)
+NI_PAY_FAQ = (
+    "Can I pay in pounds?",
+    "Prices are in euro. You can pay by Revolut, which converts from pounds for you, or by bank "
+    "transfer in euro. A person checks your file first, then we send the payment details with the "
+    "order confirmation.",
+)
+NI_POSTCODE_FAQ = (
+    "What do I put in the postcode box?",
+    "Your normal BT postcode, like BT1 5GS. The order form takes Northern Ireland postcodes as well "
+    "as Eircodes.",
+)
+
+def ni_postage_faq(place):
+    q = "How much is postage?" if place is None else f"How much is postage to {place}?"
+    return (
+        q,
+        f"{POST_SMALL} if the whole order weighs up to 250 g and its longest side is up to 200 mm, "
+        f"{POST_LARGE} for anything bigger — the same as within the Republic. The price box adds it "
+        "before you order.",
+    )
+
 REVIEWS = [
     ("Highly professional work and top quality. The pieces came out exactly as I wanted, with a flawless finish and fast delivery. Totally recommend!", "Irene A."),
     ("Amazing service! Ordered a custom piece for my hobbyist RC car and it worked without a hassle!", "fox clock"),
@@ -97,7 +132,7 @@ PAGES = [
             ("Projects and hobbies", "Student projects, RC and drone parts, models and organisers. Up to 256 mm prints in one piece; bigger parts are printed in sections."),
         ],
         "faq": [
-            ("Which parts of Ireland do you post to?", "Every county in the Republic of Ireland — any address with an Eircode, which the order form asks for. Cities, towns and rural addresses all cost the same to post."),
+            ("Which parts of Ireland do you post to?", 'Every county in the Republic of Ireland — any address with an Eircode, which the order form asks for — and <a href="/3d-printing-northern-ireland">Northern Ireland</a>, with your BT postcode. Cities, towns and rural addresses all cost the same to post.'),
             ("How long does it take?", delivery_faq("your address")[1]),
             ("How much is postage?", f"{POST_SMALL} if the whole order weighs up to 250 g and its longest side is up to 200 mm, {POST_LARGE} for anything bigger. It's the same price to every address in Ireland, and the price box adds it before you order."),
             ("Can I collect instead?", 'Yes, collection in Cork City centre is free. Choose "Collect in Cork" in the quote.'),
@@ -338,6 +373,72 @@ PAGES = [
             NOFILE_FAQ,
         ],
     },
+    {
+        "slug": "belfast",
+        "place": "Belfast",
+        "nav_name": "Belfast",
+        "area_type": "City",
+        "title": "3D Printing Belfast — Instant Price, Posted | 3D Please",
+        "description": "3D printing for Belfast: upload your STL, 3MF, OBJ or STEP and see the price in seconds. Printed in Cork, posted to Belfast by An Post from €5, no customs.",
+        "tag": "Printed in Cork · Posted to Belfast",
+        "h1": "3D printing for Belfast,<br><em>posted from Cork.</em>",
+        "body": f"Upload your file and see the price in seconds. We print it in Cork and post it to any address in Belfast by An Post: {POST_SMALL} for small parts, {POST_LARGE} for bigger ones — the same as within the Republic.",
+        "arrive_when": "A few working days later",
+        "arrive": "Royal Mail delivers it in Belfast.",
+        "postage_note": "An Post, same price in NI.",
+        "intro_title": "Same postage as the Republic, no customs",
+        "intro": [
+            f"An Post charges the same to Northern Ireland as within the Republic, so postage is {POST_SMALL} for small parts and {POST_LARGE} for bigger ones. There's no customs form and nothing to pay on the doorstep. You see the full total, in euro, before you order.",
+            "Standard prints are ready in 2–3 days, or the next day if you choose it (included for prints under 4 hours). We post it the day it's ready, and Royal Mail does the last leg, so it takes a little longer than within the Republic. A person checks every file before it prints.",
+        ],
+        "uses": [
+            ("Queen's, Ulster and Belfast Met projects", "Brackets, enclosures and models for course and final-year projects. Upload the file and it comes to you by post."),
+            ("Fixes for flats and houses", "Replacement knobs, shelf pins, cable clips and appliance covers. Find the part as a free model on Printables or MakerWorld, upload it, and it arrives by post."),
+            ("Prototypes and hobby parts", "Enclosures, mounts, drone and RC parts. Change the file and see the new price in seconds. PETG for anything that takes knocks or heat."),
+        ],
+        "faq": [
+            ("How long does delivery to Belfast take?", NI_DELIVERY_FAQ[1]),
+            ni_postage_faq("Belfast"),
+            NI_CUSTOMS_FAQ,
+            NI_PAY_FAQ,
+            NI_POSTCODE_FAQ,
+            collect_faq("Belfast"),
+            FILES_FAQ,
+        ],
+    },
+    {
+        "slug": "northern-ireland",
+        "place": "Northern Ireland",
+        "nav_name": "Northern Ireland",
+        "area_type": "AdministrativeArea",
+        "title": "3D Printing Northern Ireland — Instant Price | 3D Please",
+        "description": "3D printing for Northern Ireland: Belfast, Derry/Londonderry, Lisburn, Newry, Bangor and beyond. Upload your file, see the price in seconds, posted from €5.",
+        "tag": "Printed in Cork · Posted across Northern Ireland",
+        "h1": "3D printing for<br><em>Northern Ireland.</em>",
+        "body": f"From Belfast to Derry/Londonderry, Newry to Enniskillen: upload your file and see the price in seconds. We print it in Cork and post it by An Post — {POST_SMALL} for small parts, {POST_LARGE} for bigger ones, the same as within the Republic.",
+        "arrive_when": "A few working days later",
+        "arrive": "Royal Mail delivers it to your door.",
+        "postage_note": "An Post, same price in NI.",
+        "intro_title": "One price to post, from Derry/Londonderry to Newry",
+        "intro": [
+            "Postage depends on the size of the parcel, not the address, and An Post charges the same to Northern Ireland as within the Republic. No customs form, nothing to pay on the doorstep, and you see the full total in euro before you order.",
+            "Standard prints are ready in 2–3 days, or the next day if you choose it (included for prints under 4 hours). We post it the day it's ready, and Royal Mail does the last leg, so allow a little longer than within the Republic. A person checks every file before it prints.",
+        ],
+        "uses": [
+            ("Students and makers", "Project parts, enclosures and models for students at Queen's, Ulster University or a regional college. Upload the file from wherever you are and it comes to you by post."),
+            ("Farm, workshop and machine parts", "Knobs, covers, cable guides and spacers for kit that's out of production. Not for safety-critical or load-bearing parts. PETG is better outdoors or near heat."),
+            ("Replacement parts for the house", "Hooks, brackets, handles and caps that aren't sold any more. Find the model on Printables or MakerWorld and upload it."),
+        ],
+        "faq": [
+            ("Which towns do you post to?", "All of Northern Ireland: Belfast, Derry/Londonderry, Lisburn, Newry, Bangor, Newtownabbey, Craigavon, Ballymena, Coleraine, Omagh, Enniskillen, Armagh and everywhere in between. The order form takes your BT postcode."),
+            NI_DELIVERY_FAQ,
+            ni_postage_faq(None),
+            NI_CUSTOMS_FAQ,
+            NI_PAY_FAQ,
+            FILES_FAQ,
+            NOFILE_FAQ,
+        ],
+    },
 ]
 
 # ---------------------------------------------------------------- helpers
@@ -457,6 +558,9 @@ def build_page(p):
     )
     intro = "\n".join(f"    <p>{esc(x)}</p>" for x in p["intro"])
     arrive = "An Post usually delivers it to your door." if place == "Ireland" else f"An Post usually delivers it in {place}."
+    arrive = p.get("arrive", arrive)
+    arrive_when = p.get("arrive_when", "Working day after")
+    postage_note = p.get("postage_note", "An Post, anywhere in Ireland.")
     crumb_name = f"3D printing {place}"
     collect_row = ('<div class="post-row"><div><b>Collect in Cork City</b><small>City centre, pickup agreed with you</small></div><span class="amt">Free</span></div>\n        '
                    if p.get("collect") else "")
@@ -536,7 +640,7 @@ def build_page(p):
       <ol class="timeline">
         <li><b>Today</b> — upload your file, see the price, order.</li>
         <li><b>Next day or 2–3 days</b> — your print is made, checked and posted. Next day is included for prints under 4 hours.</li>
-        <li><b>Working day after</b> — {esc(arrive)}</li>
+        <li><b>{esc(arrive_when)}</b> — {esc(arrive)}</li>
       </ol>
       <a href="{QUOTE_URL}" class="btn-primary">Upload your file →</a>
       <p class="card-note">STL · 3MF · OBJ · STEP — up to 25 MB</p>
@@ -582,7 +686,7 @@ def build_page(p):
     <div class="price-cell"><span class="stat-label">Small parts</span><b>€6–€12</b><small>Up to ~80 g. Brackets, clips, hooks.</small></div>
     <div class="price-cell"><span class="stat-label">Medium</span><b>€12–€24</b><small>80–200 g. Enclosures, prototypes.</small></div>
     <div class="price-cell"><span class="stat-label">Large</span><b>€24+</b><small>200 g and up. Models, assemblies.</small></div>
-    <div class="price-cell"><span class="stat-label">Postage</span><b>{POST_SMALL} / {POST_LARGE}</b><small>An Post, anywhere in Ireland.</small></div>
+    <div class="price-cell"><span class="stat-label">Postage</span><b>{POST_SMALL} / {POST_LARGE}</b><small>{esc(postage_note)}</small></div>
   </div>
 </section>
 
