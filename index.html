@@ -962,7 +962,7 @@ footer { background: var(--surface); padding: 56px 64px 32px; border-top: 1px so
               <input id="f-address" type="text" name="address" autocomplete="street-address" placeholder="12 Main Street, Ennis, Co. Clare">
             </div>
             <div class="field-group">
-              <label for="f-eircode">Eircode</label>
+              <label for="f-eircode">Eircode or postcode</label>
               <input id="f-eircode" type="text" name="eircode" autocomplete="postal-code" placeholder="V95 X2Y3" maxlength="8" style="text-transform:uppercase">
             </div>
           </div>
@@ -1231,7 +1231,7 @@ footer { background: var(--surface); padding: 56px 64px 32px; border-top: 1px so
     </details>
     <details>
       <summary>Do you post outside Cork?</summary>
-      <p>Yes, anywhere in Ireland with An Post, from the rest of <a href="/3d-printing-county-cork">County Cork</a> (Kinsale, Carrigaline, Cobh, Midleton, Ballincollig, Mallow and beyond) to every other county. It's €5 for small parts and €9 for bigger ones, and the price box shows which applies before you order. We post the day it's ready and An Post usually delivers the next working day. Or collect for free in Cork City centre.</p>
+      <p>Yes, anywhere in Ireland with An Post, from the rest of <a href="/3d-printing-county-cork">County Cork</a> (Kinsale, Carrigaline, Cobh, Midleton, Ballincollig, Mallow and beyond) to every other county. It's €5 for small parts and €9 for bigger ones, and the price box shows which applies before you order. We post the day it's ready and An Post usually delivers the next working day. We also post to <a href="/3d-printing-northern-ireland">Northern Ireland</a> at the same price, with no customs form; delivery there takes a little longer. Or collect for free in Cork City centre.</p>
     </details>
     <details>
       <summary>Do you remove the supports?</summary>
@@ -1281,6 +1281,8 @@ footer { background: var(--surface); padding: 56px 64px 32px; border-top: 1px so
         <li><a href="/3d-printing-kilkenny">Kilkenny</a></li>
         <li><a href="/3d-printing-wexford">Wexford</a></li>
         <li><a href="/3d-printing-sligo">Sligo</a></li>
+        <li><a href="/3d-printing-belfast">Belfast</a></li>
+        <li><a href="/3d-printing-northern-ireland">Northern Ireland</a></li>
       </ul>
     </div>
   </div>
@@ -2935,7 +2937,9 @@ form.addEventListener('submit', async e => {
   if (readOpts().post) {
     const addr = $('f-address'), eir = $('f-eircode');
     if (addr.value.trim().length < 6) { addr.focus(); showFormError('Add the address we should post it to.'); return; }
-    if (!/^[A-Za-z0-9]{3}\s?[A-Za-z0-9]{4}$/.test(eir.value.trim())) { eir.focus(); showFormError('Add a valid Eircode, like V95 X2Y3.'); return; }
+    // Eircode (Republic, e.g. V95 X2Y3) or Northern Ireland postcode (e.g. BT1 5GS, BT12 5GS)
+    const pc = eir.value.trim();
+    if (!/^[A-Za-z0-9]{3}\s?[A-Za-z0-9]{4}$/.test(pc) && !/^BT\d{1,2}\s?\d[A-Za-z]{2}$/i.test(pc)) { eir.focus(); showFormError('Add a valid Eircode (like V95 X2Y3) or Northern Ireland postcode (like BT1 5GS).'); return; }
   }
   const order = buildOrder();
   try {
