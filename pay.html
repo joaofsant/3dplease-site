@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pay for your order | 3D Please</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2318171a'/%3E%3Ctext x='16' y='22' font-family='-apple-system,BlinkMacSystemFont,system-ui,sans-serif' font-weight='900' font-size='14' fill='%23f6f3ed' text-anchor='middle'%3E3D%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/area.css">
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-JWLKQWBCTT"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-JWLKQWBCTT');
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a) return;
+    var h = a.getAttribute('href') || '';
+    if (h.indexOf('wa.me/') !== -1) gtag('event', 'whatsapp_click', { link_place: 'pay' });
+    else if (h.indexOf('tel:') === 0) gtag('event', 'phone_click', { link_place: 'pay' });
+  }, true);
+</script>
+<style>
+  .pay-wrap { max-width: 520px; margin: 0 auto; padding: 72px 24px 96px; min-height: 60vh; }
+  .pay-card { border: 1px solid var(--border); border-radius: 14px; padding: 32px 28px; background: var(--paper); }
+  .pay-icon { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+              font-size: 20px; font-weight: 600; background: var(--paper-warm); color: var(--ink); margin-bottom: 18px; }
+  .pay-icon.ok { background: var(--ink); color: var(--paper); }
+  .pay-tag { font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; color: var(--muted-light); text-transform: uppercase; margin-bottom: 8px; }
+  .pay-title { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; margin-bottom: 10px; }
+  .pay-body { color: var(--muted); font-size: 15px; margin-bottom: 22px; }
+  .pay-body strong { color: var(--ink); font-weight: 600; }
+  .pay-actions { display: flex; flex-direction: column; gap: 10px; }
+  .pay-actions .btn-primary, .pay-actions .btn-secondary { width: 100%; justify-content: center; }
+  .pay-form { display: flex; gap: 8px; }
+  .pay-form input { flex: 1; min-width: 0; font: inherit; font-family: var(--mono); font-size: 14px; padding: 12px 14px;
+                    border: 1px solid var(--border); border-radius: 10px; text-transform: uppercase; }
+  .pay-form input:focus { outline: none; border-color: var(--ink); }
+  .pay-error { color: var(--accent-text); font-size: 13px; margin-top: 10px; }
+  .pay-small { font-size: 12.5px; color: var(--muted-light); margin-top: 18px; line-height: 1.55; }
+  .pay-small a { color: var(--muted); }
+  .spinner { width: 18px; height: 18px; border: 2px solid var(--border); border-top-color: var(--ink); border-radius: 50%;
+             animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (max-width: 600px) { .pay-wrap { padding: 40px 16px 64px; } .pay-card { padding: 26px 20px; } }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="/" aria-label="3D Please — home">
+    <img src="/logo.png" width="560" height="144" alt="3D Please" class="logo-img">
+  </a>
+  <a class="nav-link" href="/#how">How it works</a>
+  <a class="nav-link" href="/#faq">FAQ</a>
+  <a class="nav-cta" href="/#order">Instant quote</a>
+</nav>
+
+<main class="pay-wrap">
+  <div class="pay-card" id="card">
+    <div class="pay-icon" id="icon"><div class="spinner"></div></div>
+    <div class="pay-tag" id="tag">Payment</div>
+    <h1 class="pay-title" id="title">One moment…</h1>
+    <p class="pay-body" id="body">Checking your order.</p>
+    <div class="pay-actions" id="actions"></div>
+    <p class="pay-small" id="small">Payments are handled by Stripe. We never see your card details.<br>Questions? WhatsApp <a href="https://wa.me/353832059510" target="_blank" rel="noopener">083 205 9510</a> or email <a href="mailto:hello@3dplease.ie">hello@3dplease.ie</a>.</p>
+  </div>
+</main>
+
+<script>
+(function () {
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbw1RyOXdlsI_oeAz9UBv2dqffAALeGPZ5-u-6te8_-24PM92weWlMGPjPutjg_ymxyV/exec';
+  var WHATSAPP = 'https://wa.me/353832059510';
+  var REF_RE = /^3DP-\d{6}-[A-Z0-9]{3}$/;
+  var params = new URLSearchParams(location.search);
+  var ref = (params.get('order') || '').trim().toUpperCase();
+  var session = (params.get('session') || '').trim();
+  var cancelled = params.get('cancelled') === '1';
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function eur(n) { return '€' + Number(n).toFixed(2); }
+
+  function show(o) {
+    var icon = $('icon');
+    icon.className = 'pay-icon' + (o.ok ? ' ok' : '');
+    icon.innerHTML = o.spin ? '<div class="spinner"></div>' : esc(o.icon || '');
+    $('tag').textContent = o.tag || (ref ? 'Order ' + ref : 'Payment');
+    $('title').textContent = o.title;
+    $('body').innerHTML = o.body || '';
+    $('actions').innerHTML = '';
+    (o.actions || []).forEach(function (a) { $('actions').appendChild(a); });
+  }
+  function button(label, onClick, secondary) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = secondary ? 'btn-secondary' : 'btn-primary';
+    b.textContent = label;
+    b.addEventListener('click', onClick);
+    return b;
+  }
+  function link(label, href, secondary) {
+    var a = document.createElement('a');
+    a.className = secondary ? 'btn-secondary' : 'btn-primary';
+    a.href = href; a.textContent = label;
+    if (/^https?:/.test(href)) { a.target = '_blank'; a.rel = 'noopener'; }
+    return a;
+  }
+  function whatsappFor(r) {
+    return WHATSAPP + '?text=' + encodeURIComponent('Hi, about my order ' + (r || '') + ':');
+  }
+  function call(query) {
+    return fetch(ENDPOINT + '?' + query, { method: 'GET' }).then(function (res) { return res.json(); });
+  }
+
+  // Ask the receiver for a Stripe Checkout page for this order (the price comes from our records)
+  function goPay() {
+    show({ spin: true, title: 'Taking you to secure payment…', body: 'This only takes a moment.' });
+    call('action=pay&order=' + encodeURIComponent(ref)).then(function (d) {
+      if (d.ok && d.url) { location.assign(d.url); return; }
+      if (d.ok && d.paid) return showPaid(null, true);
+      var msg = {
+        'not priced yet': 'We haven\'t priced this order yet. We\'ll send you the payment link as soon as it\'s ready.',
+        'order not found': 'We couldn\'t find order <strong>' + esc(ref) + '</strong>. Check the reference in your email or message, or get in touch and we\'ll sort it out.',
+        'cancelled': 'This order was cancelled. If that\'s a mistake, get in touch and we\'ll sort it out.'
+      }[d.error] || 'Card payment isn\'t available for this order right now. Get in touch and we\'ll sort it out.';
+      show({ icon: '!', title: 'We can\'t take payment for this order here', body: msg,
+             actions: [link('Message us on WhatsApp', whatsappFor(ref))] });
+    }).catch(function () {
+      show({ icon: '!', title: 'Something went wrong', body: 'We couldn\'t reach our payment page. Try again in a minute, or message us.',
+             actions: [button('Try again', goPay), link('Message us on WhatsApp', whatsappFor(ref), true)] });
+    });
+  }
+
+  function showPaid(total, already) {
+    show({ ok: true, icon: '✓', title: already ? 'This order is already paid' : 'Payment received, thank you!',
+           body: (already ? 'Order <strong>' + esc(ref) + '</strong> is paid. ' :
+                  'Order <strong>' + esc(ref) + '</strong> is confirmed' + (total ? ', ' + eur(total) + ' paid' : '') + '. We\'ve emailed you a confirmation with the order summary. ') +
+                 'We\'ll let you know as soon as it\'s ready.',
+           actions: [link('Back to 3D Please', '/', true)] });
+  }
+
+  // Back from Stripe: check the payment with Stripe (through our receiver), never trust the address bar
+  function confirm(tries) {
+    show({ spin: true, title: 'Confirming your payment…', body: 'This only takes a moment.' });
+    call('action=done&session=' + encodeURIComponent(session)).then(function (d) {
+      if (d.ok && d.paid) {
+        try {
+          var key = '3dp-paid-' + ref;
+          if (!sessionStorage.getItem(key)) {
+            sessionStorage.setItem(key, '1');
+            gtag('event', 'purchase', { transaction_id: ref, value: d.total || 0, currency: 'EUR' });
+          }
+        } catch (e) {}
+        return showPaid(d.total, false);
+      }
+      if (d.ok && tries < 4) return setTimeout(function () { confirm(tries + 1); }, 2500);
+      show({ icon: '…', title: 'We\'re still waiting for the payment to come through',
+             body: 'If your bank asked you to approve it, that can take a minute. We\'ll email you as soon as it\'s in. If you didn\'t finish paying, you can try again.',
+             actions: [button('Check again', function () { confirm(0); }), button('Pay now', goPay, true)] });
+    }).catch(function () {
+      show({ icon: '!', title: 'We couldn\'t confirm your payment here', body: 'If you paid, it\'s safe: we\'ll email you as soon as it shows up on our side. Questions? Message us.',
+             actions: [button('Check again', function () { confirm(0); }), link('Message us on WhatsApp', whatsappFor(ref), true)] });
+    });
+  }
+
+  function askForRef(err) {
+    $('tag').textContent = 'Payment';
+    var form = document.createElement('form');
+    form.className = 'pay-form';
+    form.innerHTML = '<input id="refInput" placeholder="3DP-261216-ABC" autocomplete="off" aria-label="Order reference" value="' + esc(ref) + '"><button class="btn-primary" type="submit">Pay →</button>';
+    show({ icon: '€', title: 'Pay for your order', body: 'Enter the order reference from your email or message.' + (err ? '<span class="pay-error" style="display:block">' + esc(err) + '</span>' : ''),
+           actions: [form] });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var v = $('refInput').value.trim().toUpperCase().replace(/\s+/g, '');
+      if (!REF_RE.test(v)) { askForRef('That doesn\'t look like an order reference. It looks like 3DP-261216-ABC.'); return; }
+      ref = v;
+      history.replaceState(null, '', '/pay?order=' + encodeURIComponent(ref));
+      goPay();
+    });
+  }
+
+  if (!REF_RE.test(ref)) { askForRef(ref ? 'That doesn\'t look like an order reference.' : ''); return; }
+  if (session) { confirm(0); return; }
+  if (cancelled) {
+    show({ icon: '!', title: 'Payment not completed', tag: 'Order ' + ref,
+           body: 'No money was taken. Your order <strong>' + esc(ref) + '</strong> is saved: pay now to confirm it, or message us if you\'d rather pay by Revolut or bank transfer.',
+           actions: [button('Pay now', goPay), link('Message us on WhatsApp', whatsappFor(ref), true)] });
+    return;
+  }
+  goPay();
+})();
+</script>
+</body>
+</html>
