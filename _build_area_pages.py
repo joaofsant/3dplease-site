@@ -31,8 +31,8 @@ FILES_FAQ = (
 )
 PAY_FAQ = (
     "How do I pay?",
-    "By Revolut or bank transfer. A person checks your file first, then we send the payment "
-    "details with the order confirmation.",
+    "By card, Apple Pay or Google Pay when you order, on a secure Stripe checkout. If we price "
+    "your file by hand, we send you a payment link. Prefer Revolut or bank transfer? Just ask.",
 )
 NOFILE_FAQ = (
     "I don't have a 3D file. Can you still help?",
@@ -84,9 +84,8 @@ NI_CUSTOMS_FAQ = (
 )
 NI_PAY_FAQ = (
     "Can I pay in pounds?",
-    "Prices are in euro. You can pay by Revolut, which converts from pounds for you, or by bank "
-    "transfer in euro. A person checks your file first, then we send the payment details with the "
-    "order confirmation.",
+    "Prices are in euro. You pay by card when you order, and a UK card works fine: your bank "
+    "converts from pounds for you. Apple Pay and Google Pay work too.",
 )
 NI_POSTCODE_FAQ = (
     "What do I put in the postcode box?",
@@ -124,7 +123,7 @@ PAGES = [
         "intro_title": "Online 3D printing, priced on the spot",
         "intro": [
             "Drop your file into the quote tool and the price appears as soon as it loads. Pick PLA, PETG or flexible TPU, a colour and a strength, and the price updates as you go. Postage is added before you order, so there are no surprises at the end.",
-            "Every file is checked by a person before it prints. If something needs fixing, we tell you before anything happens. You pay by Revolut or bank transfer once we confirm the order.",
+            "Every file is checked by a person before it prints. If something needs fixing, we tell you before anything happens. You pay by card when you order.",
         ],
         "uses": [
             ("Replacement parts", "A broken clip, knob, bracket or cover. Most everyday parts already exist as free models — find yours on Printables, MakerWorld or Thingiverse and upload it."),
@@ -241,7 +240,7 @@ PAGES = [
         "intro_title": "Upload in Galway, printed and posted from Cork",
         "intro": [
             "You choose the material, colour and strength in the quote and see the total with postage before you order. With Next day chosen, small prints are made the next day and posted the same day; An Post usually delivers to Galway the working day after.",
-            "Every file is checked by a person before it prints. You pay by Revolut or bank transfer once the order is confirmed.",
+            "Every file is checked by a person before it prints. You pay by card when you order.",
         ],
         "uses": [
             ("University of Galway and ATU projects", "Parts for engineering, design and science projects. Upload the file from wherever you are and it arrives by post."),
@@ -357,7 +356,7 @@ PAGES = [
         "intro_title": "The far side of the country, the same postage",
         "intro": [
             "Postage is priced by the size of the parcel, not the distance, so Sligo pays the same as anywhere else. Standard prints are ready in 2–3 days, or the next day if you choose it (included for prints under 4 hours), and An Post usually delivers the next working day.",
-            "Every file is checked by a person before it prints. You pay by Revolut or bank transfer once the order is confirmed.",
+            "Every file is checked by a person before it prints. You pay by card when you order.",
         ],
         "uses": [
             ("ATU Sligo projects", "Parts and enclosures for engineering and design projects at ATU Sligo. Upload the file and it comes to you by post."),

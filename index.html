@@ -805,7 +805,7 @@ footer { background: var(--surface); padding: 56px 64px 32px; border-top: 1px so
             <span class="dz-title">Drop your 3D file here</span>
             <span class="dz-sub">or tap to choose · several parts welcome<br>STL · 3MF · OBJ · STEP — up to 25 MB</span>
           </label>
-          <div class="dz-points"><span>Price in seconds</span><span>Checked by a person</span><span>Revolut or bank transfer</span></div>
+          <div class="dz-points"><span>Price in seconds</span><span>Checked by a person</span><span>Pay by card</span></div>
           <div class="phone-path">
             <div class="phone-path-title">On your phone, or only have a link?</div>
             <p>Send us the file, or a link to the model, on WhatsApp. We reply with your price.</p>
@@ -943,7 +943,7 @@ footer { background: var(--surface); padding: 56px 64px 32px; border-top: 1px so
               <summary>How we priced it</summary>
               <table><tbody id="pbTable"></tbody></table>
             </details>
-            <div class="pb-note" id="pbNote">Fixed once a person has checked your file — we only change it if the file has a problem, and we tell you first. Payment by Revolut or bank transfer.</div>
+            <div class="pb-note" id="pbNote">Fixed once a person has checked your file — we only change it if the file has a problem, and we tell you first. Pay by card when you order.</div>
           </div>
 
           <div class="field-row">
@@ -973,7 +973,7 @@ footer { background: var(--surface); padding: 56px 64px 32px; border-top: 1px so
           </div>
           <button class="btn-submit" type="submit" id="submitBtn" disabled>Order →</button>
           <p class="form-error" id="formError" hidden></p>
-          <p class="fine-print">We confirm your order by WhatsApp or email before printing.</p>
+          <p class="fine-print" id="finePrint">You pay on the next page, by card, Apple Pay or Google Pay. Secure checkout by Stripe.</p>
         </form>
 
         <div class="or-divider">or message us directly</div>
@@ -1029,7 +1029,7 @@ footer { background: var(--surface); padding: 56px 64px 32px; border-top: 1px so
     <div class="step">
       <span class="step-num">Step 02</span>
       <div class="step-title">We check it, then print</div>
-      <p class="step-body">A person checks every file before it prints. If something needs fixing, we tell you before anything happens. Payment by Revolut or bank transfer.</p>
+      <p class="step-body">A person checks every file before it prints. If something needs fixing, we tell you before anything happens. You pay by card when you order.</p>
     </div>
     <div class="step">
       <span class="step-num">Step 03</span>
@@ -1223,11 +1223,11 @@ footer { background: var(--surface); padding: 56px 64px 32px; border-top: 1px so
     </details>
     <details>
       <summary>Is the instant price the final price?</summary>
-      <p>Yes. A person checks every file before printing, and the price only changes if the file has a problem — we always tell you first.</p>
+      <p>Yes. A person checks every file before printing, and the price only changes if the file has a problem — we always tell you first. If we can't print it, you get a full refund.</p>
     </details>
     <details>
       <summary>How do I pay?</summary>
-      <p>By Revolut or bank transfer. We send the details when we confirm your order.</p>
+      <p>By card, Apple Pay or Google Pay when you order, on a secure Stripe checkout. If we price your file by hand, we send you a payment link. Prefer Revolut or bank transfer? Just ask.</p>
     </details>
     <details>
       <summary>Do you post outside Cork?</summary>
@@ -2353,6 +2353,7 @@ function render() {
       (o.post ? ` Postage is €${CONFIG.shipping.small} or €${CONFIG.shipping.large} depending on size.` : '');
     btn.textContent = 'Send for a price →';
     btn.disabled = false;
+    $('finePrint').textContent = 'We reply with a fixed price and a payment link, usually within a few hours.';
     return;
   }
   if (!state.analysis) {
@@ -2405,10 +2406,11 @@ function render() {
   $('pbTable').innerHTML = rows.map(([k, v]) => `<tr><td>${k}</td><td>${eur(v)}</td></tr>`).join('') +
     `<tr><td style="color:var(--paper);font-weight:600">Total</td><td style="font-weight:600">${eur(q.total)}</td></tr>`;
   $('pbBreak').hidden = false;
-  $('pbNote').textContent = 'Fixed once a person has checked your file — we only change it if the file has a problem, and we tell you first. Payment by Revolut or bank transfer.' +
+  $('pbNote').textContent = 'Fixed once a person has checked your file — we only change it if the file has a problem, and we tell you first. Pay by card when you order.' +
     (o.post ? ' Includes An Post delivery anywhere in Ireland.' : '');
-  btn.textContent = `Order for ${eur(q.total)} →`;
+  btn.textContent = `Order & pay ${eur(q.total)} →`;
   btn.disabled = false;
+  $('finePrint').textContent = 'You pay on the next page, by card, Apple Pay or Google Pay. Secure checkout by Stripe.';
 }
 
 // Each colour swatch lists the materials it's stocked in (data-mats); TPU is black or purple only.
@@ -2981,7 +2983,12 @@ form.addEventListener('submit', async e => {
     const data = await res.json();
     if (!data.ok) throw new Error(data.error || 'failed');
     track('generate_lead', { currency: 'EUR', value: order.quote.total || 0 });
-    showSuccess(order, data.ref);
+    if (data.pay) {                 // priced order: pay now on Stripe's page (Checkout)
+      btn.textContent = 'Taking you to secure payment…';
+      setTimeout(() => location.assign(data.pay), 250);
+      return;
+    }
+    showSuccess(order, data.ref);   // quoted by hand (or card payment unavailable): we confirm by WhatsApp or email
   } catch (err) {
     console.error(err);
     showFormError('Something went wrong sending your file. Try again, or send it on WhatsApp.');
