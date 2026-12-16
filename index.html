@@ -2316,6 +2316,7 @@ const eur = v => '€' + v.toFixed(2);
 const fmtHours = h => { const m = Math.round(h * 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min`; };
 
 function render() {
+  preUpload();
   const o = readOpts();
   const btn = $('submitBtn');
   const amount = $('pbAmount');
@@ -2919,6 +2920,33 @@ function buildOrder() {
   return order;
 }
 
+// Send the file to the receiver while the customer fills in the form, so "Order & pay" only sends
+// the small order. Single files only (several parts are joined into one 3MF when ordering).
+// Files that never become an order are binned by the receiver after a few hours.
+function preUpload() {
+  if (previewMode || !CONFIG.endpoint || isMulti() || !state.file) return;
+  if (!state.analysis && !state.manual) return;                 // still reading the file
+  if (state.upload && state.upload.file === state.file) return; // already sent (or sending)
+  if (state.file.size > CONFIG.maxFileMB * 1024 * 1024) return;
+  const file = state.file, ext = state.ext;
+  const up = { file, fileId: null };
+  up.promise = (async () => {
+    try {
+      const fileBase64 = await fileToBase64(file);
+      const res = await fetch(CONFIG.endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'upload', file: { name: file.name, type: ext }, fileBase64 })
+      });
+      const d = await res.json();
+      if (d.ok && d.fileId) up.fileId = d.fileId;
+    } catch (e) { console.warn('pre-upload failed, the file goes with the order', e); }
+    return up;
+  })();
+  state.upload = up;
+}
+window.addEventListener('pageshow', e => { if (e.persisted) state.upload = null; });   // back from Stripe: send again
+
 function fileToBase64(file) {
   return new Promise((res, rej) => {
     const r = new FileReader();
@@ -2974,13 +3002,27 @@ form.addEventListener('submit', async e => {
     btn.textContent = 'Uploading your files…';
   }
   try {
-    const fileBase64 = await fileToBase64(upload);
-    const res = await fetch(CONFIG.endpoint, {
+    const send = async body => (await fetch(CONFIG.endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ ...payload, fileBase64 })
-    });
-    const data = await res.json();
+      body: JSON.stringify(body)
+    })).json();
+    let data = null;
+    const early = !isMulti() && state.upload && state.upload.file === state.file ? state.upload : null;
+    if (early) {
+      btn.textContent = early.fileId ? 'Sending your order…' : 'Uploading your file…';
+      const up = await early.promise;          // usually finished while the form was filled in
+      state.upload = null;                     // one order per upload
+      if (up.fileId) {
+        btn.textContent = 'Sending your order…';
+        data = await send({ ...payload, fileId: up.fileId });
+        if (!data.ok) data = null;             // e.g. upload expired: send the file with the order
+      }
+    }
+    if (!data) {
+      btn.textContent = isMulti() ? 'Uploading your files…' : 'Uploading your file…';
+      data = await send({ ...payload, fileBase64: await fileToBase64(upload) });
+    }
     if (!data.ok) throw new Error(data.error || 'failed');
     track('generate_lead', { currency: 'EUR', value: order.quote.total || 0 });
     if (data.pay) {                 // priced order: pay now on Stripe's page (Checkout)
