@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the area pages (3d-printing-*.html), sitemap.xml and robots.txt.
+"""Build the area pages (3d-printing-*.html), the "Got an idea?" page (idea.html), sitemap.xml and robots.txt.
 
 Run from the repo root:  python3 _build_area_pages.py
 Files starting with "_" are not published by GitHub Pages (Jekyll skips them).
@@ -40,8 +40,9 @@ NOFILE_FAQ = (
     '<a href="https://www.printables.com/" target="_blank" rel="noopener">Printables</a>, '
     '<a href="https://makerworld.com/" target="_blank" rel="noopener">MakerWorld</a> or '
     '<a href="https://www.thingiverse.com/" target="_blank" rel="noopener">Thingiverse</a>. '
-    "Download the STL or 3MF and upload it, or send us the link on WhatsApp. If you need "
-    "something designed from scratch, message us and we'll recommend a designer we trust.",
+    "Download the STL or 3MF and upload it, or send us the link on WhatsApp. No file at all? "
+    '<a href="/idea">Tell us your idea</a>: we design one simple part for €39.90, and you see '
+    "a preview before we print it.",
 )
 
 def delivery_faq(place):
@@ -598,6 +599,7 @@ def build_page(p):
   </a>
   <a class="nav-link" href="/#how">How it works</a>
   <a class="nav-link" href="/#pricing">Pricing</a>
+  <a class="nav-link" href="/idea">Got an idea?</a>
   <a class="nav-link" href="/#faq">FAQ</a>
   <a class="nav-cta" href="{QUOTE_URL}">Instant quote</a>
 </nav>
@@ -775,6 +777,285 @@ def build_page(p):
         <li><a href="/#reviews">Reviews</a></li>
         <li><a href="/#pricing">Pricing</a></li>
         <li><a href="/#materials">Materials</a></li>
+        <li><a href="/idea">Got an idea?</a></li>
+        <li><a href="/#faq">FAQ</a></li>
+      </ul>
+    </div>
+    <div>
+      <span class="footer-col-title">We post to</span>
+      <ul class="footer-links">
+        {footer_area_list()}
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-copy">© 2026 3D Please — Cork, Ireland</span>
+    <span class="footer-copy">{PHONE} · {EMAIL}</span>
+  </div>
+</footer>
+
+</body>
+</html>
+"""
+
+# ---------------------------------------------------------------- the "Got an idea?" page (/idea)
+DESIGN_PRICE = "€39.90"
+IDEA_URL = f"{SITE}/idea"
+IDEA_TITLE = "Got an idea? Custom 3D design and printing in Ireland | 3D Please"
+IDEA_DESCRIPTION = ("No 3D file? Tell us your idea. We design it for €39.90, show you a preview, "
+                    "then print it in Cork and post it anywhere in Ireland.")
+IDEA_MAIL = "mailto:" + EMAIL + "?subject=" + quote("My idea for a 3D print", safe="")
+
+def idea_wa():
+    return "https://wa.me/353832059510?text=" + quote("Hi, I have an idea for a 3D print. Here's what I need:", safe="")
+
+IDEA_STEPS = [
+    ("Tell us the idea", "A photo, a sketch, a few measurements or just a few words."),
+    ("We reply with a yes and a price", f"Most ideas are {DESIGN_PRICE}. If we can't make it, you pay nothing."),
+    ("See it before we print", "You get a preview with measurements, and two rounds of changes."),
+    ("We print it", "At our usual price. Collect in Cork, or we post it anywhere in Ireland."),
+]
+IDEA_GOOD = ["Replacement knobs, clips and covers", "Brackets, mounts and adapters",
+             "Holders and organisers", "Name signs and gifts with your text"]
+IDEA_NOT = ["Weapons or parts for them", "Characters or logos you don't own",
+            "Parts where a failure could hurt someone, like car brakes, child seats or climbing gear"]
+IDEA_FAQ = [
+    ("Do I pay before you start?",
+     "Only after we tell you it can be done and what it costs. If we can't make it, you pay nothing."),
+    ("What should I send?",
+     "Photos with a ruler next to the part, the key measurements, and what it needs to do. A rough sketch helps."),
+    ("How long does it take?",
+     "We usually send the preview within a few days. Printing starts once you approve it."),
+    ("What if it doesn't fit?",
+     "Send us a photo. If it doesn't fit as agreed, we fix the design at no cost. The reprint is at our usual price."),
+]
+
+def idea_jsonld():
+    data = [
+        {
+            "@context": "https://schema.org",
+            "@type": "Service",
+            "name": "Custom 3D design for printing",
+            "serviceType": "3D design",
+            "url": IDEA_URL,
+            "areaServed": {"@type": "Country", "name": "Ireland"},
+            "provider": {
+                "@type": "LocalBusiness",
+                "name": "3D Please",
+                "url": SITE,
+                "telephone": PHONE,
+                "email": EMAIL,
+                "image": f"{SITE}/og.png",
+                "address": {"@type": "PostalAddress", "addressLocality": "Cork", "addressCountry": "IE"},
+            },
+            "offers": {
+                "@type": "Offer",
+                "priceCurrency": "EUR",
+                "price": "39.90",
+                "description": "Design of one simple part, with a preview, two rounds of changes and the file. Printing at our usual price.",
+            },
+        },
+        {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "3D Please", "item": f"{SITE}/"},
+                {"@type": "ListItem", "position": 2, "name": "Got an idea?", "item": IDEA_URL},
+            ],
+        },
+    ]
+    return json.dumps(data, ensure_ascii=False, indent=2)
+
+def build_idea_page():
+    steps = "\n".join(
+        f"""    <div class="tile">
+      <span class="tile-num">{i:02d}</span>
+      <h3>{esc(t)}</h3>
+      <p>{esc(b)}</p>
+    </div>""" for i, (t, b) in enumerate(IDEA_STEPS, 1)
+    )
+    good = "\n".join(f"        <li>{esc(x)}</li>" for x in IDEA_GOOD)
+    bad = "\n".join(f"        <li>{esc(x)}</li>" for x in IDEA_NOT)
+    faq = "\n".join(
+        f"""    <details>
+      <summary>{esc(q)}</summary>
+      <p>{esc(a)}</p>
+    </details>""" for q, a in IDEA_FAQ
+    )
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{esc(IDEA_TITLE)}</title>
+<meta name="description" content="{esc(IDEA_DESCRIPTION)}">
+<link rel="canonical" href="{IDEA_URL}">
+<meta property="og:title" content="{esc(IDEA_TITLE)}">
+<meta property="og:description" content="{esc(IDEA_DESCRIPTION)}">
+<meta property="og:url" content="{IDEA_URL}">
+<meta property="og:type" content="website">
+<meta property="og:image" content="{SITE}/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{idea_jsonld()}
+</script>
+{FAVICON}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/area.css">
+<style>
+  .cards4 {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; padding: 0 64px 64px; }}
+  .cards2 {{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; padding: 0 64px 64px; }}
+  .tile ul {{ list-style: none; display: grid; gap: 10px; }}
+  .tile li {{ font-size: 15px; line-height: 1.5; padding-left: 22px; position: relative; }}
+  .tile li::before {{ content: '✓'; position: absolute; left: 0; color: var(--accent-text); font-weight: 600; }}
+  .tile.no li::before {{ content: '×'; color: var(--muted-light); }}
+  .tile.no li {{ color: var(--muted); }}
+  .nav-link[aria-current="page"] {{ color: var(--ink); font-weight: 500; }}
+  @media (max-width: 1100px) {{ .cards4 {{ grid-template-columns: repeat(2, 1fr); }} }}
+  @media (max-width: 900px) {{
+    .cards4, .cards2 {{ grid-template-columns: 1fr; padding-left: 20px; padding-right: 20px; }}
+  }}
+</style>
+
+{GTAG}
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="/" aria-label="3D Please — home">
+    <img src="/logo.png" width="560" height="144" alt="3D Please" class="logo-img">
+  </a>
+  <a class="nav-link" href="/#how">How it works</a>
+  <a class="nav-link" href="/#pricing">Pricing</a>
+  <a class="nav-link" href="/idea" aria-current="page">Got an idea?</a>
+  <a class="nav-link" href="/#faq">FAQ</a>
+  <a class="nav-cta" href="{QUOTE_URL}">Instant quote</a>
+</nav>
+
+<div class="crumbs"><a href="/">3D Please</a><span>/</span>Got an idea?</div>
+
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-tag">No file? No problem.</div>
+    <h1 class="hero-title">Got an <em>idea?</em></h1>
+    <p class="hero-body">Tell us what you need and we'll turn it into something you can hold.</p>
+    <div class="hero-cta-row">
+      <a href="{idea_wa()}" class="btn-primary" target="_blank" rel="noopener" data-place="idea-hero">Send us your idea on WhatsApp →</a>
+      <a href="{IDEA_MAIL}" class="btn-secondary" data-place="idea-hero">or email {EMAIL}</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat">
+        <span class="stat-label">Design</span>
+        <span class="stat-value">{DESIGN_PRICE}</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Changes</span>
+        <span class="stat-value">2 rounds</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Google rating</span>
+        <span class="stat-value">5.0 <span class="stars">★★★★★</span></span>
+      </div>
+    </div>
+  </div>
+
+  <aside class="hero-right">
+    <div class="card">
+      <div class="card-title"><span class="dot"></span>What the design costs</div>
+      <div class="post-rows">
+        <div class="post-row"><div><b>One simple part</b><small>Knobs, clips, brackets, adapters, holders, name signs</small></div><span class="amt">{DESIGN_PRICE}</span></div>
+        <div class="post-row"><div><b>Bigger ideas</b><small>Several parts, hinges or figures. You get a price before you pay anything.</small></div><span class="amt">Quote</span></div>
+      </div>
+      <ol class="timeline">
+        <li><b>A preview with measurements</b> before anything is printed.</li>
+        <li><b>Two rounds of changes</b> on the preview.</li>
+        <li><b>The file is yours</b> once the design is paid.</li>
+        <li><b>A free design fix</b> if it doesn't fit as agreed.</li>
+      </ol>
+      <a href="{idea_wa()}" class="btn-primary" target="_blank" rel="noopener" data-place="idea-card">Send us your idea →</a>
+      <p class="card-note">Printing is at our usual price. <a href="{QUOTE_URL}">See how we price prints</a>.</p>
+    </div>
+  </aside>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <div class="section-head-left">
+      <span class="section-num">01</span>
+      <h2 class="section-label">How it works</h2>
+    </div>
+    <p class="section-sub">You see your part before we print it.</p>
+  </div>
+  <div class="cards4">
+{steps}
+  </div>
+</section>
+
+<section class="section tint">
+  <div class="section-head">
+    <div class="section-head-left">
+      <span class="section-num">02</span>
+      <h2 class="section-label">What we can design</h2>
+    </div>
+  </div>
+  <div class="cards2">
+    <div class="tile">
+      <h3>Ideas that work well</h3>
+      <ul>
+{good}
+      </ul>
+    </div>
+    <div class="tile no">
+      <h3>What we don't make</h3>
+      <ul>
+{bad}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <div class="section-head-left">
+      <span class="section-num">03</span>
+      <h2 class="section-label">Questions</h2>
+    </div>
+    <p class="section-sub">Anything else? <a href="https://wa.me/353832059510" target="_blank" rel="noopener" data-place="idea-faq">Ask on WhatsApp</a> or call <a href="tel:{PHONE}" style="white-space:nowrap" data-place="idea-faq">{PHONE}</a>.</p>
+  </div>
+  <div class="faq">
+{faq}
+  </div>
+</section>
+
+<footer>
+  <div class="footer-grid">
+    <div>
+      <a class="footer-brand-logo" href="/" aria-label="3D Please — home">
+        <img src="/logo.png" width="560" height="144" alt="3D Please" class="logo-img logo-img-footer">
+      </a>
+      <p class="footer-tagline">Local 3D printing from Cork City, posted anywhere in Ireland. Prototypes, parts, custom objects.</p>
+    </div>
+    <div>
+      <span class="footer-col-title">Order</span>
+      <ul class="footer-links">
+        <li><a href="{QUOTE_URL}">Instant quote</a></li>
+        <li><a href="https://wa.me/353832059510" target="_blank" rel="noopener" data-place="idea-footer">WhatsApp</a></li>
+        <li><a href="tel:{PHONE}" data-place="idea-footer">{PHONE}</a></li>
+        <li><a href="mailto:{EMAIL}">{EMAIL}</a></li>
+        <li><a href="https://www.instagram.com/3dplease/" target="_blank" rel="noopener">Instagram @3dplease</a></li>
+      </ul>
+    </div>
+    <div>
+      <span class="footer-col-title">Info</span>
+      <ul class="footer-links">
+        <li><a href="/#how">How it works</a></li>
+        <li><a href="/#reviews">Reviews</a></li>
+        <li><a href="/#pricing">Pricing</a></li>
+        <li><a href="/#materials">Materials</a></li>
+        <li><a href="/idea">Got an idea?</a></li>
         <li><a href="/#faq">FAQ</a></li>
       </ul>
     </div>
@@ -796,7 +1077,7 @@ def build_page(p):
 """
 
 def build_sitemap():
-    urls = [(f"{SITE}/", "1.0")] + [(page_url(p), "0.8") for p in PAGES]
+    urls = [(f"{SITE}/", "1.0")] + [(page_url(p), "0.8") for p in PAGES] + [(IDEA_URL, "0.7")]
     rows = "\n".join(
         f"  <url>\n    <loc>{u}</loc>\n    <lastmod>{TODAY}</lastmod>\n    <priority>{pr}</priority>\n  </url>"
         for u, pr in urls
@@ -815,6 +1096,8 @@ if __name__ == "__main__":
         out = root / f"3d-printing-{p['slug']}.html"
         out.write_text(build_page(p), encoding="utf-8")
         print("wrote", out.name)
+    (root / "idea.html").write_text(build_idea_page(), encoding="utf-8")
+    print("wrote idea.html")
     (root / "sitemap.xml").write_text(build_sitemap(), encoding="utf-8")
     (root / "robots.txt").write_text(ROBOTS, encoding="utf-8")
     print("wrote sitemap.xml, robots.txt")
