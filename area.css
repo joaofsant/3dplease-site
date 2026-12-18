@@ -101,6 +101,22 @@ nav {
 .stat-value { font-size: 16px; font-weight: 500; }
 .stat-value .stars { font-size: 14px; letter-spacing: 1px; }
 
+/* "Got an idea?" strip under the hero buttons */
+.idea-strip {
+  display: flex; align-items: center; gap: 12px; max-width: 520px;
+  padding: 14px 16px; border: 1px solid #ffd9c7; background: var(--accent-wash);
+  border-radius: 14px; text-decoration: none; color: var(--muted);
+  font-size: 14px; line-height: 1.45; transition: border-color 0.15s, background 0.15s;
+}
+.idea-strip:hover { border-color: var(--accent); background: var(--accent-soft); }
+.idea-strip-tag {
+  flex: none; font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: #fff; background: var(--accent); padding: 4px 8px; border-radius: 999px;
+}
+.idea-strip b { color: var(--ink); font-weight: 600; }
+.idea-strip-arrow { margin-left: auto; flex: none; color: var(--accent-text); font-weight: 600; font-size: 16px; }
+.idea-strip { margin: -24px 0 40px; }
+
 /* DELIVERY CARD */
 .card {
   background: var(--paper); border: 1px solid var(--border-soft); padding: 28px; border-radius: 20px;
@@ -229,6 +245,7 @@ footer { background: var(--surface); padding: 56px 64px 32px; border-top: 1px so
   .hero-body { font-size: 16px; margin-bottom: 24px; }
   .hero-cta-row { margin-bottom: 32px; }
   .hero-cta-row a { width: 100%; justify-content: center; }
+  .idea-strip { margin: -12px 0 28px; }
   .stat { padding: 14px; }
   .stat-value { font-size: 14px; }
   .card { padding: 20px; border-radius: 18px; }

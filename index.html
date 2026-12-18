@@ -713,6 +713,21 @@ footer { background: var(--surface); padding: 56px 64px 32px; border-top: 1px so
   .hero { gap: 48px; padding-left: 40px; padding-right: 40px; }
   .hero-title { font-size: 56px; }
 }
+/* "Got an idea?" strip under the hero buttons */
+.idea-strip {
+  display: flex; align-items: center; gap: 12px; max-width: 520px;
+  padding: 14px 16px; border: 1px solid #ffd9c7; background: var(--accent-wash);
+  border-radius: 14px; text-decoration: none; color: var(--muted);
+  font-size: 14px; line-height: 1.45; transition: border-color 0.15s, background 0.15s;
+}
+.idea-strip:hover { border-color: var(--accent); background: var(--accent-soft); }
+.idea-strip-tag {
+  flex: none; font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: #fff; background: var(--accent); padding: 4px 8px; border-radius: 999px;
+}
+.idea-strip b { color: var(--ink); font-weight: 600; }
+.idea-strip-arrow { margin-left: auto; flex: none; color: var(--accent-text); font-weight: 600; font-size: 16px; }
+.idea-strip { margin: -32px 0 40px; }
 @media (max-width: 900px) {
   .hero { grid-template-columns: 1fr; gap: 40px; padding: 40px 20px 56px; }
   .hero::before { display: none; }
@@ -721,6 +736,7 @@ footer { background: var(--surface); padding: 56px 64px 32px; border-top: 1px so
   .hero-tag { margin-bottom: 20px; }
   .hero-body { font-size: 16px; margin-bottom: 24px; }
   .hero-cta-row { display: none; }  /* the quote card follows right below */
+  .idea-strip { margin: 0 0 24px; }
   nav { padding: 0 20px; gap: 16px; }
   .nav-link { display: none; }
   .notice, .section-head, footer { padding-left: 20px; padding-right: 20px; }
@@ -775,6 +791,7 @@ footer { background: var(--surface); padding: 56px 64px 32px; border-top: 1px so
       <a href="#order" class="btn-primary-hero">Get an instant price →</a>
       <a href="#pricing" class="btn-secondary-hero">See pricing</a>
     </div>
+    <a class="idea-strip" href="/idea" data-place="home-hero"><span class="idea-strip-tag">New</span><span><b>No file? Got an idea?</b> We'll design it for €39.90.</span><span class="idea-strip-arrow" aria-hidden="true">→</span></a>
     <div class="hero-stats">
       <div class="stat">
         <span class="stat-label" id="statLabel1">Turnaround</span>

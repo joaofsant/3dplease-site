@@ -18,6 +18,7 @@ QUOTE_URL = "/?loc=ireland#order"   # home page, Ireland version, scrolled to th
 TODAY = date.today().isoformat()
 
 PRICE_FROM = "€6"
+DESIGN_PRICE = "€39.90"   # "Got an idea?" design of one simple part (idea.html)
 POST_SMALL = "€5"
 POST_LARGE = "€9"
 POST_SMALL_RULE = "whole order up to 250 g and longest side up to 200 mm"
@@ -615,6 +616,7 @@ def build_page(p):
       <a href="{QUOTE_URL}" class="btn-primary">Get an instant price →</a>
       <a href="{wa_link(place)}" class="btn-secondary" target="_blank" rel="noopener" data-place="area-{p['slug']}">Send a file or link on WhatsApp</a>
     </div>
+    <a class="idea-strip" href="/idea" data-place="area-{p['slug']}-idea"><span class="idea-strip-tag">New</span><span><b>No file? Got an idea?</b> We'll design it for {DESIGN_PRICE}.</span><span class="idea-strip-arrow" aria-hidden="true">→</span></a>
     <div class="hero-stats">
       <div class="stat">
         <span class="stat-label">Prints from</span>
@@ -799,7 +801,6 @@ def build_page(p):
 """
 
 # ---------------------------------------------------------------- the "Got an idea?" page (/idea)
-DESIGN_PRICE = "€39.90"
 IDEA_URL = f"{SITE}/idea"
 IDEA_TITLE = "Got an idea? Custom 3D design and printing in Ireland | 3D Please"
 IDEA_DESCRIPTION = ("No 3D file? Tell us your idea. We design it for €39.90, show you a preview, "
