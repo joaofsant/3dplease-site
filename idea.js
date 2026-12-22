@@ -188,19 +188,20 @@ function draw() {
   gl.mesh.scale.setScalar(k); gl.mesh.position.copy(mid).multiplyScalar(-k); gl.scene.add(gl.mesh);
   gl.cam.position.set(110, -270, 90); gl.ctl.target.set(0, 0, 0); gl.ctl.update(); gl.fit();
 }
-let height = 100;                                    // mm
+let height = 100;                                    // mm, along the longest side: a flat, wide model still fits the printer
+const longest = (s) => Math.max(s.x, s.y, s.z);
 function drawSizes() {
   const s = models[current].size;
   $('m-sizes').replaceChildren(...[60, 80, 100, 150].map((h) => {
-    const b = document.createElement('button'), w = Math.max(s.x, s.y) * h / s.z; b.type = 'button';
-    b.textContent = h / 10 + ' cm'; b.disabled = w > 250; b.setAttribute('aria-pressed', h === height);
+    const b = document.createElement('button'); b.type = 'button';
+    b.textContent = h / 10 + ' cm'; b.setAttribute('aria-pressed', h === height);
     b.addEventListener('click', () => { height = h; drawSizes(); }); return b;
   }));
-  const k = height / s.z;
+  const k = height / longest(s);
   $('m-dims').textContent = [s.x, s.y, s.z].map((x) => (x * k / 10).toFixed(1)).join(' × ') + ' cm (width × depth × height)';
 }
 function stl() {                                     // the chosen version at the chosen size, standing on the bed, in mm
-  const v = models[current], p = v.geo.attributes.position, box = v.geo.boundingBox, k = height / v.size.z;
+  const v = models[current], p = v.geo.attributes.position, box = v.geo.boundingBox, k = height / longest(v.size);
   const cx = (box.min.x + box.max.x) / 2, cy = (box.min.y + box.max.y) / 2, n = p.count / 3;
   const out = new DataView(new ArrayBuffer(84 + n * 50)); out.setUint32(80, n, true);
   for (let i = 0, o = 84; i < n; i++, o += 50) for (let j = 0; j < 3; j++) {
