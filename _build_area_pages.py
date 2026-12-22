@@ -825,8 +825,7 @@ IDEA_FAQ = [
      "That's why you get up to 4 versions."),
     ("Can I choose the size?",
      "Yes. Type the width, depth and height, up to 25 cm each, and change them again when you see your model. "
-     "Those are the outside measurements. Holes and inside details follow your photo, so if you need a part with exact ones, "
-     "send us its measurements on WhatsApp and we'll help."),
+     "Those are the outside measurements. Holes and inside details follow your photo."),
     ("What if it doesn't work?",
      "A try that fails doesn't count as a version. If we can't make any model, you get your €9 back automatically. "
      "We don't refund models that were made but aren't to your taste."),
