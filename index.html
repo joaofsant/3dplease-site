@@ -3,17 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>3D Please — Cork City 3D Printing</title>
-<meta name="description" content="Local 3D printing in Cork City. Upload your STL, 3MF or OBJ and get an instant price. PLA, PETG and flexible TPU. Collect in Cork or get it posted anywhere in Ireland.">
+<title>3D Printing Cork &amp; Ireland | 3D Please</title>
+<meta name="description" content="3D printing from your file, drawing or photo, posted anywhere in Ireland. Upload an STL, 3MF, OBJ or STEP and see your price in seconds. From €6.">
 <meta name="keywords" content="3D printing Cork, 3D print Cork City, instant 3D printing quote Cork, STL printing Ireland">
-<meta property="og:title" content="3D Please — Cork City 3D Printing">
-<meta property="og:description" content="Upload your file, see your price instantly. Collect in Cork City or we post it anywhere in Ireland.">
+<meta property="og:title" content="3D Please | 3D printing from your file, drawing or photo">
+<meta property="og:description" content="See your price in seconds. Delivered anywhere in Ireland.">
 <meta property="og:url" content="https://3dplease.ie">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://3dplease.ie/og.png">
+<meta property="og:image" content="https://3dplease.ie/og-home.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="3D Please — Cork City, next-day 3D printing">
+<meta property="og:image:alt" content="A little girl with a 3D print of her drawing of Dad">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://3dplease.ie">
 <script type="application/ld+json">
@@ -761,6 +761,99 @@ footer { background: var(--surface); padding: 56px 64px 32px; border-top: 1px so
   .seg label { font-size: 12.5px; padding: 8px 4px; }
   .pb-amount { font-size: 36px; }
 }
+
+/* ===== "Make it real" design ===== */
+:root{--g:max(20px,calc((100% - 1312px)/2))}
+html{scroll-padding-top:72px}
+body{font-size:16px;letter-spacing:-.012em}
+nav{padding:0 var(--g);height:64px;border-bottom:0}
+.nav-link{font-size:15px;color:var(--ink)}
+.nav-cta{background:#d8410c;font-size:15px;padding:10px 20px}.nav-cta:hover{background:#b93508}
+.w{margin-inline:var(--g)}
+h2.t{font-size:clamp(34px,4.4vw,58px);font-weight:600;letter-spacing:-.05em;line-height:1.05}
+.sub{font-size:clamp(16px,1.5vw,19px);color:var(--muted);margin-top:6px}
+.go{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:12px 24px;border-radius:99px;background:#d8410c;color:#fff;font-size:16px;font-weight:600;text-decoration:none;white-space:nowrap;transition:background .15s}
+.go:hover{background:#b93508}.go.dark{background:var(--ink)}.go.dark:hover{background:var(--ink-soft)}
+:focus-visible{outline:3px solid #145ab2;outline-offset:3px}
+/* top */
+.top{text-align:center;padding:clamp(26px,4vw,56px) 0 clamp(30px,4vw,54px)}
+.top h1{font-size:clamp(50px,15.4vw,118px);font-weight:620;letter-spacing:-.058em;line-height:1}
+.top h1 span{color:var(--accent)}
+.lead{font-size:clamp(17px,1.8vw,23px);line-height:1.38;margin:14px auto 0;max-width:34em}
+.lead{text-wrap:balance}.lead b{font-weight:600}.lead span{color:var(--muted)}
+#order{max-width:820px;margin:24px auto 0;text-align:left;scroll-margin-top:80px}
+#order .order-card{padding:0;border:0;box-shadow:none;border-radius:20px}
+#order .order-title{display:none}
+#order .order-card:has(#quoteForm:not([hidden])),#order .order-card:has(#successState:not([hidden])){max-width:640px;margin:0 auto;padding:clamp(18px,3vw,28px);border:1px solid var(--border-soft);box-shadow:0 1px 2px rgba(0,0,0,.04),0 16px 40px -12px rgba(0,0,0,.1)}
+#order #quoteFlow:has(#uploadStep:not([hidden])) .or-divider,#order #quoteFlow:has(#uploadStep:not([hidden]))>.btn-whatsapp,#order #quoteFlow:has(#uploadStep:not([hidden]))>.call-line{display:none}
+#order .dropzone{min-height:204px;border:2px dashed #f59b78;background:#fff8f4;border-radius:20px;padding:22px 12px;gap:4px}
+#order .dropzone:hover,#order .dropzone.drag{background:#ffeee4;border-color:var(--accent)}
+#order .dz-icon{width:58px;height:58px;background:var(--accent);color:#fff;border:0;margin-bottom:10px}
+#order .dz-title{font-size:clamp(21px,2.2vw,27px);letter-spacing:-.04em}
+#order .dz-sub{font-family:var(--sans);font-size:15px;line-height:1.5}
+#order .dz-sub u{color:var(--ink);font-weight:500;text-underline-offset:3px}
+.facts{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 22px;margin-top:20px;font-size:15px;font-weight:500}
+.gbadge{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 16px 6px 12px;border:1px solid var(--border);border-radius:99px;background:#fff;color:var(--ink);text-decoration:none;font-weight:600}
+.gbadge:hover{border-color:var(--ink)}.gbadge img{width:22px;height:22px}.gbadge i{font-style:normal;font-weight:500;color:var(--muted)}
+.gs{color:#fbbc04;letter-spacing:1px;font-size:17px;line-height:1}
+.linkway{text-align:center;font-size:14.5px;color:var(--muted);margin-top:14px}.linkway a{color:var(--ink);font-weight:500}
+/* story */
+.story{position:relative;overflow:hidden;border-radius:22px;background:#2a1b10;color:#fff;aspect-ratio:.74;isolation:isolate}
+.story picture,.story picture img,.reel,.shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.story .poster img{object-position:center 30%}
+.shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(18,8,0,.93),rgba(18,8,0,.72) 30%,transparent 58%)}
+.told{position:absolute;inset:auto 0 0;padding:22px 20px 24px}
+.told h2{font-size:clamp(38px,5.4vw,80px);font-weight:600;letter-spacing:-.05em;line-height:1}
+.told p{font-size:clamp(16px,1.4vw,19px);line-height:1.4;margin:10px 0 16px;max-width:22em}
+.told .row{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+.play{display:inline-flex;align-items:center;gap:10px;min-height:44px;background:none;border:0;color:#fff;font:600 16px var(--sans);cursor:pointer;letter-spacing:inherit}
+.play span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff;color:var(--ink);font-size:12px;padding-left:2px}
+.paper{position:absolute;top:16px;left:16px;width:30%;max-width:210px;aspect-ratio:1;border:6px solid #fff;border-radius:4px;transform:rotate(-5deg);box-shadow:0 8px 24px rgba(0,0,0,.4);object-fit:cover}
+.shot{opacity:0;transition:opacity .4s}.shot.on{opacity:1}
+.morph{display:grid;place-items:center;background:#2a1b10}.morph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.morph img+img{opacity:0}.morph.on img+img{animation:rise 1.5s .6s both}
+@keyframes rise{from{opacity:1;clip-path:inset(100% 0 0 0)}to{opacity:1;clip-path:inset(0)}}
+.cap{position:absolute;left:20px;bottom:26px;font-size:21px;font-weight:600;text-shadow:0 1px 8px #000}
+.reel .x{position:absolute;right:14px;top:14px;width:44px;height:44px;border:0;border-radius:50%;background:#fff;font-size:22px;cursor:pointer;z-index:2;color:var(--ink)}
+.reel .bar{position:absolute;left:20px;right:20px;bottom:12px;display:flex;gap:5px}.reel .bar i{flex:1;height:3px;border-radius:3px;background:#fff5}.reel .bar i.on{background:#fff}
+/* rows */
+.rows{padding:clamp(44px,6vw,86px) 0 0;display:grid;gap:clamp(42px,5.4vw,76px);grid-template-columns:minmax(0,1fr)}
+.rh{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:18px}
+.arr{display:flex;gap:8px}.arr button{width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:#fff;font-size:18px;cursor:pointer;color:var(--ink)}.arr button:disabled{opacity:.35;cursor:default}
+.track{display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding-inline:var(--g);padding-inline:var(--g);scrollbar-width:none;overscroll-behavior-x:contain}.track::-webkit-scrollbar{display:none}
+.track::after{content:'';flex:0 0 1px}
+.card{position:relative;flex:0 0 78%;max-width:400px;aspect-ratio:1;border-radius:20px;overflow:hidden;scroll-snap-align:start;background:#eee;text-decoration:none}
+.card img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.card .was{position:absolute;left:12px;bottom:12px;width:36%;height:36%;border:4px solid #fff;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.28)}
+.card:hover img:first-child{transform:scale(1.04)}
+.card:focus-visible{outline-offset:-4px}
+.rf{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:18px}.rf p{font-size:14.5px;color:var(--muted)}.rf b{color:var(--ink)}
+@media(max-width:640px){.lead{font-size:16.5px}.gbadge{flex:0 0 auto}.facts{gap:10px 18px}.facts::before{content:'';order:1;flex-basis:100%;height:0;margin-top:-10px}.facts span:not(.gs){order:2}.paper{width:25%;top:12px;left:12px;border-width:4px}.price-features,.price-divider{display:none}.price-sub{margin-bottom:0}.step{padding:22px}.step-num{margin-bottom:12px}.steps{gap:12px}.arr{display:none}.rf .go{width:100%}.told .go{width:100%}}
+/* the rest: quieter versions of the current sections */
+.section{border-bottom:0}.section-num{display:none}
+.section-head{padding:clamp(52px,6vw,90px) var(--g) 26px;align-items:flex-end}
+.section-label{font-size:clamp(34px,4.4vw,58px);letter-spacing:-.05em;line-height:1.05}
+.section-sub{font-size:16px;max-width:380px}
+.steps,.pricing-grid,.materials-grid,.gallery,.reviews-grid,.rating-row{padding-left:var(--g);padding-right:var(--g);padding-bottom:0}
+.faq{padding:0;margin:0 var(--g) clamp(52px,6vw,90px);max-width:900px}
+.gallery img{height:clamp(300px,34vw,460px)}
+.gallery+.w{margin-top:22px}
+#pricing{margin-top:clamp(52px,6vw,90px);padding-bottom:clamp(40px,5vw,70px)}
+.home{margin:20px var(--g) 0;padding:20px 24px;border-radius:16px;background:var(--accent-soft);display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between;font-size:16.5px;line-height:1.45}
+.home b{font-weight:600}
+.notice{border:0;margin:12px var(--g) 0!important;padding:16px 20px;border-radius:14px;background:#fff;align-items:flex-start}
+.rating-row{gap:14px;align-items:center;padding-bottom:22px}.rating-row img{width:44px;height:44px}.rating-row .gs{font-size:24px}
+.review{border-radius:18px}.review .by{display:flex;align-items:center;gap:8px;margin-top:auto;font-size:14px;color:var(--muted)}.review .by img{width:18px;height:18px}
+.review .gs{font-size:18px}
+footer{padding-left:var(--g);padding-right:var(--g)}
+@media(min-width:641px){
+ .story{aspect-ratio:2.1}.story .poster img{object-position:center}
+ .shade{background:linear-gradient(90deg,rgba(14,7,2,.86),rgba(14,7,2,.5) 34%,transparent 56%)}
+ .told{inset:0 auto 0 0;width:46%;padding:0 0 0 5%;display:flex;flex-direction:column;justify-content:center}
+ .paper{left:auto;top:auto;right:1.6%;bottom:4%;width:13%;transform:rotate(4deg)}
+ .card{flex-basis:calc((100% - 2*var(--g) - 3*18px)/3.4)}.track{gap:18px}
+}
+@media(max-width:900px){.reviews-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--g);gap:14px;scrollbar-width:none}.review{flex:0 0 82%;scroll-snap-align:start}.section-head{align-items:flex-start}.nav-cta{min-height:42px;display:inline-flex;align-items:center}.pricing-grid{gap:14px}.price-card{padding:26px 24px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.morph.on img+img{animation:none;opacity:1}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -778,37 +871,9 @@ footer { background: var(--surface); padding: 56px 64px 32px; border-top: 1px so
   <a class="nav-link" href="#faq">FAQ</a>
   <a class="nav-cta" href="#order">Instant quote</a>
 </nav>
-
-<section class="hero">
-  <div class="hero-left">
-    <div class="hero-tag" id="heroTag">Cork City · FDM Printing</div>
-    <h1 class="hero-title" id="heroTitle">Parts made<br>in Cork.<br><em>Next day.</em></h1>
-    <p class="hero-body" id="heroBody">
-      Local 3D printing for prototypes, replacement parts, and custom objects.
-      Upload your file, see the price instantly, collect in Cork City or get it posted anywhere in Ireland.
-    </p>
-    <div class="hero-cta-row">
-      <a href="#order" class="btn-primary-hero">Get an instant price →</a>
-      <a href="#pricing" class="btn-secondary-hero">See pricing</a>
-    </div>
-    <a class="idea-strip" href="/idea" data-place="home-hero"><span class="idea-strip-tag">New</span><span><b>No file? Start from a photo.</b> Your own 3D model for €9.</span><span class="idea-strip-arrow" aria-hidden="true">→</span></a>
-    <div class="hero-stats">
-      <div class="stat">
-        <span class="stat-label" id="statLabel1">Turnaround</span>
-        <span class="stat-value" id="statValue1">Next day</span>
-      </div>
-      <div class="stat">
-        <span class="stat-label">From</span>
-        <span class="stat-value">€6.00</span>
-      </div>
-      <div class="stat">
-        <span class="stat-label">Google rating</span>
-        <span class="stat-value">5.0 <span style="color:var(--accent)">★★★★★</span></span>
-      </div>
-    </div>
-  </div>
-
-  <div class="hero-right" id="order">
+<main><section class="top w"><h1>Make it real<span>.</span></h1>
+<p class="lead"><b>3D printing from your file, drawing or photo.</b><br><span>Delivered anywhere in Ireland.</span></p>
+<div id="order">
     <div class="order-card">
       <div class="order-title"><span class="dot"></span><span id="cardTitle">Instant quote</span></div>
 
@@ -821,25 +886,9 @@ footer { background: var(--surface); padding: 56px 64px 32px; border-top: 1px so
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m6 10 6-6 6 6"/><path d="M4 20h16"/></svg>
             </span>
             <span class="dz-title">Drop your 3D file here</span>
-            <span class="dz-sub">or tap to choose · several parts welcome<br>STL · 3MF · OBJ · STEP — up to 25 MB</span>
+            <span class="dz-sub">or <u>tap to choose</u>. Several parts welcome.<br>STL, 3MF, OBJ, STEP, up to 25 MB</span>
           </label>
-          <div class="dz-points"><span>Price in seconds</span><span>Checked by a person</span><span>Pay by card</span></div>
-          <div class="phone-path">
-            <div class="phone-path-title">On your phone, or only have a link?</div>
-            <p>Send us the file, or a link to the model, on WhatsApp. We reply with your price.</p>
-            <a class="btn-whatsapp" data-place="phone-path" href="https://wa.me/353832059510?text=Hi%2C%20I%27d%20like%20a%20price%20for%20a%203D%20print.%20Here%27s%20my%20file%20or%20link%3A" target="_blank" rel="noopener">Send a file or link on WhatsApp</a>
           </div>
-          <div class="nofile">
-            <div class="nofile-title">No 3D file yet?</div>
-            <p>Most everyday parts already exist as free models. Find yours, then drop the STL or 3MF above or send us the link.</p>
-            <div class="nofile-links">
-              <a href="https://www.printables.com/" target="_blank" rel="noopener">Printables</a>
-              <a href="https://makerworld.com/" target="_blank" rel="noopener">MakerWorld</a>
-              <a href="https://www.thingiverse.com/" target="_blank" rel="noopener">Thingiverse</a>
-            </div>
-            <p class="designer">Only have a photo or an idea? <a href="/idea" data-place="nofile">Get your own 3D model for €9 →</a></p>
-          </div>
-        </div>
 
         <!-- STEP 2: model + options + order -->
         <form id="quoteForm" novalidate hidden>
@@ -961,7 +1010,7 @@ footer { background: var(--surface); padding: 56px 64px 32px; border-top: 1px so
               <summary>How we priced it</summary>
               <table><tbody id="pbTable"></tbody></table>
             </details>
-            <div class="pb-note" id="pbNote">Fixed once a person has checked your file — we only change it if the file has a problem, and we tell you first. Pay by card when you order.</div>
+            <div class="pb-note" id="pbNote">We only change it if the file has a problem, and we tell you first. Pay by card when you order.</div>
           </div>
 
           <div class="field-row">
@@ -1010,9 +1059,9 @@ footer { background: var(--surface); padding: 56px 64px 32px; border-top: 1px so
         <button type="button" class="btn-ghost" id="backBtn">← Back to quote</button>
       </div>
     </div>
-  </div>
-</section>
-
+</div>
+<div class="facts"><a class="gbadge" href="https://g.page/r/CYiCOIpLPXshEAE" target="_blank" rel="noopener"><img src="google-g.png" width="22" height="22" alt="Google">5.0 <span class="gs" role="img" aria-label="Rated 5 out of 5">★★★★★</span><i>reviews</i></a><span>From €6</span><span>Price in seconds</span></div>
+<p class="linkway">Only have a link to a model? <a data-place="phone-path" href="https://wa.me/353832059510?text=Hi%2C%20I%27d%20like%20a%20price%20for%20a%203D%20print.%20Here%27s%20my%20file%20or%20link%3A" target="_blank" rel="noopener">Send it on WhatsApp</a></p></section>
 <script>
 // Ireland-wide version of the page (3dplease.ie/?loc=ireland): same page and prices,
 // postage message first, An Post preselected.
@@ -1029,39 +1078,24 @@ footer { background: var(--surface); padding: 56px 64px 32px; border-top: 1px so
   if (post) post.checked = true;
 })();
 </script>
-
-<section class="section" id="how">
-  <div class="section-head">
-    <div class="section-head-left">
-      <span class="section-num">01</span>
-      <h2 class="section-label">How it works</h2>
-    </div>
-    <p class="section-sub">From file to part in your hand, without the back-and-forth.</p>
-  </div>
-  <div class="steps">
-    <div class="step">
-      <span class="step-num">Step 01</span>
-      <div class="step-title">Upload your file, see the price</div>
-      <p class="step-body">Drop an STL, 3MF, OBJ or STEP file into the quote tool. Pick material, colour and strength — the price updates as you go.</p>
-    </div>
-    <div class="step">
-      <span class="step-num">Step 02</span>
-      <div class="step-title">We check it, then print</div>
-      <p class="step-body">A person checks every file before it prints. If something needs fixing, we tell you before anything happens. You pay by card when you order.</p>
-    </div>
-    <div class="step">
-      <span class="step-num">Step 03</span>
-      <div class="step-title">Collect or get it posted</div>
-      <p class="step-body">Pick up free in Cork City centre, or we post it anywhere in Ireland with An Post: €5 for small parts, €9 for bigger ones.</p>
-    </div>
-  </div>
-</section>
-
+<section class="w" aria-label="From a drawing to a real object"><div class="story" id="story">
+<picture class="poster"><source media="(max-width:640px)" srcset="h-portrait.webp"><img src="h-story.webp" alt="A little girl recognises her drawing of Dad, now a real object on the table"></picture>
+<div class="shade"></div><img class="paper" src="h-morph-a.webp" alt="Her crayon drawing of Dad">
+<div class="told"><h2>That’s Dad.</h2><p>Crooked smile and all. €9 for the 3D model. Printed and at your door from €20 in total.</p><div class="row"><a class="go" href="/idea?from=drawing" data-place="story">Turn a drawing into 3D · €9</a><button class="play" type="button" id="play"><span aria-hidden="true">▶</span>Play the story</button></div></div>
+<div class="reel" id="reel" hidden>
+<picture class="shot"><source media="(max-width:640px)" data-src="h-sketch-portrait.webp"><img data-src="h-sketch.webp" alt="She draws Dad in crayon"></picture>
+<picture class="shot"><source media="(max-width:640px)" data-src="h-snap-portrait.webp"><img data-src="h-snap.webp" alt="Mum takes a photo of the drawing"></picture>
+<div class="shot morph"><img data-src="h-morph-a.webp" alt="The drawing"><img data-src="h-morph-b.webp" alt="The same figure as an object"></div>
+<picture class="shot"><source media="(max-width:640px)" data-src="h-parcel-portrait.webp"><img data-src="h-parcel.webp" alt="Small hands open the parcel"></picture>
+<button class="x" type="button" aria-label="Close the story">×</button><span class="cap" aria-live="polite"></span><div class="bar"><i></i><i></i><i></i><i></i></div></div></div></section>
+<div class="rows"><section id="drawing" aria-labelledby="drawing-t"><div class="w rh"><div><h2 class="t" id="drawing-t">Drawing</h2><p class="sub">Their drawing, as an object.</p></div><div class="arr"><button type="button" aria-label="Back" disabled>←</button><button type="button" aria-label="More">→</button></div></div>
+<div class="track"><a class="card" href="/idea?from=drawing" data-place="row-drawing"><img src="h-match-b.webp" width="720" height="720" loading="lazy" alt="Dad, as a 3D print"><img class="was" src="h-match-a.webp" width="360" height="360" loading="lazy" alt="The drawing it came from"></a><a class="card" href="/idea?from=drawing" data-place="row-drawing"><img src="h-cat-b.webp" width="720" height="720" loading="lazy" alt="A three-legged cat, as a 3D print"><img class="was" src="h-cat-a.webp" width="360" height="360" loading="lazy" alt="The drawing it came from"></a><a class="card" href="/idea?from=drawing" data-place="row-drawing"><img src="h-dino-b.webp" width="720" height="720" loading="lazy" alt="A long-necked dinosaur, as a 3D print"><img class="was" src="h-dino-a.webp" width="360" height="360" loading="lazy" alt="The drawing it came from"></a><a class="card" href="/idea?from=drawing" data-place="row-drawing"><img src="h-house-b.webp" width="720" height="720" loading="lazy" alt="A leaning house, as a 3D print"><img class="was" src="h-house-a.webp" width="360" height="360" loading="lazy" alt="The drawing it came from"></a><a class="card" href="/idea?from=drawing" data-place="row-drawing"><img src="h-bird-b.webp" width="720" height="720" loading="lazy" alt="A bird with big feet, as a 3D print"><img class="was" src="h-bird-a.webp" width="360" height="360" loading="lazy" alt="The drawing it came from"></a><a class="card" href="/idea?from=drawing" data-place="row-drawing"><img src="h-star-b.webp" width="720" height="720" loading="lazy" alt="A lopsided star, as a 3D print"><img class="was" src="h-star-a.webp" width="360" height="360" loading="lazy" alt="The drawing it came from"></a></div><div class="w rf"><a class="go" href="/idea?from=drawing" data-place="row-drawing-cta">Start with a drawing · €9</a><p>Example images. <b>Yours is made from your own drawing.</b></p></div></section><section id="photo" aria-labelledby="photo-t"><div class="w rh"><div><h2 class="t" id="photo-t">Photo</h2><p class="sub">A pet, a person, a favourite thing.</p></div><div class="arr"><button type="button" aria-label="Back" disabled>←</button><button type="button" aria-label="More">→</button></div></div>
+<div class="track"><a class="card" href="/idea" data-place="row-photo"><img src="h-dog-b.webp" width="720" height="720" loading="lazy" alt="A scruffy terrier, as a 3D print"><img class="was" src="h-dog-a.webp" width="360" height="360" loading="lazy" alt="The photo it came from"></a><a class="card" href="/idea" data-place="row-photo"><img src="h-catphoto-b.webp" width="720" height="720" loading="lazy" alt="A sleeping cat, as a 3D print"><img class="was" src="h-catphoto-a.webp" width="360" height="360" loading="lazy" alt="The photo it came from"></a><a class="card" href="/idea" data-place="row-photo"><img src="h-cottage-b.webp" width="720" height="720" loading="lazy" alt="A thatched cottage, as a 3D print"><img class="was" src="h-cottage-a.webp" width="360" height="360" loading="lazy" alt="The photo it came from"></a><a class="card" href="/idea" data-place="row-photo"><img src="h-boot-b.webp" width="720" height="720" loading="lazy" alt="An old walking boot, as a 3D print"><img class="was" src="h-boot-a.webp" width="360" height="360" loading="lazy" alt="The photo it came from"></a></div><div class="w rf"><a class="go" href="/idea" data-place="row-photo-cta">Start with a photo · €9</a><p>Example images. <b>Yours is made from your own photo.</b></p></div></section></div>
 <section class="section" id="work">
   <div class="section-head">
     <div class="section-head-left">
       <span class="section-num">02</span>
-      <h2 class="section-label">Printed in Cork</h2>
+      <h2 class="section-label">Printed by us</h2>
     </div>
     <p class="section-sub">Real parts we've printed. No renders, no stock photos.</p>
   </div>
@@ -1075,8 +1109,8 @@ footer { background: var(--surface); padding: 56px 64px 32px; border-top: 1px so
       <figcaption>Mounting brackets, straight off the printer.</figcaption>
     </figure>
   </div>
+<div class="w"><a class="go dark" href="#order">Upload your file, see your price</a></div>
 </section>
-
 <section class="section" id="reviews">
   <div class="section-head">
     <div class="section-head-left">
@@ -1085,40 +1119,61 @@ footer { background: var(--surface); padding: 56px 64px 32px; border-top: 1px so
     </div>
     <p class="section-sub">Straight from our Google reviews, word for word.</p>
   </div>
-  <div class="rating-row">
-    <span class="rating-big">5.0</span>
-    <span class="stars" aria-label="Rated 5 out of 5">★★★★★</span>
-    <span class="rating-meta">on Google · <a href="https://g.page/r/CYiCOIpLPXshEAE" target="_blank" rel="noopener">See our reviews</a></span>
-  </div>
+  <div class="rating-row"><img src="google-g.png" width="44" height="44" alt="Google"><span class="rating-big">5.0</span><span class="gs" role="img" aria-label="Rated 5 out of 5">★★★★★</span><span class="rating-meta"><a href="https://g.page/r/CYiCOIpLPXshEAE" target="_blank" rel="noopener">See our reviews on Google</a></span></div>
   <div class="reviews-grid">
     <figure class="review">
-      <span class="stars" aria-label="5 out of 5 stars">★★★★★</span>
+      <span class="gs" role="img" aria-label="5 out of 5 stars">★★★★★</span>
       <blockquote>“Highly professional work and top quality. The pieces came out exactly as I wanted, with a flawless finish and fast delivery. Totally recommend!”</blockquote>
-      <figcaption>Irene A. · Google review</figcaption>
+      <figcaption class="by"><img src="google-g.png" width="18" height="18" alt="Google">Irene A.</figcaption>
     </figure>
     <figure class="review">
-      <span class="stars" aria-label="5 out of 5 stars">★★★★★</span>
+      <span class="gs" role="img" aria-label="5 out of 5 stars">★★★★★</span>
       <blockquote>“Amazing service! Ordered a custom piece for my hobbyist RC car and it worked without a hassle!”</blockquote>
-      <figcaption>fox clock · Google review</figcaption>
+      <figcaption class="by"><img src="google-g.png" width="18" height="18" alt="Google">fox clock</figcaption>
     </figure>
     <figure class="review">
-      <span class="stars" aria-label="5 out of 5 stars">★★★★★</span>
+      <span class="gs" role="img" aria-label="5 out of 5 stars">★★★★★</span>
       <blockquote>“Best 3d printing service in cork, exceptional quality and personalised customer service. 5 star”</blockquote>
-      <figcaption>Fold Three · Google review</figcaption>
+      <figcaption class="by"><img src="google-g.png" width="18" height="18" alt="Google">Fold Three</figcaption>
     </figure>
     <figure class="review">
-      <span class="stars" aria-label="5 out of 5 stars">★★★★★</span>
+      <span class="gs" role="img" aria-label="5 out of 5 stars">★★★★★</span>
       <blockquote>“Very nice guy, great communication and quick turn around.”</blockquote>
-      <figcaption>Richard O. · Google review</figcaption>
+      <figcaption class="by"><img src="google-g.png" width="18" height="18" alt="Google">Richard O.</figcaption>
     </figure>
     <figure class="review">
-      <span class="stars" aria-label="5 out of 5 stars">★★★★★</span>
+      <span class="gs" role="img" aria-label="5 out of 5 stars">★★★★★</span>
       <blockquote>“Great service and very professional”</blockquote>
-      <figcaption>Breffní L. · Google review</figcaption>
+      <figcaption class="by"><img src="google-g.png" width="18" height="18" alt="Google">Breffní L.</figcaption>
     </figure>
   </div>
 </section>
-
+<section class="section" id="how">
+  <div class="section-head">
+    <div class="section-head-left">
+      <span class="section-num">01</span>
+      <h2 class="section-label">How it works</h2>
+    </div>
+    <p class="section-sub">From file, drawing or photo to your hand.</p>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <span class="step-num">Step 01</span>
+      <div class="step-title">Start with what you have</div>
+      <p class="step-body">A 3D file gets its price in seconds. No file? A drawing or a photo becomes a 3D model for €9.</p>
+    </div>
+    <div class="step">
+      <span class="step-num">Step 02</span>
+      <div class="step-title">Order, and we print it</div>
+      <p class="step-body">Pick your material and colour and pay by card. If your file has a problem, we tell you before anything prints.</p>
+    </div>
+    <div class="step">
+      <span class="step-num">Step 03</span>
+      <div class="step-title">Collect or get it posted</div>
+      <p class="step-body">Pick up free in Cork City centre, or we post it anywhere in Ireland with An Post: €5 for small parts, €9 for bigger ones.</p>
+    </div>
+  </div>
+</section>
 <section class="section" id="pricing">
   <div class="section-head">
     <div class="section-head-left">
@@ -1168,6 +1223,7 @@ footer { background: var(--surface); padding: 56px 64px 32px; border-top: 1px so
       </ul>
     </div>
   </div>
+  <div class="home"><span><b>From a drawing or a photo:</b> €9 for the 3D model, printing from €6, post from €5. <b>From €20 at your door.</b></span><a class="go" href="/idea?from=drawing" data-place="pricing">Start with a drawing</a></div>
   <div class="notice" style="margin-bottom: 0;">
     <span class="notice-icon">Rush</span>
     <p class="notice-text"><strong>Next day is included</strong> for prints under 4 hours. Longer jobs: +€3, subject to capacity.</p>
@@ -1177,7 +1233,6 @@ footer { background: var(--surface); padding: 56px 64px 32px; border-top: 1px so
     <p class="notice-text"><strong>We post anywhere in Ireland</strong> with An Post: €5 for small parts, €9 for bigger ones. Collection in Cork City is free.</p>
   </div>
 </section>
-
 <section class="section" id="materials">
   <div class="section-head">
     <div class="section-head-left">
@@ -1213,7 +1268,6 @@ footer { background: var(--surface); padding: 56px 64px 32px; border-top: 1px so
     </div>
   </div>
 </section>
-
 <section class="section" id="faq">
   <div class="section-head">
     <div class="section-head-left">
@@ -1241,7 +1295,7 @@ footer { background: var(--surface); padding: 56px 64px 32px; border-top: 1px so
     </details>
     <details>
       <summary>Is the instant price the final price?</summary>
-      <p>Yes. A person checks every file before printing, and the price only changes if the file has a problem — we always tell you first. If we can't print it, you get a full refund.</p>
+      <p>Yes. It only changes if the file has a problem, and we always tell you first. If we can't print it, you get a full refund.</p>
     </details>
     <details>
       <summary>How do I pay?</summary>
@@ -1257,7 +1311,19 @@ footer { background: var(--surface); padding: 56px 64px 32px; border-top: 1px so
     </details>
   </div>
 </section>
-
+</main>
+<script>
+(function(){
+ document.querySelectorAll('.rows section').forEach(function(s){var t=s.querySelector('.track'),b=s.querySelectorAll('.arr button'),step=function(){return t.children[1].offsetLeft-t.children[0].offsetLeft};
+  function see(){b[0].disabled=t.scrollLeft<4;b[1].disabled=t.scrollLeft+t.clientWidth>t.scrollWidth-4}
+  b[0].onclick=function(){t.scrollBy({left:-step(),behavior:'smooth'})};b[1].onclick=function(){t.scrollBy({left:step(),behavior:'smooth'})};t.addEventListener('scroll',see,{passive:true});addEventListener('resize',see);see()});
+ var r=document.getElementById('reel'),p=document.getElementById('play'),shots=r.querySelectorAll('.shot'),bars=r.querySelectorAll('.bar i'),cap=r.querySelector('.cap'),says=['She drew Dad.','Mum took a photo.','Every wobbly line.','A parcel for her.'],timer;
+ function end(){clearTimeout(timer);r.hidden=true;p.lastChild.nodeValue='Play it again';p.focus({preventScroll:true})}
+ function show(n){if(n>=shots.length)return end();shots.forEach(function(s,i){s.classList.toggle('on',i===n)});bars.forEach(function(b,i){b.classList.toggle('on',i<=n)});cap.textContent=says[n];timer=setTimeout(function(){show(n+1)},n===2?3200:2300)}
+ p.onclick=function(){r.querySelectorAll('[data-src]').forEach(function(e){e[e.tagName==='SOURCE'?'srcset':'src']=e.dataset.src;e.removeAttribute('data-src')});r.hidden=false;r.querySelector('.x').focus({preventScroll:true});show(0);try{gtag('event','story_play')}catch(e){}};
+ r.querySelector('.x').onclick=end;addEventListener('keydown',function(e){if(e.key==='Escape'&&!r.hidden)end()});
+})();
+</script>
 <footer>
   <div class="footer-grid">
     <div>
@@ -2426,7 +2492,7 @@ function render() {
   $('pbTable').innerHTML = rows.map(([k, v]) => `<tr><td>${k}</td><td>${eur(v)}</td></tr>`).join('') +
     `<tr><td style="color:var(--paper);font-weight:600">Total</td><td style="font-weight:600">${eur(q.total)}</td></tr>`;
   $('pbBreak').hidden = false;
-  $('pbNote').textContent = 'Fixed once a person has checked your file — we only change it if the file has a problem, and we tell you first. Pay by card when you order.' +
+  $('pbNote').textContent = 'We only change it if the file has a problem, and we tell you first. Pay by card when you order.' +
     (o.post ? ' Includes An Post delivery anywhere in Ireland.' : '');
   btn.textContent = `Order & pay ${eur(q.total)} →`;
   btn.disabled = false;
