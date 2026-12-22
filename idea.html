@@ -83,6 +83,9 @@
   [hidden] { display: none !important; }
   .m h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; margin-bottom: 16px; }
   .m-label { display: block; font-size: 14px; font-weight: 600; margin: 16px 0 6px; }
+  .m-trace p { font-size: 14px; line-height: 1.45; color: var(--muted); margin-bottom: 10px; } .m-trace p b { color: var(--ink); }
+  .m-trace canvas { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--border); touch-action: none; cursor: crosshair; }
+  .m-trace-row { display: flex; justify-content: space-between; }
   .m-hint { font-size: 13px; color: var(--muted); margin-top: 6px; }
   .m-drop { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 108px; padding: 12px; text-align: center;
             border: 2px dashed #b9b9c0; border-radius: 14px; background: var(--surface); cursor: pointer; }
@@ -184,13 +187,19 @@
         <h2 id="m-form-title">Start here</h2>
         <span class="m-label" id="m-photo-label" style="margin-top:0">Photo</span>
         <label class="m-drop" id="m-drop"><img id="m-thumb" alt="Your photo" hidden><span><b id="m-drop-title">Add a photo</b><small id="m-drop-sub">Good light, the whole thing in view, plain background</small></span><input type="file" id="m-file" accept="image/*" aria-labelledby="m-photo-label m-drop-title"></label>
+        <div class="m-trace" id="m-trace" hidden>
+          <p><b>Draw around the figure</b> with your finger. Everything outside the line is left out.</p>
+          <canvas id="m-trace-canvas" aria-label="Your drawing. Draw a line around the figure."></canvas>
+          <button type="button" class="btn-primary" id="m-trace-use" disabled>Use this figure</button>
+          <div class="m-trace-row"><button type="button" class="m-text" id="m-trace-all">Use the whole drawing</button><button type="button" class="m-text" id="m-trace-cancel">Change photo</button></div>
+        </div>
         <button type="button" class="m-text" id="m-remove" hidden>Remove photo</button>
-        <label class="m-label" for="m-text">Describe it</label>
-        <textarea id="m-text" rows="3" maxlength="600" placeholder="Changes to the photo, like: wearing a Santa hat. No photo? Describe the whole thing."></textarea>
-        <span class="m-label" id="m-want-label">Size in cm <small>(optional)</small></span>
+        <div id="m-describe"><label class="m-label" for="m-text">Describe it</label>
+        <textarea id="m-text" rows="3" maxlength="600" placeholder="Changes to the photo, like: wearing a Santa hat. No photo? Describe the whole thing."></textarea></div>
+        <div id="m-size-first"><span class="m-label" id="m-want-label">Size in cm <small>(optional)</small></span>
         <div class="m-cm" role="group" aria-labelledby="m-want-label"><label><input type="text" inputmode="decimal" id="m-want-0" maxlength="6" autocomplete="off"><span>Width</span></label><label><input type="text" inputmode="decimal" id="m-want-1" maxlength="6" autocomplete="off"><span>Depth</span></label><label><input type="text" inputmode="decimal" id="m-want-2" maxlength="6" autocomplete="off"><span>Height</span></label></div>
-        <p class="m-hint">Up to 25 cm a side. Fill in one and the rest follows, or all three.</p>
-        <label class="m-check" id="m-permission-row" hidden><input type="checkbox" id="m-permission"><span>The photo is mine to use, and anyone in it has agreed. <a href="#photo-privacy">What happens to it?</a></span></label>
+        <p class="m-hint">Up to 25 cm a side. Fill in one and the rest follows, or all three.</p></div>
+        <label class="m-check" id="m-permission-row" hidden><input type="checkbox" id="m-permission"><span id="m-permission-text">The photo is mine to use, and anyone in it has agreed. <a href="#photo-privacy">What happens to it?</a></span></label>
         <div id="m-pay-fields">
           <input type="text" id="m-website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
           <div class="m-price"><span><b>Your 3D model</b><small>Up to 4 versions. The file is yours.</small></span><strong>€9</strong></div>
@@ -401,6 +410,6 @@
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
 } }
 </script>
-<script type="module" src="/idea.js?v=6"></script>
+<script type="module" src="/idea.js?v=7"></script>
 </body>
 </html>

@@ -10,6 +10,7 @@ const track = (n, p) => { try { gtag('event', n, p || {}); } catch (e) {} };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const params = new URLSearchParams(location.search);
 const token = /^[a-f0-9]{32}$/.test(params.get('m') || '') ? params.get('m') : '';
+let drawing = params.get('from') === 'drawing';           // a child's drawing: circled, never described, thickened and given a base
 let photo = '', info = null, current = 0, opening = 0, polling = false;
 const models = {};                                   // version number -> { geo, size }
 
@@ -69,9 +70,133 @@ function setPhoto(p) {
   if (photo) $('m-thumb').src = photo; else $('m-file').value = '';
   $('m-drop-title').textContent = photo ? 'Change photo' : 'Add a photo'; $('m-drop-sub').hidden = !!photo;
 }
-async function takeFile(f) { if (!f) return; say(); try { setPhoto(await readPhoto(f)); } catch (e) { setPhoto(''); say(e); } }
+async function takeFile(f) { if (!f) return; say(); try { const p = await readPhoto(f); if (drawing) await openTrace(p); else setPhoto(p); } catch (e) { setPhoto(''); closeTrace(); say(e); } }
 $('m-file').addEventListener('change', (e) => takeFile(e.target.files[0]));
 $('m-remove').addEventListener('click', () => setPhoto(''));
+
+/* ---------- drawings: circle the figure, clean the paper, keep every crooked line ---------- */
+function setDrawing(on) {
+  drawing = on; $('m-describe').hidden = $('m-size-first').hidden = on;
+  if (!on) return;
+  document.querySelector('.hero-tag').textContent = 'From a drawing';
+  document.querySelector('.hero-title').innerHTML = 'Their drawing, <em style="white-space:nowrap">in 3D.</em>';
+  document.querySelector('.hero-body').textContent = 'Take a photo of the drawing and circle the figure. It stays as crooked as they drew it. Keep the file, or we print it and post it to you.';
+  $('m-photo-label').textContent = 'Photo of the drawing'; $('m-drop-sub').textContent = 'From above, in good light, no shadow';
+  $('m-permission-text').firstChild.textContent = 'The drawing is mine to use, or my child\'s. ';
+}
+let sheet = null, loop = [], drawingNow = false;
+const LONG = 1100;
+async function openTrace(src) {
+  const img = new Image(); img.src = src; await img.decode();
+  const k = Math.min(1, LONG / Math.max(img.width, img.height)), c = $('m-trace-canvas');
+  c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+  sheet = document.createElement('canvas'); sheet.width = c.width; sheet.height = c.height;
+  sheet.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  loop = []; paintTrace(); $('m-drop').hidden = true; $('m-trace').hidden = false; $('m-go').disabled = true;
+}
+function closeTrace() { $('m-trace').hidden = true; $('m-drop').hidden = false; $('m-go').disabled = false; sheet = null; $('m-file').value = ''; }
+function paintTrace() {
+  const c = $('m-trace-canvas'), g = c.getContext('2d'); g.drawImage(sheet, 0, 0);
+  if (loop.length < 2) return;
+  const path = () => { g.beginPath(); loop.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); };
+  if (!drawingNow) { path(); g.closePath(); g.save(); g.beginPath(); g.rect(0, 0, c.width, c.height); loop.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fillStyle = 'rgba(11,11,12,.45)'; g.fill('evenodd'); g.restore(); path(); g.closePath(); }
+  else path();
+  g.lineWidth = c.width / 110; g.lineJoin = g.lineCap = 'round'; g.strokeStyle = '#f04e14'; g.stroke();
+}
+const spot = (e) => { const c = $('m-trace-canvas'), b = c.getBoundingClientRect(); return [Math.max(0, Math.min(c.width, (e.clientX - b.left) / b.width * c.width)), Math.max(0, Math.min(c.height, (e.clientY - b.top) / b.height * c.height))]; };
+$('m-trace-canvas').addEventListener('pointerdown', (e) => { if (!sheet) return; e.preventDefault(); try { e.target.setPointerCapture(e.pointerId); } catch (x) {} drawingNow = true; loop = [spot(e)]; say(); });
+$('m-trace-canvas').addEventListener('pointermove', (e) => { if (drawingNow) { loop.push(spot(e)); paintTrace(); } });
+const loopEnd = () => {
+  if (!drawingNow) return; drawingNow = false;
+  const area = Math.abs(loop.reduce((t, a, i) => { const b = loop[(i + 1) % loop.length]; return t + a[0] * b[1] - b[0] * a[1]; }, 0)) / 2;
+  if (area < sheet.width * sheet.height * 0.004) { loop = []; paintTrace(); $('m-trace-use').disabled = true; return say('Draw a line all the way around the figure.'); }
+  paintTrace(); $('m-trace-use').disabled = false;
+};
+$('m-trace-canvas').addEventListener('pointerup', loopEnd); $('m-trace-canvas').addEventListener('pointercancel', loopEnd);
+$('m-trace-all').addEventListener('click', () => { const w = sheet.width, h = sheet.height; loop = [[1, 1], [w - 1, 1], [w - 1, h - 1], [1, h - 1]]; say(); useTrace(); });
+$('m-trace-use').addEventListener('click', () => { say(); useTrace(); });
+$('m-trace-cancel').addEventListener('click', () => { say(); setPhoto(''); closeTrace(); });
+function useTrace() { const p = cutOut(sheet, loop); closeTrace(); setPhoto(p); $('m-drop-title').textContent = 'Change drawing'; $('m-trace-use').disabled = true; track('drawing_circled'); }
+function cutOut(src, pts) {                          // white paper outside the loop, shadows evened out, closed shapes lightly filled so they become solid
+  const W = src.width, H = src.height, d = src.getContext('2d').getImageData(0, 0, W, H).data;
+  const mc = document.createElement('canvas'); mc.width = W; mc.height = H; const mg = mc.getContext('2d');
+  mg.beginPath(); pts.forEach(([x, y], i) => (i ? mg.lineTo(x, y) : mg.moveTo(x, y))); mg.closePath(); mg.fill();
+  const inside = mg.getImageData(0, 0, W, H).data;
+  // paper colour: a slanted plane through the brightest spots inside the loop
+  const N = 24, cells = [];
+  for (let gy = 0; gy < N; gy++) for (let gx = 0; gx < N; gx++) {
+    let best = -1, at = 0;
+    for (let y = Math.floor(gy * H / N); y < (gy + 1) * H / N - 1; y += 3) for (let x = Math.floor(gx * W / N); x < (gx + 1) * W / N - 1; x += 3) {
+      const i = (y * W + x) * 4; if (inside[i + 3] < 128) continue;
+      const v = Math.min(d[i], d[i + 1], d[i + 2]); if (v > best) { best = v; at = i; }
+    }
+    if (best >= 0) { const x = (at / 4 % W) / W, y = Math.floor(at / 4 / W) / H; cells.push([x, y, d[at], d[at + 1], d[at + 2], best]); }
+  }
+  const mid = cells.map((c) => c[5]).sort((a, b) => a - b)[Math.floor(cells.length * 0.6)];
+  let good = cells.filter((c) => c[5] > mid - 28); const planes = [2, 3, 4].map((ch) => plane(good, ch));
+  const ink = new Uint8Array(W * H), out = new Uint8ClampedArray(W * H * 4);
+  let sum = [0, 0, 0], count = 0;
+  for (let y = 0, i = 0, p = 0; y < H; y++) for (let x = 0; x < W; x++, i += 4, p++) {
+    out[i] = out[i + 1] = out[i + 2] = out[i + 3] = 255; if (inside[i + 3] < 128) continue;
+    let far = 0; const q = [0, 0, 0];
+    for (let c = 0; c < 3; c++) { const w = Math.max(60, planes[c][0] + planes[c][1] * x / W + planes[c][2] * y / H); q[c] = Math.min(255, d[i + c] / w * 255); far = Math.max(far, 255 - q[c]); }
+    const a = Math.max(0, Math.min(1, (far - 26) / 34)); for (let c = 0; c < 3; c++) out[i + c] = 255 * (1 - a) + q[c] * a;
+    if (far > 52) { ink[p] = 1; count++; for (let c = 0; c < 3; c++) sum[c] += q[c]; }
+  }
+  dropSpecks(ink, W, H, out);
+  const s = Math.max(1, Math.round(Math.max(W, H) / 420)), w = Math.ceil(W / s), h = Math.ceil(H / s), wall = new Uint8Array(w * h);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (ink[y * W + x]) wall[Math.floor(y / s) * w + Math.floor(x / s)] = 1;
+  const R = 3, fat = new Uint8Array(w * h);          // small gaps in the outline still count as closed
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (wall[y * w + x]) for (let b = -R; b <= R; b++) for (let a = -R; a <= R; a++) if (a * a + b * b <= R * R + 1 && x + a >= 0 && x + a < w && y + b >= 0 && y + b < h) fat[(y + b) * w + x + a] = 1;
+  const outside = new Uint8Array(w * h), todo = [];
+  const go = (x, y) => { const i = y * w + x; if (x >= 0 && y >= 0 && x < w && y < h && !fat[i] && !outside[i]) { outside[i] = 1; todo.push(x, y); } };
+  for (let x = 0; x < w; x++) { go(x, 0); go(x, h - 1); } for (let y = 0; y < h; y++) { go(0, y); go(w - 1, y); }
+  while (todo.length) { const y = todo.pop(), x = todo.pop(); go(x + 1, y); go(x - 1, y); go(x, y + 1); go(x, y - 1); }
+  const near = new Uint8Array(w * h);                // give the outline back the width the wall took
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (outside[y * w + x]) for (let b = -R; b <= R; b++) for (let a = -R; a <= R; a++) if (a * a + b * b <= R * R + 1 && x + a >= 0 && x + a < w && y + b >= 0 && y + b < h) near[(y + b) * w + x + a] = 1;
+  const tint = sum.map((v) => (count ? 255 - (255 - v / count) * 0.38 : 235));
+  let x0 = W, y0 = H, x1 = 0, y1 = 0;
+  for (let y = 0, p = 0; y < H; y++) for (let x = 0; x < W; x++, p++) {
+    if (ink[p]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    if (!near[Math.floor(y / s) * w + Math.floor(x / s)] && inside[p * 4 + 3] > 127) for (let c = 0; c < 3; c++) out[p * 4 + c] = Math.min(out[p * 4 + c], out[p * 4 + c] / 255 * tint[c]);
+  }
+  if (x1 <= x0) throw 'We couldn\'t see a drawing inside the line. Try again with a closer photo.';
+  const pad = Math.round(Math.max(x1 - x0, y1 - y0) * 0.1), t = document.createElement('canvas'); t.width = W; t.height = H; t.getContext('2d').putImageData(new ImageData(out, W, H), 0, 0);
+  const f = document.createElement('canvas'), big = Math.max(1, 1024 / (Math.max(x1 - x0, y1 - y0) + 2 * pad)); f.width = Math.round((x1 - x0 + 2 * pad) * big); f.height = Math.round((y1 - y0 + 2 * pad) * big);
+  const g = f.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, f.width, f.height); g.imageSmoothingQuality = 'high'; g.drawImage(t, (pad - x0) * big, (pad - y0) * big, W * big, H * big);
+  return f.toDataURL('image/jpeg', 0.92);
+}
+function dropSpecks(ink, W, H, out) {                // dust and paper lines that aren't part of the figure
+  const seen = new Uint8Array(W * H), min = W * H * 0.00012;
+  for (let p = 0; p < ink.length; p++) {
+    if (!ink[p] || seen[p]) continue; const part = [p]; seen[p] = 1;
+    for (let k = 0; k < part.length; k++) { const q = part[k], x = q % W; for (const n of [x ? q - 1 : -1, x < W - 1 ? q + 1 : -1, q - W, q + W]) if (n >= 0 && n < ink.length && ink[n] && !seen[n]) { seen[n] = 1; part.push(n); } }
+    if (part.length < min) for (const q of part) { ink[q] = 0; out[q * 4] = out[q * 4 + 1] = out[q * 4 + 2] = 255; }
+  }
+}
+function plane(cells, ch) {                          // least squares v = a + b x + c y
+  const m = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]];
+  for (const c of cells) { const r = [1, c[0], c[1]]; for (let i = 0; i < 3; i++) { for (let j = 0; j < 3; j++) m[i][j] += r[i] * r[j]; m[i][3] += r[i] * c[ch]; } }
+  for (let i = 0; i < 3; i++) m[i][i] += 1e-3;
+  for (let i = 0; i < 3; i++) for (let k = 0; k < 3; k++) if (k !== i) { const f = m[k][i] / m[i][i]; for (let j = i; j < 4; j++) m[k][j] -= f * m[i][j]; }
+  return m.map((r, i) => r[3] / r[i]);
+}
+function standUp(geo) {                              // drawings come out thin: thicken them and put them on an oval base that reaches every foot
+  geo.computeBoundingBox(); const p = geo.attributes.position, b = geo.boundingBox, s = b.getSize(new THREE.Vector3()), L = Math.max(s.x, s.y, s.z);
+  const k = Math.max(1, 0.17 * L / s.y), my = (b.min.y + b.max.y) / 2, n = p.count, C = 200, low = new Float32Array(C).fill(Infinity), z0 = b.min.z;
+  const v = Float32Array.from(p.array); for (let i = 0; i < n; i++) { v[i * 3 + 1] = my + (v[i * 3 + 1] - my) * k; const c = Math.min(C - 1, Math.floor((v[i * 3] - b.min.x) / s.x * C)); low[c] = Math.min(low[c], v[i * 3 + 2]); }
+  const reach = z0 + 0.14 * s.z; let top = z0, left = Infinity, right = -Infinity, foot = Infinity;
+  for (let c = 0; c <= C; c++) {
+    if (c < C && low[c] < reach) { foot = Math.min(foot, low[c]); left = Math.min(left, c); right = Math.max(right, c); }
+    else if (foot < Infinity) { top = Math.max(top, foot); foot = Infinity; }
+  }
+  const x0 = b.min.x + left / C * s.x, x1 = b.min.x + (right + 1) / C * s.x, cx = (x0 + x1) / 2, rx = Math.max((x1 - x0) / 2 + 0.07 * L, 0.24 * L), ry = Math.max(s.y * k / 2 + 0.06 * L, 0.15 * L);
+  const zt = top + 0.022 * L, zb = z0 - 0.035 * L, A = 96, t = [], at = (i, z) => [cx + rx * Math.cos(i / A * 2 * Math.PI), my + ry * Math.sin(i / A * 2 * Math.PI), z];
+  for (let i = 0; i < A; i++) { const a = at(i, zb), c = at(i + 1 === A ? 0 : i + 1, zb), d = at(i, zt), e = at(i + 1 === A ? 0 : i + 1, zt); t.push(...a, ...c, ...e, ...a, ...e, ...d, cx, my, zt, ...d, ...e, cx, my, zb, ...c, ...a); }
+  const all = new Float32Array(v.length + t.length); all.set(v); all.set(t, v.length);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(all, 3)); return g;
+}
+const isDrawing = (set) => { try { if (set) localStorage.setItem('3dp-drawing-' + token, '1'); return localStorage.getItem('3dp-drawing-' + token) === '1'; } catch (e) { return drawing; } };
 ['dragover', 'dragleave', 'drop'].forEach((ev) => $('m-drop').addEventListener(ev, (e) => {
   e.preventDefault(); $('m-drop').classList.toggle('drag', ev === 'dragover');
   if (ev === 'drop') takeFile(e.dataTransfer.files[0]);
@@ -109,7 +234,8 @@ function last(set) {                                 // this device's latest pai
 
 $('m-form').addEventListener('submit', async (e) => {
   e.preventDefault(); say();
-  const text = $('m-text').value.trim();
+  const text = drawing ? '' : $('m-text').value.trim();
+  if (!photo && drawing) return say('Add a photo of the drawing first.');
   if (!photo && !text) return say({ code: 'empty' });
   if (photo && !$('m-permission').checked) { $('m-permission').focus(); return say({ code: 'permission' }); }
   const w = readWant(); if (w.some(Number.isNaN)) return say(SIZE_ERROR);
@@ -117,7 +243,7 @@ $('m-form').addEventListener('submit', async (e) => {
   if (info && info.paid) return begin();
   const b = $('m-go'); b.disabled = true; b.textContent = 'Taking you to secure payment…';
   try {
-    await put('draft', { photo, text, want, permission: $('m-permission').checked, at: Date.now() }).catch(() => {});
+    await put('draft', { photo, text, want, drawing, permission: $('m-permission').checked, at: Date.now() }).catch(() => {});
     const d = await call({ action: 'create', startNow: true, website: $('m-website').value });
     track('begin_checkout', { currency: 'EUR', value: 9, item: '3d_model' });
     location.assign(d.url);
@@ -129,8 +255,9 @@ window.addEventListener('pageshow', (e) => { if (e.persisted) { $('m-go').disabl
 async function begin() {
   say(); show('work'); progress(null);
   try {
-    info = await call({ action: 'start', token, photo, text: $('m-text').value.trim(), permission: $('m-permission').checked });
-    await put('draft', { photo, text: $('m-text').value.trim(), want, permission: $('m-permission').checked, at: Date.now() }).catch(() => {});
+    if (drawing) isDrawing(true);
+    info = await call({ action: 'start', token, photo, text: drawing ? '' : $('m-text').value.trim(), permission: $('m-permission').checked });
+    await put('draft', { photo, text: $('m-text').value.trim(), want, drawing, permission: $('m-permission').checked, at: Date.now() }).catch(() => {});
     follow();
   } catch (e) { setForm(); say(e); }
 }
@@ -170,7 +297,7 @@ async function openVersion(n, direct) {
       let buf = null;
       if (direct) { try { const r = await fetch(direct); if (r.ok) buf = await r.arrayBuffer(); } catch (e) {} }
       if (!buf) buf = Uint8Array.from(atob((await call({ action: 'file', token, n })).stl), (c) => c.charCodeAt(0)).buffer;
-      const geo = new STLLoader().parse(buf); geo.computeBoundingBox();
+      let geo = new STLLoader().parse(buf); if (isDrawing()) geo = standUp(geo); geo.computeBoundingBox();
       models[n] = { geo, size: geo.boundingBox.getSize(new THREE.Vector3()) };
     } catch (e) { if (turn === opening) { show('model'); drawTabs(); say('We couldn\'t open this version. Tap it again in a minute.'); } return; }
   }
@@ -268,6 +395,7 @@ $('m-again').addEventListener('click', () => { say(); setForm(); });
 /* ---------- start ---------- */
 (async function () {
   const draft = await get('draft');
+  if (token ? isDrawing() || (draft && draft.drawing && Date.now() - draft.at < 7 * 864e5) : drawing || (params.get('cancelled') && draft && draft.drawing)) setDrawing(true);
   if (draft && Date.now() - draft.at < 7 * 864e5 && (token || params.get('cancelled'))) {
     setPhoto(draft.photo); $('m-text').value = draft.text || ''; $('m-permission').checked = !!draft.permission; setWant(draft.want || [0, 0, 0]);
   }
