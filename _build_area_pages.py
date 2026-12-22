@@ -824,7 +824,7 @@ IDEA_FAQ = [
      "It's a likeness, not a scan. Software builds the model from one picture, so small details and faces can change. "
      "That's why you get up to 4 versions."),
     ("Can I choose the size?",
-     "Yes. Type the width, depth and height in centimetres, and change them again when you see your model. "
+     "Yes. Type the width, depth and height, up to 25 cm each, and change them again when you see your model. "
      "Those are the outside measurements. Holes and inside details follow your photo, so if you need a part with exact ones, "
      "send us its measurements on WhatsApp and we'll help."),
     ("What if it doesn't work?",
@@ -1018,7 +1018,7 @@ def build_idea_page():
         <textarea id="m-text" rows="3" maxlength="600" placeholder="Changes to the photo, like: wearing a Santa hat. No photo? Describe the whole thing."></textarea>
         <span class="m-label" id="m-want-label">Size in cm <small>(optional)</small></span>
         <div class="m-cm" role="group" aria-labelledby="m-want-label"><label><input type="text" inputmode="decimal" id="m-want-0" maxlength="6" autocomplete="off"><span>Width</span></label><label><input type="text" inputmode="decimal" id="m-want-1" maxlength="6" autocomplete="off"><span>Depth</span></label><label><input type="text" inputmode="decimal" id="m-want-2" maxlength="6" autocomplete="off"><span>Height</span></label></div>
-        <p class="m-hint">Fill in one and the rest follows, or all three.</p>
+        <p class="m-hint">Up to 25 cm a side. Fill in one and the rest follows, or all three.</p>
         <label class="m-check" id="m-permission-row" hidden><input type="checkbox" id="m-permission"><span>The photo is mine to use, and anyone in it has agreed. <a href="#photo-privacy">What happens to it?</a></span></label>
         <div id="m-pay-fields">
           <input type="text" id="m-website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
@@ -1168,7 +1168,7 @@ def build_idea_page():
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
 }} }}
 </script>
-<script type="module" src="/idea.js?v=5"></script>
+<script type="module" src="/idea.js?v=6"></script>
 </body>
 </html>
 """

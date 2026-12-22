@@ -13,7 +13,8 @@ const token = /^[a-f0-9]{32}$/.test(params.get('m') || '') ? params.get('m') : '
 let photo = '', info = null, current = 0, opening = 0, polling = false;
 const models = {};                                   // version number -> { geo, size }
 
-const SIZE_ERROR = 'Sizes go from 0.5 to 100 cm.';
+const MAX_CM = 25;                                   // what fits the printer
+const SIZE_ERROR = 'Sizes go from 0.5 to ' + MAX_CM + ' cm.', SIZE_CAPPED = 'We print up to ' + MAX_CM + ' cm a side, so we made it as big as it can go.';
 const ERRORS = {
   permission: 'Tick the box about the photo.',
   empty: 'Add a photo or describe what you want.',
@@ -209,14 +210,18 @@ function draw() {
 }
 /* Size: outside measurements in cm. "want" is what the customer typed (0 = follows the shape); mm is the result. */
 let want = [0, 0, 0], keep = true, mm = [0, 0, 0];
-const cm = (t) => { const x = Number(String(t).trim().replace(',', '.')); return !String(t).trim() ? 0 : x >= 0.5 && x <= 100 ? x : NaN; };
+const cm = (t) => { const x = Number(String(t).trim().replace(',', '.')); return !String(t).trim() ? 0 : x >= 0.5 && x <= MAX_CM ? x : NaN; };
 const sides = () => { const s = models[current].size; return [s.x, s.y, s.z]; };
 const readWant = () => [0, 1, 2].map((i) => cm($('m-want-' + i).value));
 function setWant(w) { want = w; keep = w.filter(Boolean).length < 2; w.forEach((x, i) => { $('m-want-' + i).value = x || ''; }); }
 function fitSize() {
   const s = sides(), ks = want.map((w, i) => w * 10 / s[i]), given = ks.filter(Boolean);
   const rest = given.length ? given.reduce((x, y) => x + y) / given.length : 100 / Math.max(...s);   // nothing typed: 10 cm
-  mm = s.map((x, i) => x * (ks[i] || rest));
+  mm = s.map((x, i) => x * (ks[i] || rest)); capSize();
+}
+function capSize() {                                 // one side typed can push another past the limit
+  const k = MAX_CM * 10 / Math.max(...mm); if (k > 0.9999) return;
+  mm = mm.map((x) => x * k); say(SIZE_CAPPED);
 }
 function drawSizes() {
   mm.forEach((x, i) => { const el = $('m-mm-' + i); if (el !== document.activeElement) el.value = Number((x / 10).toFixed(1)); });
@@ -228,7 +233,7 @@ function drawSizes() {
 [0, 1, 2].forEach((i) => {
   $('m-mm-' + i).addEventListener('input', (e) => {
     const x = cm(e.target.value); if (!x) return;    // empty or half typed: wait
-    say(); if (keep) { const k = x * 10 / mm[i]; mm = mm.map((y) => y * k); } else mm[i] = x * 10;
+    say(); if (keep) { const k = x * 10 / mm[i]; mm = mm.map((y) => y * k); capSize(); } else mm[i] = x * 10;
     want = keep ? [0, 1, 2].map((j) => (j === i ? x : 0)) : mm.map((y) => y / 10); drawSizes();
   });
   $('m-mm-' + i).addEventListener('blur', (e) => { if (e.target.value.trim() && !cm(e.target.value)) say(SIZE_ERROR); setTimeout(drawSizes); });
