@@ -90,7 +90,7 @@
   .m-drop img { width: 84px; height: 84px; object-fit: cover; border-radius: 10px; }
   .m-drop b { display: block; font-size: 15px; font-weight: 600; } .m-drop small { font-size: 13px; color: var(--muted); }
   .m-drop input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-  .m textarea, .m input[type=email] { width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: var(--paper); padding: 12px 14px;
+  .m textarea { width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: var(--paper); padding: 12px 14px;
             border: 1px solid #8e8e98; border-radius: 12px; resize: vertical; }
   .m-check { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; line-height: 1.45; margin-top: 12px; cursor: pointer; }
   .m-check input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--ink); }
@@ -186,9 +186,6 @@
         <textarea id="m-text" rows="3" maxlength="600" placeholder="Changes to the photo, like: wearing a Santa hat. No photo? Describe the whole thing."></textarea>
         <label class="m-check" id="m-permission-row" hidden><input type="checkbox" id="m-permission"><span>The photo is mine to use, and anyone in it has agreed. <a href="#photo-privacy">What happens to it?</a></span></label>
         <div id="m-pay-fields">
-          <label class="m-label" for="m-email">Email</label>
-          <input type="email" id="m-email" autocomplete="email" inputmode="email" maxlength="200" aria-describedby="m-email-hint">
-          <p class="m-hint" id="m-email-hint">We send your private link here.</p>
           <input type="text" id="m-website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
           <div class="m-price"><span><b>Your 3D model</b><small>Up to 4 versions. The file is yours.</small></span><strong>€9</strong></div>
           <label class="m-check"><input type="checkbox" id="m-start"><span>Start straight away. I understand I can't cancel once my model is ready.</span></label>
@@ -223,7 +220,7 @@
         <a class="btn-secondary" href="https://wa.me/353832059510" target="_blank" rel="noopener" data-place="idea-help">Message us on WhatsApp</a>
       </div>
       <p class="m-error" id="m-error" role="alert" hidden></p>
-      <p class="card-note" id="m-link-note" hidden>Your private link is in your email. Keep it to come back.</p>
+      <p class="card-note" id="m-link-note" hidden>To come back later, open the link in your receipt email.</p>
       <noscript><p class="m-error">Turn on JavaScript to make your model here.</p></noscript>
     </div>
   </aside>
@@ -321,7 +318,7 @@
     </details>
     <details id="photo-privacy">
       <summary>What happens to my photo?</summary>
-      <p>Your browser makes it smaller and removes its location data. We send it to Meshy, the company whose software builds the model. Meshy may use photos and models to improve its service. We don&#x27;t keep your photo. We keep your email, and your model so your link keeps working. Email hello@3dplease.ie to have them deleted.</p>
+      <p>Your browser makes it smaller and removes its location data. We send it to Meshy, the company whose software builds the model. Meshy may use photos and models to improve its service. We don&#x27;t keep your photo. We keep the email you pay with, and your model so your link keeps working. Email hello@3dplease.ie to have them deleted.</p>
     </details>
   </div>
 </section>
@@ -385,6 +382,6 @@
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
 } }
 </script>
-<script type="module" src="/idea.js"></script>
+<script type="module" src="/idea.js?v=2"></script>
 </body>
 </html>

@@ -14,7 +14,6 @@ let photo = '', info = null, current = 0, opening = 0, polling = false;
 const models = {};                                   // version number -> { geo, size }
 
 const ERRORS = {
-  email: 'Add a valid email. We send your private link there.',
   consent: 'Tick the box so we can start straight away.',
   permission: 'Tick the box about the photo.',
   empty: 'Add a photo or describe what you want.',
@@ -22,7 +21,7 @@ const ERRORS = {
   busy: 'We can\'t start new models right now. You haven\'t been charged for this try. Please try again a little later.',
   used: 'All your versions are used.',
   'not ready': 'Card payment isn\'t available right now. Please try again later.',
-  'not found': 'We couldn\'t find this page. Check the link in your email, or message us.',
+  'not found': 'We couldn\'t find this page. Check the link in your receipt email, or message us.',
   refunded: 'This order was refunded.'
 };
 async function call(body) {
@@ -77,15 +76,18 @@ $('m-remove').addEventListener('click', () => setPhoto(''));
   if (ev === 'drop') takeFile(e.dataTransfer.files[0]);
 }));
 
-function setForm() {                                 // before paying: email + €9. After paying: just make it.
+function setForm() {                                 // before paying: €9. After paying: just make it.
   const paid = !!(info && info.paid);
   $('m-pay-fields').hidden = paid;
   $('m-form-title').textContent = !paid ? 'Start here' : info.versions ? 'Make version ' + (info.versions + 1) : 'Payment received. Now let\'s make it.';
   $('m-go').textContent = paid ? 'Make my model' : 'Make my model · €9';
-  $('m-back').hidden = !(paid && info.versions);
+  $('m-back').hidden = !(paid ? info.versions : !token && last());
   show('form');
 }
-$('m-back').addEventListener('click', () => { say(); openVersion(info.versions); });
+$('m-back').addEventListener('click', () => { if (!token) return location.assign('/idea?m=' + last()); say(); openVersion(info.versions); });
+function last(set) {                                 // this device's latest paid page, so coming back needs no link
+  try { if (set) localStorage.setItem('last-model', set); const t = localStorage.getItem('last-model'); return /^[a-f0-9]{32}$/.test(t) ? t : ''; } catch (e) { return ''; }
+}
 
 $('m-form').addEventListener('submit', async (e) => {
   e.preventDefault(); say();
@@ -93,13 +95,11 @@ $('m-form').addEventListener('submit', async (e) => {
   if (!photo && !text) return say({ code: 'empty' });
   if (photo && !$('m-permission').checked) { $('m-permission').focus(); return say({ code: 'permission' }); }
   if (info && info.paid) return begin();
-  const email = $('m-email').value.trim();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { $('m-email').focus(); return say({ code: 'email' }); }
   if (!$('m-start').checked) { $('m-start').focus(); return say({ code: 'consent' }); }
   const b = $('m-go'); b.disabled = true; b.textContent = 'Taking you to secure payment…';
   try {
     await put('draft', { photo, text, permission: $('m-permission').checked, at: Date.now() }).catch(() => {});
-    const d = await call({ action: 'create', email, startNow: true, website: $('m-website').value });
+    const d = await call({ action: 'create', startNow: true, website: $('m-website').value });
     track('begin_checkout', { currency: 'EUR', value: 9, item: '3d_model' });
     location.assign(d.url);
   } catch (x) { say(x); b.disabled = false; setForm(); }
@@ -237,6 +237,7 @@ $('m-again').addEventListener('click', () => { say(); setForm(); });
   } catch (e) { $('m-done-title').textContent = 'We couldn\'t open this page'; $('m-done-text').textContent = ERRORS[e.code] || 'Try again in a minute, or message us on WhatsApp.'; return show('done'); }
   if (!info.paid) { $('m-done-title').textContent = 'We\'re still waiting for your payment'; $('m-done-text').textContent = 'If you paid, reload this page in a minute. We also email you the link as soon as it\'s in.'; return show('done'); }
   try { if (!localStorage.getItem('3dp-' + info.ref)) { localStorage.setItem('3dp-' + info.ref, '1'); track('purchase', { transaction_id: info.ref, value: 9, currency: 'EUR' }); } } catch (e) {}
+  last(token);
   if (info.job) return follow();
   if (!info.versions && !info.failed && !info.refunded && (photo || $('m-text').value.trim()) && (!photo || $('m-permission').checked)) return begin();   // straight from payment
   settle();
