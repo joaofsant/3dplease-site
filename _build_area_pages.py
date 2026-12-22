@@ -814,8 +814,7 @@ IDEA_STEPS = [
 ]
 IDEA_GOOD = ["Pets, animals and people", "Drawings and sketches",
              "Ornaments, characters you made up and decorations", "One clear subject, good light, plain background"]
-IDEA_NOT = ["Parts that must fit exactly: the model has no real measurements",
-            "Characters, logos or designs you don't own", "Weapons or parts for them",
+IDEA_NOT = ["Characters, logos or designs you don't own", "Weapons or parts for them",
             "Photos of people who haven't agreed"]
 IDEA_FAQ = [
     ("What do I get for €9?",
@@ -824,6 +823,10 @@ IDEA_FAQ = [
     ("Will it look exactly like my photo?",
      "It's a likeness, not a scan. Software builds the model from one picture, so small details and faces can change. "
      "That's why you get up to 4 versions."),
+    ("Can I choose the size?",
+     "Yes. Type the width, depth and height in centimetres, and change them again when you see your model. "
+     "Those are the outside measurements. Holes and inside details follow your photo, so if you need a part with exact ones, "
+     "send us its measurements on WhatsApp and we'll help."),
     ("What if it doesn't work?",
      "A try that fails doesn't count as a version. If we can't make any model, you get your €9 back automatically. "
      "We don't refund models that were made but aren't to your taste."),
@@ -907,6 +910,9 @@ IDEA_CSS = """
   .m-error { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); color: #8f2c00; font-size: 14px; line-height: 1.45; }
   .m-bar { height: 8px; border-radius: 8px; background: var(--border-soft); overflow: hidden; margin: 18px 0; } .m-bar i { display: block; height: 100%; width: 5%; background: var(--accent); transition: width 0.6s; }
   .m-view { height: 340px; border-radius: 16px; background: var(--paper-warm); overflow: hidden; touch-action: none; cursor: grab; } .m-view canvas { display: block; }
+  .m-cm { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .m-cm input { width: 100%; min-height: 46px; font: inherit; font-size: 16px; text-align: center; color: var(--ink); background: var(--paper); border: 1px solid #8a8a93; border-radius: 12px; }
+  .m-cm span { display: block; text-align: center; font-size: 12px; color: var(--muted); margin-top: 4px; } .m-label small { font-weight: 400; font-size: 13px; color: var(--muted); }
   .m-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
   .m-row button { min-height: 44px; border-radius: 12px; border: 1px solid #c4c4cb; background: var(--paper); color: var(--ink); font-size: 14px; font-weight: 500; }
   .m-row button[aria-pressed=true] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
@@ -1010,10 +1016,12 @@ def build_idea_page():
         <button type="button" class="m-text" id="m-remove" hidden>Remove photo</button>
         <label class="m-label" for="m-text">Describe it</label>
         <textarea id="m-text" rows="3" maxlength="600" placeholder="Changes to the photo, like: wearing a Santa hat. No photo? Describe the whole thing."></textarea>
+        <span class="m-label" id="m-want-label">Size in cm <small>(optional)</small></span>
+        <div class="m-cm" role="group" aria-labelledby="m-want-label"><label><input type="text" inputmode="decimal" id="m-want-0" maxlength="6" autocomplete="off"><span>Width</span></label><label><input type="text" inputmode="decimal" id="m-want-1" maxlength="6" autocomplete="off"><span>Depth</span></label><label><input type="text" inputmode="decimal" id="m-want-2" maxlength="6" autocomplete="off"><span>Height</span></label></div>
+        <p class="m-hint">Fill in one and the rest follows, or all three.</p>
         <label class="m-check" id="m-permission-row" hidden><input type="checkbox" id="m-permission"><span>The photo is mine to use, and anyone in it has agreed. <a href="#photo-privacy">What happens to it?</a></span></label>
         <div id="m-pay-fields">
           <input type="text" id="m-website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
-          <p class="m-hint m-fit">Need a spare part that has to fit? A photo has no measurements, so it won't. <a href="https://wa.me/353832059510" target="_blank" rel="noopener" data-place="idea-part">Message us first</a>.</p>
           <div class="m-price"><span><b>Your 3D model</b><small>Up to 4 versions. The file is yours.</small></span><strong>{MODEL_PRICE}</strong></div>
         </div>
         <button type="submit" class="btn-primary" id="m-go">Make my model · {MODEL_PRICE}</button>
@@ -1042,9 +1050,9 @@ def build_idea_page():
         <div class="m-row" id="m-tabs" role="group" aria-label="Versions"></div>
         <div class="m-view" id="m-view" role="img" aria-label="Your model in 3D. Drag to turn it."></div>
         <p class="m-hint">Drag to turn it.</p>
-        <span class="m-label">Size, along the longest side</span>
-        <div class="m-row" id="m-sizes" role="group" aria-label="Size, along the longest side"></div>
-        <p class="m-hint" id="m-dims" style="margin-top:0"></p>
+        <span class="m-label" id="m-mm-label">Size in cm</span>
+        <div class="m-cm" role="group" aria-labelledby="m-mm-label"><label><input type="text" inputmode="decimal" id="m-mm-0" maxlength="6" autocomplete="off"><span>Width</span></label><label><input type="text" inputmode="decimal" id="m-mm-1" maxlength="6" autocomplete="off"><span>Depth</span></label><label><input type="text" inputmode="decimal" id="m-mm-2" maxlength="6" autocomplete="off"><span>Height</span></label></div>
+        <button type="button" class="m-text" id="m-keep" aria-pressed="true"></button>
         <button type="button" class="btn-primary" id="m-print">Print it for me: see the price</button>
         <button type="button" class="btn-secondary" id="m-download">Download the file (STL)</button>
         <button type="button" class="btn-secondary" id="m-again">Try again</button>
@@ -1160,7 +1168,7 @@ def build_idea_page():
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
 }} }}
 </script>
-<script type="module" src="/idea.js?v=4"></script>
+<script type="module" src="/idea.js?v=5"></script>
 </body>
 </html>
 """

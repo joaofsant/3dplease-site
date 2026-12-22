@@ -13,6 +13,7 @@ const token = /^[a-f0-9]{32}$/.test(params.get('m') || '') ? params.get('m') : '
 let photo = '', info = null, current = 0, opening = 0, polling = false;
 const models = {};                                   // version number -> { geo, size }
 
+const SIZE_ERROR = 'Sizes go from 0.5 to 100 cm.';
 const ERRORS = {
   permission: 'Tick the box about the photo.',
   empty: 'Add a photo or describe what you want.',
@@ -110,10 +111,12 @@ $('m-form').addEventListener('submit', async (e) => {
   const text = $('m-text').value.trim();
   if (!photo && !text) return say({ code: 'empty' });
   if (photo && !$('m-permission').checked) { $('m-permission').focus(); return say({ code: 'permission' }); }
+  const w = readWant(); if (w.some(Number.isNaN)) return say(SIZE_ERROR);
+  setWant(w);
   if (info && info.paid) return begin();
   const b = $('m-go'); b.disabled = true; b.textContent = 'Taking you to secure payment…';
   try {
-    await put('draft', { photo, text, permission: $('m-permission').checked, at: Date.now() }).catch(() => {});
+    await put('draft', { photo, text, want, permission: $('m-permission').checked, at: Date.now() }).catch(() => {});
     const d = await call({ action: 'create', startNow: true, website: $('m-website').value });
     track('begin_checkout', { currency: 'EUR', value: 9, item: '3d_model' });
     location.assign(d.url);
@@ -126,7 +129,7 @@ async function begin() {
   say(); show('work'); progress(null);
   try {
     info = await call({ action: 'start', token, photo, text: $('m-text').value.trim(), permission: $('m-permission').checked });
-    await put('draft', { photo, text: $('m-text').value.trim(), permission: $('m-permission').checked, at: Date.now() }).catch(() => {});
+    await put('draft', { photo, text: $('m-text').value.trim(), want, permission: $('m-permission').checked, at: Date.now() }).catch(() => {});
     follow();
   } catch (e) { setForm(); say(e); }
 }
@@ -171,7 +174,7 @@ async function openVersion(n, direct) {
     } catch (e) { if (turn === opening) { show('model'); drawTabs(); say('We couldn\'t open this version. Tap it again in a minute.'); } return; }
   }
   if (turn !== opening) return;
-  show('model'); drawTabs(); draw(); drawSizes();
+  show('model'); drawTabs(); fitSize(); draw(); drawSizes();
 }
 function drawTabs() {
   $('m-tabs').replaceChildren(...[1, 2, 3, 4].map((n) => {
@@ -204,29 +207,48 @@ function draw() {
   gl.mesh.scale.setScalar(k); gl.mesh.position.copy(mid).multiplyScalar(-k); gl.scene.add(gl.mesh);
   gl.cam.position.set(110, -270, 90); gl.ctl.target.set(0, 0, 0); gl.ctl.update(); gl.fit();
 }
-let height = 100;                                    // mm, along the longest side: a flat, wide model still fits the printer
-const longest = (s) => Math.max(s.x, s.y, s.z);
-function drawSizes() {
-  const s = models[current].size;
-  $('m-sizes').replaceChildren(...[60, 80, 100, 150].map((h) => {
-    const b = document.createElement('button'); b.type = 'button';
-    b.textContent = h / 10 + ' cm'; b.setAttribute('aria-pressed', h === height);
-    b.addEventListener('click', () => { height = h; drawSizes(); }); return b;
-  }));
-  const k = height / longest(s);
-  $('m-dims').textContent = [s.x, s.y, s.z].map((x) => (x * k / 10).toFixed(1)).join(' × ') + ' cm (width × depth × height)';
+/* Size: outside measurements in cm. "want" is what the customer typed (0 = follows the shape); mm is the result. */
+let want = [0, 0, 0], keep = true, mm = [0, 0, 0];
+const cm = (t) => { const x = Number(String(t).trim().replace(',', '.')); return !String(t).trim() ? 0 : x >= 0.5 && x <= 100 ? x : NaN; };
+const sides = () => { const s = models[current].size; return [s.x, s.y, s.z]; };
+const readWant = () => [0, 1, 2].map((i) => cm($('m-want-' + i).value));
+function setWant(w) { want = w; keep = w.filter(Boolean).length < 2; w.forEach((x, i) => { $('m-want-' + i).value = x || ''; }); }
+function fitSize() {
+  const s = sides(), ks = want.map((w, i) => w * 10 / s[i]), given = ks.filter(Boolean);
+  const rest = given.length ? given.reduce((x, y) => x + y) / given.length : 100 / Math.max(...s);   // nothing typed: 10 cm
+  mm = s.map((x, i) => x * (ks[i] || rest));
 }
+function drawSizes() {
+  mm.forEach((x, i) => { const el = $('m-mm-' + i); if (el !== document.activeElement) el.value = Number((x / 10).toFixed(1)); });
+  $('m-keep').textContent = keep ? 'Change each side separately' : 'Keep the original proportions';
+  $('m-keep').setAttribute('aria-pressed', keep);
+  if (gl && gl.mesh) { const s = sides(), big = 120 / Math.max(...mm), mid = models[current].geo.boundingBox.getCenter(new THREE.Vector3()).toArray();
+    const k = s.map((x, i) => mm[i] / x * big); gl.mesh.scale.set(...k); gl.mesh.position.set(...mid.map((x, i) => -x * k[i])); gl.fit(); }
+}
+[0, 1, 2].forEach((i) => {
+  $('m-mm-' + i).addEventListener('input', (e) => {
+    const x = cm(e.target.value); if (!x) return;    // empty or half typed: wait
+    say(); if (keep) { const k = x * 10 / mm[i]; mm = mm.map((y) => y * k); } else mm[i] = x * 10;
+    want = keep ? [0, 1, 2].map((j) => (j === i ? x : 0)) : mm.map((y) => y / 10); drawSizes();
+  });
+  $('m-mm-' + i).addEventListener('blur', (e) => { if (e.target.value.trim() && !cm(e.target.value)) say(SIZE_ERROR); setTimeout(drawSizes); });
+});
+$('m-keep').addEventListener('click', () => {
+  keep = !keep; say();
+  if (keep) { const i = mm.indexOf(Math.max(...mm)); want = [0, 0, 0]; want[i] = mm[i] / 10; fitSize(); }
+  drawSizes();
+});
 function stl() {                                     // the chosen version at the chosen size, standing on the bed, in mm
-  const v = models[current], p = v.geo.attributes.position, box = v.geo.boundingBox, k = height / longest(v.size);
+  const v = models[current], p = v.geo.attributes.position, box = v.geo.boundingBox, [kx, ky, kz] = sides().map((x, i) => mm[i] / x);
   const cx = (box.min.x + box.max.x) / 2, cy = (box.min.y + box.max.y) / 2, n = p.count / 3;
   const out = new DataView(new ArrayBuffer(84 + n * 50)); out.setUint32(80, n, true);
   for (let i = 0, o = 84; i < n; i++, o += 50) for (let j = 0; j < 3; j++) {
     const q = i * 3 + j, at = o + 12 + j * 12;       // normals stay 0: slicers work them out
-    out.setFloat32(at, (p.getX(q) - cx) * k, true); out.setFloat32(at + 4, (p.getY(q) - cy) * k, true); out.setFloat32(at + 8, (p.getZ(q) - box.min.z) * k, true);
+    out.setFloat32(at, (p.getX(q) - cx) * kx, true); out.setFloat32(at + 4, (p.getY(q) - cy) * ky, true); out.setFloat32(at + 8, (p.getZ(q) - box.min.z) * kz, true);
   }
   return out.buffer;
 }
-const fileName = () => info.ref + '-v' + current + '-' + height / 10 + 'cm.stl';
+const fileName = () => info.ref + '-v' + current + '-' + mm.map((x) => Number((x / 10).toFixed(1))).join('x') + 'cm.stl';
 $('m-download').addEventListener('click', () => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([stl()], { type: 'model/stl' }));
   a.download = fileName(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
@@ -242,7 +264,7 @@ $('m-again').addEventListener('click', () => { say(); setForm(); });
 (async function () {
   const draft = await get('draft');
   if (draft && Date.now() - draft.at < 7 * 864e5 && (token || params.get('cancelled'))) {
-    setPhoto(draft.photo); $('m-text').value = draft.text || ''; $('m-permission').checked = !!draft.permission;
+    setPhoto(draft.photo); $('m-text').value = draft.text || ''; $('m-permission').checked = !!draft.permission; setWant(draft.want || [0, 0, 0]);
   }
   if (!token) { setForm(); if (params.get('cancelled')) say('Payment not completed. No money was taken.'); return; }
   document.body.classList.add('has-model'); $('m-link-note').hidden = false;
