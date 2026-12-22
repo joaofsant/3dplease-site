@@ -34,7 +34,7 @@ const say = (e) => {
   const m = !e ? '' : typeof e === 'string' ? e : ERRORS[e.code] || 'Something went wrong. Try again in a minute, or message us on WhatsApp.';
   $('m-error').textContent = m; $('m-error').hidden = !m;
 };
-const show = (name) => ['form', 'work', 'model', 'done'].forEach((s) => { $('m-' + s).hidden = s !== name; });
+const show = (name) => ['form', 'find', 'work', 'model', 'done'].forEach((s) => { $('m-' + s).hidden = s !== name; });
 
 /* ---------- small store in this browser: keeps the photo while the customer pays ---------- */
 function db(mode, fn) {
@@ -82,9 +82,26 @@ function setForm() {                                 // before paying: €9. Aft
   $('m-form-title').textContent = !paid ? 'Start here' : info.versions ? 'Make version ' + (info.versions + 1) : 'Payment received. Now let\'s make it.';
   $('m-go').textContent = paid ? 'Make my model' : 'Make my model · €9';
   $('m-back').hidden = !(paid ? info.versions : !token && last());
+  if (!paid) $('m-back').textContent = 'Open my last model' + (lastLeft() ? ' · ' + versionsLeft(lastLeft()) : '');
+  $('m-find-open').hidden = paid;
   show('form');
 }
 $('m-back').addEventListener('click', () => { if (!token) return location.assign('/idea?m=' + last()); say(); openVersion(info.versions); });
+const versionsLeft = (n) => n + (n === 1 ? ' version left' : ' versions left');
+function lastLeft() { try { return Number(localStorage.getItem('last-model-left')) || 0; } catch (e) { return 0; } }
+$('m-find-open').addEventListener('click', () => { say(); $('m-find-done').hidden = true; $('m-find-go').hidden = false; show('find'); $('m-find-email').focus(); });
+$('m-find-back').addEventListener('click', () => { say(); setForm(); });
+$('m-find').addEventListener('submit', async (e) => {
+  e.preventDefault(); say();
+  const email = $('m-find-email').value.trim(), b = $('m-find-go');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { $('m-find-email').focus(); return say('Add the email you paid with.'); }
+  b.disabled = true; b.textContent = 'Sending…';
+  try {
+    await call({ action: 'find', email }); b.hidden = true;
+    $('m-find-done').textContent = 'If you\'ve paid with ' + email + ', the link is on its way. Check your spam folder too.'; $('m-find-done').hidden = false;
+  } catch (x) { say('We couldn\'t send it right now. Try again in a few minutes, or message us on WhatsApp.'); }
+  b.disabled = false; b.textContent = 'Send me the link';
+});
 function last(set) {                                 // this device's latest paid page, so coming back needs no link
   try { if (set) localStorage.setItem('last-model', set); const t = localStorage.getItem('last-model'); return /^[a-f0-9]{32}$/.test(t) ? t : ''; } catch (e) { return ''; }
 }
@@ -165,7 +182,8 @@ function drawTabs() {
     b.addEventListener('click', () => { say(); openVersion(n); }); return b;
   }));
   $('m-again').hidden = !info.left;
-  $('m-again').textContent = 'Try again · ' + info.left + (info.left === 1 ? ' version left' : ' versions left');
+  $('m-again').textContent = 'Try again · ' + versionsLeft(info.left);
+  try { localStorage.setItem('last-model-left', info.left); } catch (e) {}
 }
 let gl;
 function draw() {

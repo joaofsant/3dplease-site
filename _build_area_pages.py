@@ -893,7 +893,7 @@ IDEA_CSS = """
   .m-drop img { width: 84px; height: 84px; object-fit: cover; border-radius: 10px; }
   .m-drop b { display: block; font-size: 15px; font-weight: 600; } .m-drop small { font-size: 13px; color: var(--muted); }
   .m-drop input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-  .m textarea { width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: var(--paper); padding: 12px 14px;
+  .m textarea, .m input[type=email] { width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: var(--paper); padding: 12px 14px;
             border: 1px solid #8e8e98; border-radius: 12px; resize: vertical; }
   .m-check { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; line-height: 1.45; margin-top: 12px; cursor: pointer; }
   .m-check input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--ink); }
@@ -1013,11 +1013,23 @@ def build_idea_page():
         <label class="m-check" id="m-permission-row" hidden><input type="checkbox" id="m-permission"><span>The photo is mine to use, and anyone in it has agreed. <a href="#photo-privacy">What happens to it?</a></span></label>
         <div id="m-pay-fields">
           <input type="text" id="m-website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+          <p class="m-hint m-fit">Need a spare part that has to fit? A photo has no measurements, so it won't. <a href="https://wa.me/353832059510" target="_blank" rel="noopener" data-place="idea-part">Message us first</a>.</p>
           <div class="m-price"><span><b>Your 3D model</b><small>Up to 4 versions. The file is yours.</small></span><strong>{MODEL_PRICE}</strong></div>
           <label class="m-check"><input type="checkbox" id="m-start"><span>Start straight away. I understand I can't cancel once my model is ready.</span></label>
         </div>
         <button type="submit" class="btn-primary" id="m-go">Make my model · {MODEL_PRICE}</button>
         <button type="button" class="btn-secondary" id="m-back" hidden>Back to my models</button>
+        <button type="button" class="m-text" id="m-find-open">Already paid? Find my models</button>
+      </form>
+
+      <form id="m-find" novalidate hidden>
+        <h2>Find my models</h2>
+        <p class="m-hint">Your models and unused versions are saved. Type the email you paid with and we'll send you the link.</p>
+        <label class="m-label" for="m-find-email">Email</label>
+        <input type="email" id="m-find-email" autocomplete="email" inputmode="email" maxlength="200">
+        <button type="submit" class="btn-primary" id="m-find-go">Send me the link</button>
+        <button type="button" class="btn-secondary" id="m-find-back">Back</button>
+        <p class="m-hint" id="m-find-done" role="status" hidden></p>
       </form>
 
       <div id="m-work" aria-live="polite" hidden>
@@ -1046,7 +1058,7 @@ def build_idea_page():
         <a class="btn-secondary" href="https://wa.me/353832059510" target="_blank" rel="noopener" data-place="idea-help">Message us on WhatsApp</a>
       </div>
       <p class="m-error" id="m-error" role="alert" hidden></p>
-      <p class="card-note" id="m-link-note" hidden>To come back later, open the link in your receipt email.</p>
+      <p class="card-note" id="m-link-note" hidden>Saved. Come back any time from this device, or with the link in your receipt email.</p>
       <noscript><p class="m-error">Turn on JavaScript to make your model here.</p></noscript>
     </div>
   </aside>
@@ -1149,7 +1161,7 @@ def build_idea_page():
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
 }} }}
 </script>
-<script type="module" src="/idea.js?v=2"></script>
+<script type="module" src="/idea.js?v=3"></script>
 </body>
 </html>
 """
