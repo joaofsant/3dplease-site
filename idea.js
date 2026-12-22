@@ -77,6 +77,7 @@ $('m-remove').addEventListener('click', () => setPhoto(''));
 /* ---------- drawings: circle the figure, clean the paper, keep every crooked line ---------- */
 function setDrawing(on) {
   drawing = on; $('m-describe').hidden = $('m-size-first').hidden = on;
+  $('m-to-drawing').hidden = true;
   if (!on) return;
   document.querySelector('.hero-tag').textContent = 'From a drawing';
   document.querySelector('.hero-title').innerHTML = 'Their drawing, <em style="white-space:nowrap">in 3D.</em>';
@@ -196,7 +197,7 @@ function standUp(geo) {                              // drawings come out thin: 
   const all = new Float32Array(v.length + t.length); all.set(v); all.set(t, v.length);
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(all, 3)); return g;
 }
-const isDrawing = (set) => { try { if (set) localStorage.setItem('3dp-drawing-' + token, '1'); return localStorage.getItem('3dp-drawing-' + token) === '1'; } catch (e) { return drawing; } };
+const isDrawing = (set) => { if (info && info.drawing) return true; try { if (set) localStorage.setItem('3dp-drawing-' + token, '1'); return localStorage.getItem('3dp-drawing-' + token) === '1'; } catch (e) { return drawing; } };
 ['dragover', 'dragleave', 'drop'].forEach((ev) => $('m-drop').addEventListener(ev, (e) => {
   e.preventDefault(); $('m-drop').classList.toggle('drag', ev === 'dragover');
   if (ev === 'drop') takeFile(e.dataTransfer.files[0]);
@@ -244,7 +245,7 @@ $('m-form').addEventListener('submit', async (e) => {
   const b = $('m-go'); b.disabled = true; b.textContent = 'Taking you to secure payment…';
   try {
     await put('draft', { photo, text, want, drawing, permission: $('m-permission').checked, at: Date.now() }).catch(() => {});
-    const d = await call({ action: 'create', startNow: true, website: $('m-website').value });
+    const d = await call({ action: 'create', drawing, startNow: true, website: $('m-website').value });
     track('begin_checkout', { currency: 'EUR', value: 9, item: '3d_model' });
     location.assign(d.url);
   } catch (x) { say(x); b.disabled = false; setForm(); }
@@ -256,7 +257,7 @@ async function begin() {
   say(); show('work'); progress(null);
   try {
     if (drawing) isDrawing(true);
-    info = await call({ action: 'start', token, photo, text: drawing ? '' : $('m-text').value.trim(), permission: $('m-permission').checked });
+    info = await call({ action: 'start', drawing, token, photo, text: drawing ? '' : $('m-text').value.trim(), permission: $('m-permission').checked });
     await put('draft', { photo, text: $('m-text').value.trim(), want, drawing, permission: $('m-permission').checked, at: Date.now() }).catch(() => {});
     follow();
   } catch (e) { setForm(); say(e); }
@@ -399,6 +400,7 @@ $('m-again').addEventListener('click', () => { say(); setForm(); });
   if (draft && Date.now() - draft.at < 7 * 864e5 && (token || params.get('cancelled'))) {
     setPhoto(draft.photo); $('m-text').value = draft.text || ''; $('m-permission').checked = !!draft.permission; setWant(draft.want || [0, 0, 0]);
   }
+  if (token) $('m-to-drawing').hidden = true;
   if (!token) { setForm(); if (params.get('cancelled')) say('Payment not completed. No money was taken.'); return; }
   document.body.classList.add('has-model'); $('m-link-note').hidden = false;
   show('work'); $('m-work-title').textContent = 'One moment…'; $('m-bar').style.width = '5%';
@@ -408,6 +410,7 @@ $('m-again').addEventListener('click', () => { say(); setForm(); });
   } catch (e) { $('m-done-title').textContent = 'We couldn\'t open this page'; $('m-done-text').textContent = ERRORS[e.code] || 'Try again in a minute, or message us on WhatsApp.'; return show('done'); }
   if (!info.paid) { $('m-done-title').textContent = 'We\'re still waiting for your payment'; $('m-done-text').textContent = 'If you paid, reload this page in a minute. We also email you the link as soon as it\'s in.'; return show('done'); }
   try { if (!localStorage.getItem('3dp-' + info.ref)) { localStorage.setItem('3dp-' + info.ref, '1'); track('purchase', { transaction_id: info.ref, value: 9, currency: 'EUR' }); } } catch (e) {}
+  if (info.drawing && !drawing) setDrawing(true);     // same page on another device
   last(token);
   if (info.job) return follow();
   if (!info.versions && !info.failed && !info.refunded && (photo || $('m-text').value.trim()) && (!photo || $('m-permission').checked)) return begin();   // straight from payment

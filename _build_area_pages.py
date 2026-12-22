@@ -18,6 +18,7 @@ QUOTE_URL = "/?loc=ireland#order"   # home page, Ireland version, scrolled to th
 TODAY = date.today().isoformat()
 
 PRICE_FROM = "€6"
+GOOGLE_REVIEWS = "https://g.page/r/CYiCOIpLPXshEAE"
 MODEL_PRICE = "€9"   # "Photo to 3D": up to 4 versions of a model (idea.html). The charge itself is set in the Apps Script "3D Please models"
 POST_SMALL = "€5"
 POST_LARGE = "€9"
@@ -125,7 +126,7 @@ PAGES = [
         "intro_title": "Online 3D printing, priced on the spot",
         "intro": [
             "Drop your file into the quote tool and the price appears as soon as it loads. Pick PLA, PETG or flexible TPU, a colour and a strength, and the price updates as you go. Postage is added before you order, so there are no surprises at the end.",
-            "Every file is checked by a person before it prints. If something needs fixing, we tell you before anything happens. You pay by card when you order.",
+            "You pay by card when you order. If your file has a problem, we tell you before anything prints.",
         ],
         "uses": [
             ("Replacement parts", "A broken clip, knob, bracket or cover. Most everyday parts already exist as free models — find yours on Printables, MakerWorld or Thingiverse and upload it."),
@@ -155,7 +156,7 @@ PAGES = [
         "intro_title": "Collect on your next trip into the city, or get it posted",
         "intro": [
             "If you're in Cork City anyway — for work, college or shopping — choose \"Collect in Cork\" in the quote and pick it up for free. Otherwise An Post brings it to your door, usually the next working day after it's posted.",
-            "Standard prints are ready in 2–3 days, or the next day if you choose it (included for prints under 4 hours). A person checks every file before it prints.",
+            "Standard prints are ready in 2–3 days, or the next day if you choose it (included for prints under 4 hours). If your file has a problem, we tell you before anything prints.",
         ],
         "uses": [
             ("Harbour towns: Cobh, Carrigaline, Kinsale", "Mounts, caps and clips for boats, bikes and outdoor gear. Choose PETG for anything that lives outside."),
@@ -184,7 +185,7 @@ PAGES = [
         "intro_title": "No waiting for a quote by email",
         "intro": [
             "The price is on the screen the moment your file loads, and ordering takes about a minute. Choose Next day and a small print ordered on Monday is usually made on Tuesday and in Dublin on Wednesday.",
-            "A person checks every file before it prints, so a mistake in the model gets caught before you pay for it.",
+            "If your file has a problem, we tell you before anything prints.",
         ],
         "uses": [
             ("College and course projects", "Brackets, enclosures and models for projects at TU Dublin, Trinity, UCD, DCU or anywhere else. Upload the file and it comes to your door by post."),
@@ -208,12 +209,12 @@ PAGES = [
         "title": "3D Printing Limerick — Instant Price, Posted | 3D Please",
         "description": "3D printing for Limerick: upload your STL, 3MF, OBJ or STEP and see the price in seconds. Printed in Cork, posted to Limerick by An Post from €5.",
         "tag": "Printed in Cork · Posted to Limerick",
-        "h1": "3D printing for Limerick,<br><em>made in Cork.</em>",
+        "h1": "3D printing for Limerick,<br><em>posted to your door.</em>",
         "body": f"Upload your file and see the price in seconds. We print it in Cork and post it to any address in Limerick city or county: {POST_SMALL} for small parts, {POST_LARGE} for bigger ones.",
         "intro_title": "From your file to your door in Limerick",
         "intro": [
             "Choose Next day in the quote and a small print is made the day after you order and posted the same day; An Post usually delivers the next working day. Standard is 2–3 days, and the quote shows the options for bigger prints.",
-            "You see the full price, postage included, before you order. A person checks the file before printing and tells you first if anything needs fixing.",
+            "You see the full price, postage included, before you order. If your file has a problem, we tell you before anything prints.",
         ],
         "uses": [
             ("UL and TUS projects", "Final-year builds, robotics parts and enclosures for students at the University of Limerick or TUS. Upload the file and it comes to you by post."),
@@ -239,10 +240,10 @@ PAGES = [
         "tag": "Printed in Cork · Posted to Galway",
         "h1": "3D printing for Galway,<br><em>priced in seconds.</em>",
         "body": f"Upload your file and the price appears straight away. We print it in Cork and post it to any address in Galway city or county: {POST_SMALL} for small parts, {POST_LARGE} for bigger ones.",
-        "intro_title": "Upload in Galway, printed and posted from Cork",
+        "intro_title": "Upload in Galway, delivered to your door",
         "intro": [
             "You choose the material, colour and strength in the quote and see the total with postage before you order. With Next day chosen, small prints are made the next day and posted the same day; An Post usually delivers to Galway the working day after.",
-            "Every file is checked by a person before it prints. You pay by card when you order.",
+            "You pay by card when you order. If your file has a problem, we tell you before anything prints.",
         ],
         "uses": [
             ("University of Galway and ATU projects", "Parts for engineering, design and science projects. Upload the file from wherever you are and it arrives by post."),
@@ -266,12 +267,12 @@ PAGES = [
         "title": "3D Printing Waterford — Instant Price, Posted | 3D Please",
         "description": "3D printing for Waterford: upload your STL, 3MF, OBJ or STEP and see the price in seconds. Printed in Cork, posted to Waterford by An Post from €5.",
         "tag": "Printed in Cork · Posted to Waterford",
-        "h1": "3D printing for Waterford,<br><em>posted from Cork.</em>",
+        "h1": "3D printing for Waterford,<br><em>posted to your door.</em>",
         "body": f"Upload your file and see the price in seconds. We print it in Cork and post it to any address in Waterford city or county: {POST_SMALL} for small parts, {POST_LARGE} for bigger ones.",
         "intro_title": "Small parts, small prices",
         "intro": [
             f"Simple parts like hooks, clips and brackets usually come in between {PRICE_FROM} and €12, plus {POST_SMALL} postage. Upload the file to see the exact price for yours.",
-            "Standard prints are ready in 2–3 days, or the next day if you choose it (included for prints under 4 hours). An Post usually delivers to Waterford the next working day. A person checks every file before it prints.",
+            "Standard prints are ready in 2–3 days, or the next day if you choose it (included for prints under 4 hours). An Post usually delivers to Waterford the next working day. If your file has a problem, we tell you before anything prints.",
         ],
         "uses": [
             ("SETU projects", "Parts and enclosures for engineering and design students at SETU in Waterford. Upload the file and it comes to you by post."),
@@ -300,7 +301,7 @@ PAGES = [
         "intro_title": "Same price to post, wherever you are in the county",
         "intro": [
             "Postage depends on the size of the parcel, not the address, so a farm outside Callan pays the same as the city centre. You see the total before you order.",
-            "Standard prints are ready in 2–3 days, or the next day if you choose it (included for prints under 4 hours). An Post usually delivers the next working day. A person checks every file before it prints.",
+            "Standard prints are ready in 2–3 days, or the next day if you choose it (included for prints under 4 hours). An Post usually delivers the next working day. If your file has a problem, we tell you before anything prints.",
         ],
         "uses": [
             ("Makers and designers", "Jigs, stencils, display stands and small batches for craft and design work. Change the file and see the new price straight away."),
@@ -329,7 +330,7 @@ PAGES = [
         "intro_title": "One price to post, from Gorey to Rosslare",
         "intro": [
             "Upload an STL, 3MF, OBJ or STEP file, choose PLA, PETG or flexible TPU and a colour, and the price updates as you go. Postage is added before you order and costs the same to every address in the county.",
-            "Standard prints are ready in 2–3 days, or the next day if you choose it (included for prints under 4 hours). An Post usually delivers to Wexford the next working day. A person checks every file before it prints.",
+            "Standard prints are ready in 2–3 days, or the next day if you choose it (included for prints under 4 hours). An Post usually delivers to Wexford the next working day. If your file has a problem, we tell you before anything prints.",
         ],
         "uses": [
             ("Boats, bikes and outdoor kit", "Clips, caps, guides and mounts for gear that lives outside. PETG copes with heat better than PLA. Not for safety-critical parts."),
@@ -358,7 +359,7 @@ PAGES = [
         "intro_title": "The far side of the country, the same postage",
         "intro": [
             "Postage is priced by the size of the parcel, not the distance, so Sligo pays the same as anywhere else. Standard prints are ready in 2–3 days, or the next day if you choose it (included for prints under 4 hours), and An Post usually delivers the next working day.",
-            "Every file is checked by a person before it prints. You pay by card when you order.",
+            "You pay by card when you order. If your file has a problem, we tell you before anything prints.",
         ],
         "uses": [
             ("ATU Sligo projects", "Parts and enclosures for engineering and design projects at ATU Sligo. Upload the file and it comes to you by post."),
@@ -382,7 +383,7 @@ PAGES = [
         "title": "3D Printing Belfast — Instant Price, Posted | 3D Please",
         "description": "3D printing for Belfast: upload your STL, 3MF, OBJ or STEP and see the price in seconds. Printed in Cork, posted to Belfast by An Post from €5, no customs.",
         "tag": "Printed in Cork · Posted to Belfast",
-        "h1": "3D printing for Belfast,<br><em>posted from Cork.</em>",
+        "h1": "3D printing for Belfast,<br><em>posted to your door.</em>",
         "body": f"Upload your file and see the price in seconds. We print it in Cork and post it to any address in Belfast by An Post: {POST_SMALL} for small parts, {POST_LARGE} for bigger ones — the same as within the Republic.",
         "arrive_when": "A few working days later",
         "arrive": "Royal Mail delivers it in Belfast.",
@@ -390,7 +391,7 @@ PAGES = [
         "intro_title": "Same postage as the Republic, no customs",
         "intro": [
             f"An Post charges the same to Northern Ireland as within the Republic, so postage is {POST_SMALL} for small parts and {POST_LARGE} for bigger ones. There's no customs form and nothing to pay on the doorstep. You see the full total, in euro, before you order.",
-            "Standard prints are ready in 2–3 days, or the next day if you choose it (included for prints under 4 hours). We post it the day it's ready, and Royal Mail does the last leg, so it takes a little longer than within the Republic. A person checks every file before it prints.",
+            "Standard prints are ready in 2–3 days, or the next day if you choose it (included for prints under 4 hours). We post it the day it's ready, and Royal Mail does the last leg, so it takes a little longer than within the Republic. If your file has a problem, we tell you before anything prints.",
         ],
         "uses": [
             ("Queen's, Ulster and Belfast Met projects", "Brackets, enclosures and models for course and final-year projects. Upload the file and it comes to you by post."),
@@ -423,7 +424,7 @@ PAGES = [
         "intro_title": "One price to post, from Derry/Londonderry to Newry",
         "intro": [
             "Postage depends on the size of the parcel, not the address, and An Post charges the same to Northern Ireland as within the Republic. No customs form, nothing to pay on the doorstep, and you see the full total in euro before you order.",
-            "Standard prints are ready in 2–3 days, or the next day if you choose it (included for prints under 4 hours). We post it the day it's ready, and Royal Mail does the last leg, so allow a little longer than within the Republic. A person checks every file before it prints.",
+            "Standard prints are ready in 2–3 days, or the next day if you choose it (included for prints under 4 hours). We post it the day it's ready, and Royal Mail does the last leg, so allow a little longer than within the Republic. If your file has a problem, we tell you before anything prints.",
         ],
         "uses": [
             ("Students and makers", "Project parts, enclosures and models for students at Queen's, Ulster University or a regional college. Upload the file from wherever you are and it comes to you by post."),
@@ -552,9 +553,9 @@ def build_page(p):
     )
     reviews = "\n".join(
         f"""    <figure class="review">
-      <span class="stars" aria-label="5 out of 5 stars">★★★★★</span>
+      <span class="gs" role="img" aria-label="5 out of 5 stars">★★★★★</span>
       <blockquote>“{esc(t)}”</blockquote>
-      <figcaption>{esc(n)} · Google review</figcaption>
+      <figcaption class="by"><img src="/google-g.png" width="18" height="18" alt="Google">{esc(n)}</figcaption>
     </figure>""" for t, n in REVIEWS
     )
     intro = "\n".join(f"    <p>{esc(x)}</p>" for x in p["intro"])
@@ -578,7 +579,7 @@ def build_page(p):
 <meta property="og:description" content="{esc(p['description'])}">
 <meta property="og:url" content="{page_url(p)}">
 <meta property="og:type" content="website">
-<meta property="og:image" content="{SITE}/og.png">
+<meta property="og:image" content="{SITE}/og-home.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -588,11 +589,11 @@ def build_page(p):
 {FAVICON}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/area.css">
+<link rel="stylesheet" href="/area.css?v=2">
 
 {GTAG}
 </head>
-<body>
+<body class="area">
 
 <nav>
   <a class="nav-brand" href="/" aria-label="3D Please — home">
@@ -607,55 +608,49 @@ def build_page(p):
 
 <div class="crumbs"><a href="/">3D Please</a><span>/</span>{esc(crumb_name)}</div>
 
-<section class="hero">
-  <div class="hero-left">
-    <div class="hero-tag">{esc(p['tag'])}</div>
-    <h1 class="hero-title">{p['h1']}</h1>
-    <p class="hero-body">{esc(p['body'])}</p>
-    <div class="hero-cta-row">
-      <a href="{QUOTE_URL}" class="btn-primary">Get an instant price →</a>
-      <a href="{wa_link(place)}" class="btn-secondary" target="_blank" rel="noopener" data-place="area-{p['slug']}">Send a file or link on WhatsApp</a>
-    </div>
-    <a class="idea-strip" href="/idea" data-place="area-{p['slug']}-idea"><span class="idea-strip-tag">New</span><span><b>No file? Start from a photo.</b> Your own 3D model for {MODEL_PRICE}.</span><span class="idea-strip-arrow" aria-hidden="true">→</span></a>
-    <div class="hero-stats">
-      <div class="stat">
-        <span class="stat-label">Prints from</span>
-        <span class="stat-value">{PRICE_FROM}</span>
-      </div>
-      <div class="stat">
-        <span class="stat-label">Postage</span>
-        <span class="stat-value">{POST_SMALL} / {POST_LARGE}</span>
-      </div>
-      <div class="stat">
-        <span class="stat-label">Google rating</span>
-        <span class="stat-value">5.0 <span class="stars">★★★★★</span></span>
-      </div>
+<main>
+<section class="top">
+  <h1>{p['h1']}</h1>
+  <p class="lead">{esc(p['body'])}</p>
+  <label class="dropzone" id="dropzone" tabindex="0">
+    <input type="file" id="fileInput" accept=".stl,.3mf,.obj,.step,.stp" multiple hidden>
+    <span class="dz-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m6 10 6-6 6 6"/><path d="M4 20h16"/></svg></span>
+    <strong id="dzTitle">Drop your 3D file here</strong>
+    <span>or <u>tap to choose</u>. Several parts welcome.<br>STL, 3MF, OBJ, STEP, up to 25 MB</span>
+  </label>
+  <p class="dz-error" id="dzError" role="alert" hidden></p>
+  <div class="facts"><a class="gbadge" href="{GOOGLE_REVIEWS}" target="_blank" rel="noopener"><img src="/google-g.png" width="22" height="22" alt="Google">5.0 <span class="gs" role="img" aria-label="Rated 5 out of 5">★★★★★</span><i>reviews</i></a><span>From {PRICE_FROM}</span><span>Post {POST_SMALL} or {POST_LARGE}</span></div>
+  <p class="linkway">Only have a link to a model? <a href="{wa_link(place)}" target="_blank" rel="noopener" data-place="area-{p['slug']}">Send it on WhatsApp</a></p>
+</section>
+
+<section class="w" aria-label="From a drawing to a real object"><div class="story">
+  <picture><source media="(max-width:640px)" srcset="/h-portrait.webp"><img src="/h-story.webp" alt="A little girl recognises her drawing of Dad, now a real object on the table"></picture>
+  <div class="shade"></div><img class="paper" src="/h-morph-a.webp" alt="Her crayon drawing of Dad">
+  <div class="told"><h2>That’s Dad.</h2><p>No 3D file? Start with a drawing or a photo. {MODEL_PRICE} for the 3D model. Printed and at your door from €20 in total.</p><div class="row"><a class="go" href="/idea?from=drawing" data-place="area-{p['slug']}-drawing">Turn a drawing into 3D · {MODEL_PRICE}</a><a class="also" href="/idea" data-place="area-{p['slug']}-photo">Start with a photo</a></div></div>
+</div></section>
+
+<section class="section">
+  <div class="section-head">
+    <div class="section-head-left">
+      <h2 class="section-label">{"Collect or post" if p.get("collect") else "Delivery to " + esc(to_place)}</h2>
     </div>
   </div>
-
-  <aside class="hero-right">
-    <div class="card">
-      <div class="card-title"><span class="dot"></span>{"Collect or post" if p.get("collect") else "Delivery to " + esc(to_place)}</div>
-      <div class="post-rows">
-        {collect_row}<div class="post-row"><div><b>Small parcel</b><small>{esc(POST_SMALL_RULE.capitalize())}</small></div><span class="amt">{POST_SMALL}</span></div>
-        <div class="post-row"><div><b>Bigger parcel</b><small>Anything larger or heavier</small></div><span class="amt">{POST_LARGE}</span></div>
-      </div>
-      <ol class="timeline">
-        <li><b>Today</b> — upload your file, see the price, order.</li>
-        <li><b>Next day or 2–3 days</b> — your print is made, checked and posted. Next day is included for prints under 4 hours.</li>
-        <li><b>{esc(arrive_when)}</b> — {esc(arrive)}</li>
-      </ol>
-      <a href="{QUOTE_URL}" class="btn-primary">Upload your file →</a>
-      <p class="card-note">STL · 3MF · OBJ · STEP — up to 25 MB</p>
-      <p class="card-note">Only have a link, or on your phone? <a href="{wa_link(place)}" target="_blank" rel="noopener" data-place="area-{p['slug']}-card">Send it on WhatsApp</a>.</p>
+  <div class="deliver">
+    <ol class="timeline">
+      <li><b>Today</b><br>Upload your file, see the price, order.</li>
+      <li><b>Next day or 2–3 days</b><br>Your print is made and posted. Next day is included for prints under 4 hours.</li>
+      <li><b>{esc(arrive_when)}</b><br>{esc(arrive)}</li>
+    </ol>
+    <div class="post-rows">
+      {collect_row}<div class="post-row"><div><b>Small parcel</b><small>{esc(POST_SMALL_RULE.capitalize())}</small></div><span class="amt">{POST_SMALL}</span></div>
+      <div class="post-row"><div><b>Bigger parcel</b><small>Anything larger or heavier</small></div><span class="amt">{POST_LARGE}</span></div>
     </div>
-  </aside>
+  </div>
 </section>
 
 <section class="section">
   <div class="section-head">
     <div class="section-head-left">
-      <span class="section-num">01</span>
       <h2 class="section-label">{esc(p['intro_title'])}</h2>
     </div>
   </div>
@@ -667,7 +662,6 @@ def build_page(p):
 <section class="section tint">
   <div class="section-head">
     <div class="section-head-left">
-      <span class="section-num">02</span>
       <h2 class="section-label">What people get printed</h2>
     </div>
     <p class="section-sub">PLA and PETG in white, black, grey and natural. Flexible TPU in black and purple. Other colours and carbon fibre on request.</p>
@@ -680,7 +674,6 @@ def build_page(p):
 <section class="section">
   <div class="section-head">
     <div class="section-head-left">
-      <span class="section-num">03</span>
       <h2 class="section-label">Prices</h2>
     </div>
     <p class="section-sub">A guide. Upload your file for the exact price.</p>
@@ -696,8 +689,7 @@ def build_page(p):
 <section class="section">
   <div class="section-head">
     <div class="section-head-left">
-      <span class="section-num">04</span>
-      <h2 class="section-label">Printed in Cork</h2>
+      <h2 class="section-label">Printed by us</h2>
     </div>
     <p class="section-sub">Real parts we've printed. No renders, no stock photos.</p>
   </div>
@@ -716,15 +708,14 @@ def build_page(p):
 <section class="section">
   <div class="section-head">
     <div class="section-head-left">
-      <span class="section-num">05</span>
       <h2 class="section-label">What customers say</h2>
     </div>
     <p class="section-sub">Straight from our Google reviews, word for word.</p>
   </div>
   <div class="rating-row">
-    <span class="rating-big">5.0</span>
-    <span class="stars" aria-label="Rated 5 out of 5">★★★★★</span>
-    <span class="rating-meta">on Google · <a href="https://g.page/r/CYiCOIpLPXshEAE" target="_blank" rel="noopener">See our reviews</a></span>
+    <img src="/google-g.png" width="44" height="44" alt="Google"><span class="rating-big">5.0</span>
+    <span class="gs" role="img" aria-label="Rated 5 out of 5">★★★★★</span>
+    <span class="rating-meta"><a href="{GOOGLE_REVIEWS}" target="_blank" rel="noopener">See our reviews on Google</a></span>
   </div>
   <div class="reviews-grid">
 {reviews}
@@ -734,7 +725,6 @@ def build_page(p):
 <section class="section">
   <div class="section-head">
     <div class="section-head-left">
-      <span class="section-num">06</span>
       <h2 class="section-label">Questions</h2>
     </div>
     <p class="section-sub">Anything else? <a href="https://wa.me/353832059510" target="_blank" rel="noopener" data-place="area-{p['slug']}">Ask on WhatsApp</a> or call <a href="tel:{PHONE}" style="white-space:nowrap" data-place="area-{p['slug']}">{PHONE}</a>.</p>
@@ -747,12 +737,12 @@ def build_page(p):
 <section class="section">
   <div class="section-head">
     <div class="section-head-left">
-      <span class="section-num">07</span>
       <h2 class="section-label">We post all over Ireland</h2>
     </div>
   </div>
   {area_links_html(p)}
 </section>
+</main>
 
 <footer>
   <div class="footer-grid">
@@ -796,6 +786,7 @@ def build_page(p):
   </div>
 </footer>
 
+<script src="/area.js"></script>
 </body>
 </html>
 """
@@ -877,8 +868,8 @@ def idea_jsonld():
     return json.dumps(data, ensure_ascii=False, indent=2)
 
 IDEA_CSS = """
-  .cards4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; padding: 0 64px 64px; }
-  .cards2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; padding: 0 64px 64px; }
+  .cards4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; padding: 0 var(--g); }
+  .cards2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; padding: 0 var(--g); }
   .tile ul { list-style: none; display: grid; gap: 10px; }
   .tile li { font-size: 15px; line-height: 1.5; padding-left: 22px; position: relative; }
   .tile li::before { content: '✓'; position: absolute; left: 0; color: var(--accent-text); font-weight: 600; }
@@ -968,7 +959,7 @@ def build_idea_page():
 {FAVICON}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/area.css">
+<link rel="stylesheet" href="/area.css?v=2">
 <style>{IDEA_CSS}</style>
 
 {GTAG.replace("gtag('config', 'G-JWLKQWBCTT');", "gtag('config', 'G-JWLKQWBCTT', {page_location: location.origin + location.pathname});   // never send a customer's private link to Analytics")}
@@ -1004,7 +995,7 @@ def build_idea_page():
       </div>
       <div class="stat">
         <span class="stat-label">Google rating</span>
-        <span class="stat-value">5.0 <span class="stars">★★★★★</span></span>
+        <span class="stat-value">5.0 <span class="gs">★★★★★</span></span>
       </div>
     </div>
   </div>
@@ -1021,6 +1012,7 @@ def build_idea_page():
           <button type="button" class="btn-primary" id="m-trace-use" disabled>Use this figure</button>
           <div class="m-trace-row"><button type="button" class="m-text" id="m-trace-all">Use the whole drawing</button><button type="button" class="m-text" id="m-trace-cancel">Change photo</button></div>
         </div>
+        <p class="m-hint" id="m-to-drawing">Is it a child&#x27;s drawing? <a href="/idea?from=drawing">Start here instead</a></p>
         <button type="button" class="m-text" id="m-remove" hidden>Remove photo</button>
         <div id="m-describe"><label class="m-label" for="m-text">Describe it</label>
         <textarea id="m-text" rows="3" maxlength="600" placeholder="Changes to the photo, like: wearing a Santa hat. No photo? Describe the whole thing."></textarea></div>
@@ -1176,7 +1168,7 @@ def build_idea_page():
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
 }} }}
 </script>
-<script type="module" src="/idea.js?v=7"></script>
+<script type="module" src="/idea.js?v=8"></script>
 </body>
 </html>
 """

@@ -3183,13 +3183,13 @@ $('backBtn').addEventListener('click', () => {
   V?.resize();
 });
 
-/* ---------- A model made on /idea: "Print it for me" leaves it in this browser, we pick it up like a dropped file ---------- */
+/* ---------- A model made on /idea, or files dropped on a city page: left in this browser, picked up like dropped files ---------- */
 if (new URLSearchParams(location.search).get('model') === '1') {
   const open = indexedDB.open('3dplease', 1);
   open.onupgradeneeded = () => open.result.createObjectStore('kv');
   open.onsuccess = () => {
     const store = open.result.transaction('kv').objectStore('kv').get('print');
-    store.onsuccess = () => { const m = store.result; if (m && m.buf) intake([new File([m.buf], m.name)]); };
+    store.onsuccess = () => { const m = store.result; const list = m && (m.files || (m.buf ? [m] : [])); if (list && list.length) intake(list.map((f) => new File([f.buf], f.name))); };
   };
 }
 </script>

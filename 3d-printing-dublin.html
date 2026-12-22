@@ -10,7 +10,7 @@
 <meta property="og:description" content="3D printing for Dublin: upload your STL, 3MF, OBJ or STEP and see the price in seconds. Printed in Cork, posted to your Dublin address by An Post from €5.">
 <meta property="og:url" content="https://3dplease.ie/3d-printing-dublin">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://3dplease.ie/og.png">
+<meta property="og:image" content="https://3dplease.ie/og-home.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -69,7 +69,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2318171a'/%3E%3Ctext x='16' y='22' font-family='-apple-system,BlinkMacSystemFont,system-ui,sans-serif' font-weight='900' font-size='14' fill='%23f6f3ed' text-anchor='middle'%3E3D%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/area.css">
+<link rel="stylesheet" href="/area.css?v=2">
 
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-JWLKQWBCTT"></script>
@@ -92,7 +92,7 @@
   }, true);
 </script>
 </head>
-<body>
+<body class="area">
 
 <nav>
   <a class="nav-brand" href="/" aria-label="3D Please — home">
@@ -107,68 +107,61 @@
 
 <div class="crumbs"><a href="/">3D Please</a><span>/</span>3D printing Dublin</div>
 
-<section class="hero">
-  <div class="hero-left">
-    <div class="hero-tag">Printed in Cork · Posted to Dublin</div>
-    <h1 class="hero-title">3D printing for Dublin,<br><em>posted to your door.</em></h1>
-    <p class="hero-body">Upload your file and get the price in seconds, any time of day. We print it in Cork and send it to your home, office or college address in Dublin by An Post: €5 for small parts, €9 for bigger ones.</p>
-    <div class="hero-cta-row">
-      <a href="/?loc=ireland#order" class="btn-primary">Get an instant price →</a>
-      <a href="https://wa.me/353832059510?text=Hi%2C%20I%27d%20like%20a%20price%20for%20a%203D%20print%20posted%20to%20Dublin.%20Here%27s%20my%20file%20or%20link%3A" class="btn-secondary" target="_blank" rel="noopener" data-place="area-dublin">Send a file or link on WhatsApp</a>
-    </div>
-    <a class="idea-strip" href="/idea" data-place="area-dublin-idea"><span class="idea-strip-tag">New</span><span><b>No file? Start from a photo.</b> Your own 3D model for €9.</span><span class="idea-strip-arrow" aria-hidden="true">→</span></a>
-    <div class="hero-stats">
-      <div class="stat">
-        <span class="stat-label">Prints from</span>
-        <span class="stat-value">€6</span>
-      </div>
-      <div class="stat">
-        <span class="stat-label">Postage</span>
-        <span class="stat-value">€5 / €9</span>
-      </div>
-      <div class="stat">
-        <span class="stat-label">Google rating</span>
-        <span class="stat-value">5.0 <span class="stars">★★★★★</span></span>
-      </div>
+<main>
+<section class="top">
+  <h1>3D printing for Dublin,<br><em>posted to your door.</em></h1>
+  <p class="lead">Upload your file and get the price in seconds, any time of day. We print it in Cork and send it to your home, office or college address in Dublin by An Post: €5 for small parts, €9 for bigger ones.</p>
+  <label class="dropzone" id="dropzone" tabindex="0">
+    <input type="file" id="fileInput" accept=".stl,.3mf,.obj,.step,.stp" multiple hidden>
+    <span class="dz-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m6 10 6-6 6 6"/><path d="M4 20h16"/></svg></span>
+    <strong id="dzTitle">Drop your 3D file here</strong>
+    <span>or <u>tap to choose</u>. Several parts welcome.<br>STL, 3MF, OBJ, STEP, up to 25 MB</span>
+  </label>
+  <p class="dz-error" id="dzError" role="alert" hidden></p>
+  <div class="facts"><a class="gbadge" href="https://g.page/r/CYiCOIpLPXshEAE" target="_blank" rel="noopener"><img src="/google-g.png" width="22" height="22" alt="Google">5.0 <span class="gs" role="img" aria-label="Rated 5 out of 5">★★★★★</span><i>reviews</i></a><span>From €6</span><span>Post €5 or €9</span></div>
+  <p class="linkway">Only have a link to a model? <a href="https://wa.me/353832059510?text=Hi%2C%20I%27d%20like%20a%20price%20for%20a%203D%20print%20posted%20to%20Dublin.%20Here%27s%20my%20file%20or%20link%3A" target="_blank" rel="noopener" data-place="area-dublin">Send it on WhatsApp</a></p>
+</section>
+
+<section class="w" aria-label="From a drawing to a real object"><div class="story">
+  <picture><source media="(max-width:640px)" srcset="/h-portrait.webp"><img src="/h-story.webp" alt="A little girl recognises her drawing of Dad, now a real object on the table"></picture>
+  <div class="shade"></div><img class="paper" src="/h-morph-a.webp" alt="Her crayon drawing of Dad">
+  <div class="told"><h2>That’s Dad.</h2><p>No 3D file? Start with a drawing or a photo. €9 for the 3D model. Printed and at your door from €20 in total.</p><div class="row"><a class="go" href="/idea?from=drawing" data-place="area-dublin-drawing">Turn a drawing into 3D · €9</a><a class="also" href="/idea" data-place="area-dublin-photo">Start with a photo</a></div></div>
+</div></section>
+
+<section class="section">
+  <div class="section-head">
+    <div class="section-head-left">
+      <h2 class="section-label">Delivery to Dublin</h2>
     </div>
   </div>
-
-  <aside class="hero-right">
-    <div class="card">
-      <div class="card-title"><span class="dot"></span>Delivery to Dublin</div>
-      <div class="post-rows">
-        <div class="post-row"><div><b>Small parcel</b><small>Whole order up to 250 g and longest side up to 200 mm</small></div><span class="amt">€5</span></div>
-        <div class="post-row"><div><b>Bigger parcel</b><small>Anything larger or heavier</small></div><span class="amt">€9</span></div>
-      </div>
-      <ol class="timeline">
-        <li><b>Today</b> — upload your file, see the price, order.</li>
-        <li><b>Next day or 2–3 days</b> — your print is made, checked and posted. Next day is included for prints under 4 hours.</li>
-        <li><b>Working day after</b> — An Post usually delivers it in Dublin.</li>
-      </ol>
-      <a href="/?loc=ireland#order" class="btn-primary">Upload your file →</a>
-      <p class="card-note">STL · 3MF · OBJ · STEP — up to 25 MB</p>
-      <p class="card-note">Only have a link, or on your phone? <a href="https://wa.me/353832059510?text=Hi%2C%20I%27d%20like%20a%20price%20for%20a%203D%20print%20posted%20to%20Dublin.%20Here%27s%20my%20file%20or%20link%3A" target="_blank" rel="noopener" data-place="area-dublin-card">Send it on WhatsApp</a>.</p>
+  <div class="deliver">
+    <ol class="timeline">
+      <li><b>Today</b><br>Upload your file, see the price, order.</li>
+      <li><b>Next day or 2–3 days</b><br>Your print is made and posted. Next day is included for prints under 4 hours.</li>
+      <li><b>Working day after</b><br>An Post usually delivers it in Dublin.</li>
+    </ol>
+    <div class="post-rows">
+      <div class="post-row"><div><b>Small parcel</b><small>Whole order up to 250 g and longest side up to 200 mm</small></div><span class="amt">€5</span></div>
+      <div class="post-row"><div><b>Bigger parcel</b><small>Anything larger or heavier</small></div><span class="amt">€9</span></div>
     </div>
-  </aside>
+  </div>
 </section>
 
 <section class="section">
   <div class="section-head">
     <div class="section-head-left">
-      <span class="section-num">01</span>
       <h2 class="section-label">No waiting for a quote by email</h2>
     </div>
   </div>
   <div class="prose">
     <p>The price is on the screen the moment your file loads, and ordering takes about a minute. Choose Next day and a small print ordered on Monday is usually made on Tuesday and in Dublin on Wednesday.</p>
-    <p>A person checks every file before it prints, so a mistake in the model gets caught before you pay for it.</p>
+    <p>If your file has a problem, we tell you before anything prints.</p>
   </div>
 </section>
 
 <section class="section tint">
   <div class="section-head">
     <div class="section-head-left">
-      <span class="section-num">02</span>
       <h2 class="section-label">What people get printed</h2>
     </div>
     <p class="section-sub">PLA and PETG in white, black, grey and natural. Flexible TPU in black and purple. Other colours and carbon fibre on request.</p>
@@ -195,7 +188,6 @@
 <section class="section">
   <div class="section-head">
     <div class="section-head-left">
-      <span class="section-num">03</span>
       <h2 class="section-label">Prices</h2>
     </div>
     <p class="section-sub">A guide. Upload your file for the exact price.</p>
@@ -211,8 +203,7 @@
 <section class="section">
   <div class="section-head">
     <div class="section-head-left">
-      <span class="section-num">04</span>
-      <h2 class="section-label">Printed in Cork</h2>
+      <h2 class="section-label">Printed by us</h2>
     </div>
     <p class="section-sub">Real parts we've printed. No renders, no stock photos.</p>
   </div>
@@ -231,31 +222,30 @@
 <section class="section">
   <div class="section-head">
     <div class="section-head-left">
-      <span class="section-num">05</span>
       <h2 class="section-label">What customers say</h2>
     </div>
     <p class="section-sub">Straight from our Google reviews, word for word.</p>
   </div>
   <div class="rating-row">
-    <span class="rating-big">5.0</span>
-    <span class="stars" aria-label="Rated 5 out of 5">★★★★★</span>
-    <span class="rating-meta">on Google · <a href="https://g.page/r/CYiCOIpLPXshEAE" target="_blank" rel="noopener">See our reviews</a></span>
+    <img src="/google-g.png" width="44" height="44" alt="Google"><span class="rating-big">5.0</span>
+    <span class="gs" role="img" aria-label="Rated 5 out of 5">★★★★★</span>
+    <span class="rating-meta"><a href="https://g.page/r/CYiCOIpLPXshEAE" target="_blank" rel="noopener">See our reviews on Google</a></span>
   </div>
   <div class="reviews-grid">
     <figure class="review">
-      <span class="stars" aria-label="5 out of 5 stars">★★★★★</span>
+      <span class="gs" role="img" aria-label="5 out of 5 stars">★★★★★</span>
       <blockquote>“Highly professional work and top quality. The pieces came out exactly as I wanted, with a flawless finish and fast delivery. Totally recommend!”</blockquote>
-      <figcaption>Irene A. · Google review</figcaption>
+      <figcaption class="by"><img src="/google-g.png" width="18" height="18" alt="Google">Irene A.</figcaption>
     </figure>
     <figure class="review">
-      <span class="stars" aria-label="5 out of 5 stars">★★★★★</span>
+      <span class="gs" role="img" aria-label="5 out of 5 stars">★★★★★</span>
       <blockquote>“Amazing service! Ordered a custom piece for my hobbyist RC car and it worked without a hassle!”</blockquote>
-      <figcaption>fox clock · Google review</figcaption>
+      <figcaption class="by"><img src="/google-g.png" width="18" height="18" alt="Google">fox clock</figcaption>
     </figure>
     <figure class="review">
-      <span class="stars" aria-label="5 out of 5 stars">★★★★★</span>
+      <span class="gs" role="img" aria-label="5 out of 5 stars">★★★★★</span>
       <blockquote>“Very nice guy, great communication and quick turn around.”</blockquote>
-      <figcaption>Richard O. · Google review</figcaption>
+      <figcaption class="by"><img src="/google-g.png" width="18" height="18" alt="Google">Richard O.</figcaption>
     </figure>
   </div>
 </section>
@@ -263,7 +253,6 @@
 <section class="section">
   <div class="section-head">
     <div class="section-head-left">
-      <span class="section-num">06</span>
       <h2 class="section-label">Questions</h2>
     </div>
     <p class="section-sub">Anything else? <a href="https://wa.me/353832059510" target="_blank" rel="noopener" data-place="area-dublin">Ask on WhatsApp</a> or call <a href="tel:+353832059510" style="white-space:nowrap" data-place="area-dublin">+353832059510</a>.</p>
@@ -299,7 +288,6 @@
 <section class="section">
   <div class="section-head">
     <div class="section-head-left">
-      <span class="section-num">07</span>
       <h2 class="section-label">We post all over Ireland</h2>
     </div>
   </div>
@@ -318,6 +306,7 @@
     <a href="/">Cork City (collect free)</a>
   </div>
 </section>
+</main>
 
 <footer>
   <div class="footer-grid">
@@ -372,5 +361,6 @@
   </div>
 </footer>
 
+<script src="/area.js"></script>
 </body>
 </html>
