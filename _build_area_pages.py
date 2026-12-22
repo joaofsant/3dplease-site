@@ -1015,7 +1015,6 @@ def build_idea_page():
           <input type="text" id="m-website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
           <p class="m-hint m-fit">Need a spare part that has to fit? A photo has no measurements, so it won't. <a href="https://wa.me/353832059510" target="_blank" rel="noopener" data-place="idea-part">Message us first</a>.</p>
           <div class="m-price"><span><b>Your 3D model</b><small>Up to 4 versions. The file is yours.</small></span><strong>{MODEL_PRICE}</strong></div>
-          <label class="m-check"><input type="checkbox" id="m-start"><span>Start straight away. I understand I can't cancel once my model is ready.</span></label>
         </div>
         <button type="submit" class="btn-primary" id="m-go">Make my model · {MODEL_PRICE}</button>
         <button type="button" class="btn-secondary" id="m-back" hidden>Back to my models</button>
@@ -1161,7 +1160,7 @@ def build_idea_page():
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
 }} }}
 </script>
-<script type="module" src="/idea.js?v=3"></script>
+<script type="module" src="/idea.js?v=4"></script>
 </body>
 </html>
 """

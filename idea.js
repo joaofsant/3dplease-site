@@ -14,7 +14,6 @@ let photo = '', info = null, current = 0, opening = 0, polling = false;
 const models = {};                                   // version number -> { geo, size }
 
 const ERRORS = {
-  consent: 'Tick the box so we can start straight away.',
   permission: 'Tick the box about the photo.',
   empty: 'Add a photo or describe what you want.',
   photo: 'We couldn\'t use that photo. Try a JPG or PNG.',
@@ -112,7 +111,6 @@ $('m-form').addEventListener('submit', async (e) => {
   if (!photo && !text) return say({ code: 'empty' });
   if (photo && !$('m-permission').checked) { $('m-permission').focus(); return say({ code: 'permission' }); }
   if (info && info.paid) return begin();
-  if (!$('m-start').checked) { $('m-start').focus(); return say({ code: 'consent' }); }
   const b = $('m-go'); b.disabled = true; b.textContent = 'Taking you to secure payment…';
   try {
     await put('draft', { photo, text, permission: $('m-permission').checked, at: Date.now() }).catch(() => {});
