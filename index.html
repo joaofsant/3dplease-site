@@ -713,7 +713,7 @@ footer { background: var(--surface); padding: 56px 64px 32px; border-top: 1px so
   .hero { gap: 48px; padding-left: 40px; padding-right: 40px; }
   .hero-title { font-size: 56px; }
 }
-/* "Got an idea?" strip under the hero buttons */
+/* "Photo to 3D" strip under the hero buttons */
 .idea-strip {
   display: flex; align-items: center; gap: 12px; max-width: 520px;
   padding: 14px 16px; border: 1px solid #ffd9c7; background: var(--accent-wash);
@@ -774,7 +774,7 @@ footer { background: var(--surface); padding: 56px 64px 32px; border-top: 1px so
   <a class="nav-link" href="#how">How it works</a>
   <a class="nav-link" href="#reviews">Reviews</a>
   <a class="nav-link" href="#pricing">Pricing</a>
-  <a class="nav-link" href="/idea">Got an idea?</a>
+  <a class="nav-link" href="/idea">Photo to 3D</a>
   <a class="nav-link" href="#faq">FAQ</a>
   <a class="nav-cta" href="#order">Instant quote</a>
 </nav>
@@ -791,7 +791,7 @@ footer { background: var(--surface); padding: 56px 64px 32px; border-top: 1px so
       <a href="#order" class="btn-primary-hero">Get an instant price →</a>
       <a href="#pricing" class="btn-secondary-hero">See pricing</a>
     </div>
-    <a class="idea-strip" href="/idea" data-place="home-hero"><span class="idea-strip-tag">New</span><span><b>No file? Got an idea?</b> We'll design it for €39.90.</span><span class="idea-strip-arrow" aria-hidden="true">→</span></a>
+    <a class="idea-strip" href="/idea" data-place="home-hero"><span class="idea-strip-tag">New</span><span><b>No file? Start from a photo.</b> Your own 3D model for €9.</span><span class="idea-strip-arrow" aria-hidden="true">→</span></a>
     <div class="hero-stats">
       <div class="stat">
         <span class="stat-label" id="statLabel1">Turnaround</span>
@@ -837,7 +837,7 @@ footer { background: var(--surface); padding: 56px 64px 32px; border-top: 1px so
               <a href="https://makerworld.com/" target="_blank" rel="noopener">MakerWorld</a>
               <a href="https://www.thingiverse.com/" target="_blank" rel="noopener">Thingiverse</a>
             </div>
-            <p class="designer">Got an idea but no file? <a href="/idea" data-place="nofile">We'll design it for €39.90 →</a></p>
+            <p class="designer">Only have a photo or an idea? <a href="/idea" data-place="nofile">Get your own 3D model for €9 →</a></p>
           </div>
         </div>
 
@@ -1229,7 +1229,7 @@ footer { background: var(--surface); padding: 56px 64px 32px; border-top: 1px so
     </details>
     <details>
       <summary>I don't have a 3D file. Can you still help?</summary>
-      <p>Most everyday parts already exist as free models on <a href="https://www.printables.com/" target="_blank" rel="noopener">Printables</a>, <a href="https://makerworld.com/" target="_blank" rel="noopener">MakerWorld</a> or <a href="https://www.thingiverse.com/" target="_blank" rel="noopener">Thingiverse</a>. No file at all? <a href="/idea">Tell us your idea</a>: we design one simple part for €39.90, and you see a preview before we print it.</p>
+      <p>Most everyday parts already exist as free models on <a href="https://www.printables.com/" target="_blank" rel="noopener">Printables</a>, <a href="https://makerworld.com/" target="_blank" rel="noopener">MakerWorld</a> or <a href="https://www.thingiverse.com/" target="_blank" rel="noopener">Thingiverse</a>. No file at all? <a href="/idea">Start from a photo or a description</a>: your own 3D model for €9, and you see it in 3D before you decide to print it.</p>
     </details>
     <details>
       <summary>PLA, PETG or TPU?</summary>
@@ -1284,7 +1284,7 @@ footer { background: var(--surface); padding: 56px 64px 32px; border-top: 1px so
         <li><a href="#reviews">Reviews</a></li>
         <li><a href="#pricing">Pricing</a></li>
         <li><a href="#materials">Materials</a></li>
-        <li><a href="/idea">Got an idea?</a></li>
+        <li><a href="/idea">Photo to 3D</a></li>
         <li><a href="#faq">FAQ</a></li>
       </ul>
     </div>
@@ -3116,6 +3116,16 @@ $('backBtn').addEventListener('click', () => {
   render();
   V?.resize();
 });
+
+/* ---------- A model made on /idea: "Print it for me" leaves it in this browser, we pick it up like a dropped file ---------- */
+if (new URLSearchParams(location.search).get('model') === '1') {
+  const open = indexedDB.open('3dplease', 1);
+  open.onupgradeneeded = () => open.result.createObjectStore('kv');
+  open.onsuccess = () => {
+    const store = open.result.transaction('kv').objectStore('kv').get('print');
+    store.onsuccess = () => { const m = store.result; if (m && m.buf) intake([new File([m.buf], m.name)]); };
+  };
+}
 </script>
 </body>
 </html>

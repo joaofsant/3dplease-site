@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the area pages (3d-printing-*.html), the "Got an idea?" page (idea.html), sitemap.xml and robots.txt.
+"""Build the area pages (3d-printing-*.html), the "Photo to 3D" page (idea.html, script in idea.js), sitemap.xml and robots.txt.
 
 Run from the repo root:  python3 _build_area_pages.py
 Files starting with "_" are not published by GitHub Pages (Jekyll skips them).
@@ -18,7 +18,7 @@ QUOTE_URL = "/?loc=ireland#order"   # home page, Ireland version, scrolled to th
 TODAY = date.today().isoformat()
 
 PRICE_FROM = "€6"
-DESIGN_PRICE = "€39.90"   # "Got an idea?" design of one simple part (idea.html)
+MODEL_PRICE = "€9"   # "Photo to 3D": up to 4 versions of a model (idea.html). The charge itself is set in the Apps Script "3D Please models"
 POST_SMALL = "€5"
 POST_LARGE = "€9"
 POST_SMALL_RULE = "whole order up to 250 g and longest side up to 200 mm"
@@ -42,8 +42,8 @@ NOFILE_FAQ = (
     '<a href="https://makerworld.com/" target="_blank" rel="noopener">MakerWorld</a> or '
     '<a href="https://www.thingiverse.com/" target="_blank" rel="noopener">Thingiverse</a>. '
     "Download the STL or 3MF and upload it, or send us the link on WhatsApp. No file at all? "
-    '<a href="/idea">Tell us your idea</a>: we design one simple part for €39.90, and you see '
-    "a preview before we print it.",
+    '<a href="/idea">Start from a photo or a description</a>: your own 3D model for €9, and you see '
+    "it in 3D before you decide to print it.",
 )
 
 def delivery_faq(place):
@@ -600,7 +600,7 @@ def build_page(p):
   </a>
   <a class="nav-link" href="/#how">How it works</a>
   <a class="nav-link" href="/#pricing">Pricing</a>
-  <a class="nav-link" href="/idea">Got an idea?</a>
+  <a class="nav-link" href="/idea">Photo to 3D</a>
   <a class="nav-link" href="/#faq">FAQ</a>
   <a class="nav-cta" href="{QUOTE_URL}">Instant quote</a>
 </nav>
@@ -616,7 +616,7 @@ def build_page(p):
       <a href="{QUOTE_URL}" class="btn-primary">Get an instant price →</a>
       <a href="{wa_link(place)}" class="btn-secondary" target="_blank" rel="noopener" data-place="area-{p['slug']}">Send a file or link on WhatsApp</a>
     </div>
-    <a class="idea-strip" href="/idea" data-place="area-{p['slug']}-idea"><span class="idea-strip-tag">New</span><span><b>No file? Got an idea?</b> We'll design it for {DESIGN_PRICE}.</span><span class="idea-strip-arrow" aria-hidden="true">→</span></a>
+    <a class="idea-strip" href="/idea" data-place="area-{p['slug']}-idea"><span class="idea-strip-tag">New</span><span><b>No file? Start from a photo.</b> Your own 3D model for {MODEL_PRICE}.</span><span class="idea-strip-arrow" aria-hidden="true">→</span></a>
     <div class="hero-stats">
       <div class="stat">
         <span class="stat-label">Prints from</span>
@@ -779,7 +779,7 @@ def build_page(p):
         <li><a href="/#reviews">Reviews</a></li>
         <li><a href="/#pricing">Pricing</a></li>
         <li><a href="/#materials">Materials</a></li>
-        <li><a href="/idea">Got an idea?</a></li>
+        <li><a href="/idea">Photo to 3D</a></li>
         <li><a href="/#faq">FAQ</a></li>
       </ul>
     </div>
@@ -800,35 +800,42 @@ def build_page(p):
 </html>
 """
 
-# ---------------------------------------------------------------- the "Got an idea?" page (/idea)
+# ---------------------------------------------------------------- the "Photo to 3D" page (/idea)
 IDEA_URL = f"{SITE}/idea"
-IDEA_TITLE = "Got an idea? Custom 3D design and printing in Ireland | 3D Please"
-IDEA_DESCRIPTION = ("No 3D file? Tell us your idea. We design it for €39.90, show you a preview, "
-                    "then print it in Cork and post it anywhere in Ireland.")
-IDEA_MAIL = "mailto:" + EMAIL + "?subject=" + quote("My idea for a 3D print", safe="")
-
-def idea_wa():
-    return "https://wa.me/353832059510?text=" + quote("Hi, I have an idea for a 3D print. Here's what I need:", safe="")
+IDEA_TITLE = "Photo to 3D model and print in Ireland | 3D Please"
+IDEA_DESCRIPTION = ("Add a photo or describe your idea and get your own 3D model for €9. See it in 3D in minutes, "
+                    "keep the file, or we print it in Cork and post it anywhere in Ireland.")
 
 IDEA_STEPS = [
-    ("Tell us the idea", "A photo, a sketch, a few measurements or just a few words."),
-    ("We reply with a yes and a price", f"Most ideas are {DESIGN_PRICE}. If we can't make it, you pay nothing."),
-    ("See it before we print", "You get a preview with measurements, and two rounds of changes."),
-    ("We print it", "At our usual price. Collect in Cork, or we post it anywhere in Ireland."),
+    ("Add a photo or describe it", "One or both. A pet, a person, a drawing, or something you have in mind."),
+    ("See it in 3D", f"{MODEL_PRICE} covers up to 4 versions. Turn it around and pick the one you like."),
+    ("Keep the file or print it", "Download the file, or get the exact print price and pay online."),
+    ("It arrives at your door", "We print it in Cork and post it anywhere in Ireland, or you collect it."),
 ]
-IDEA_GOOD = ["Replacement knobs, clips and covers", "Brackets, mounts and adapters",
-             "Holders and organisers", "Name signs and gifts with your text"]
-IDEA_NOT = ["Weapons or parts for them", "Characters or logos you don't own",
-            "Parts where a failure could hurt someone, like car brakes, child seats or climbing gear"]
+IDEA_GOOD = ["Pets, animals and people", "Drawings and sketches",
+             "Ornaments, characters you made up and decorations", "One clear subject, good light, plain background"]
+IDEA_NOT = ["Parts that must fit exactly: the model has no real measurements",
+            "Characters, logos or designs you don't own", "Weapons or parts for them",
+            "Photos of people who haven't agreed"]
 IDEA_FAQ = [
-    ("Do I pay before you start?",
-     "Only after we tell you it can be done and what it costs. If we can't make it, you pay nothing."),
-    ("What should I send?",
-     "Photos with a ruler next to the part, the key measurements, and what it needs to do. A rough sketch helps."),
-    ("How long does it take?",
-     "We usually send the preview within a few days. Printing starts once you approve it."),
-    ("What if it doesn't fit?",
-     "Send us a photo. If it doesn't fit as agreed, we fix the design at no cost. The reprint is at our usual price."),
+    ("What do I get for €9?",
+     "Up to 4 versions of your 3D model, and the file (STL) of each one. The file is yours to keep. "
+     "Printing is extra: you see the exact price before you decide."),
+    ("Will it look exactly like my photo?",
+     "It's a likeness, not a scan. Software builds the model from one picture, so small details and faces can change. "
+     "That's why you get up to 4 versions."),
+    ("What if it doesn't work?",
+     "A try that fails doesn't count as a version. If we can't make any model, you get your €9 back automatically. "
+     "We don't refund models that were made but aren't to your taste."),
+    ("Which colour is it?",
+     "The model is a shape. You choose one colour when you order the print."),
+    ("Can I cancel?",
+     "We start as soon as you pay, because you ask us to. Once your model is ready, you can't cancel. "
+     "This doesn't affect your rights if something is wrong with what we deliver."),
+    ("What happens to my photo?",
+     "Your browser makes it smaller and removes its location data. We send it to Meshy, the company whose software builds the model. "
+     "Meshy may use photos and models to improve its service. We don't keep your photo. We keep your email, "
+     "and your model so your link keeps working. Email hello@3dplease.ie to have them deleted."),
 ]
 
 def idea_jsonld():
@@ -836,8 +843,8 @@ def idea_jsonld():
         {
             "@context": "https://schema.org",
             "@type": "Service",
-            "name": "Custom 3D design for printing",
-            "serviceType": "3D design",
+            "name": "Photo to 3D model",
+            "serviceType": "3D modelling and printing",
             "url": IDEA_URL,
             "areaServed": {"@type": "Country", "name": "Ireland"},
             "provider": {
@@ -852,8 +859,8 @@ def idea_jsonld():
             "offers": {
                 "@type": "Offer",
                 "priceCurrency": "EUR",
-                "price": "39.90",
-                "description": "Design of one simple part, with a preview, two rounds of changes and the file. Printing at our usual price.",
+                "price": "9.00",
+                "description": "Up to 4 versions of a 3D model from a photo or a description, with the files. Printing is extra.",
             },
         },
         {
@@ -861,11 +868,58 @@ def idea_jsonld():
             "@type": "BreadcrumbList",
             "itemListElement": [
                 {"@type": "ListItem", "position": 1, "name": "3D Please", "item": f"{SITE}/"},
-                {"@type": "ListItem", "position": 2, "name": "Got an idea?", "item": IDEA_URL},
+                {"@type": "ListItem", "position": 2, "name": "Photo to 3D", "item": IDEA_URL},
             ],
         },
     ]
     return json.dumps(data, ensure_ascii=False, indent=2)
+
+IDEA_CSS = """
+  .cards4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; padding: 0 64px 64px; }
+  .cards2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; padding: 0 64px 64px; }
+  .tile ul { list-style: none; display: grid; gap: 10px; }
+  .tile li { font-size: 15px; line-height: 1.5; padding-left: 22px; position: relative; }
+  .tile li::before { content: '✓'; position: absolute; left: 0; color: var(--accent-text); font-weight: 600; }
+  .tile.no li::before { content: '×'; color: var(--muted-light); }
+  .tile.no li { color: var(--muted); }
+  .nav-link[aria-current="page"] { color: var(--ink); font-weight: 500; }
+  [hidden] { display: none !important; }
+  .m h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; margin-bottom: 16px; }
+  .m-label { display: block; font-size: 14px; font-weight: 600; margin: 16px 0 6px; }
+  .m-hint { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .m-drop { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 108px; padding: 12px; text-align: center;
+            border: 2px dashed #b9b9c0; border-radius: 14px; background: var(--surface); cursor: pointer; }
+  .m-drop:hover, .m-drop.drag { border-color: var(--accent); background: var(--accent-wash); }
+  .m-drop img { width: 84px; height: 84px; object-fit: cover; border-radius: 10px; }
+  .m-drop b { display: block; font-size: 15px; font-weight: 600; } .m-drop small { font-size: 13px; color: var(--muted); }
+  .m-drop input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .m textarea, .m input[type=email] { width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: var(--paper); padding: 12px 14px;
+            border: 1px solid #8e8e98; border-radius: 12px; resize: vertical; }
+  .m-check { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; line-height: 1.45; margin-top: 12px; cursor: pointer; }
+  .m-check input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--ink); }
+  .m button { font-family: inherit; cursor: pointer; }
+  .m .btn-primary, .m .btn-secondary { width: 100%; min-height: 50px; justify-content: center; border-radius: 999px; font-size: 15px; margin-top: 10px; }
+  .m .btn-primary { border: 0; } .m .btn-primary:disabled { opacity: 0.55; cursor: default; }
+  .m-text { background: none; border: 0; min-height: 44px; padding: 0 4px; font-size: 14px; text-decoration: underline; color: var(--ink); }
+  .m :focus-visible, .m-drop:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .m-price { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 18px; padding: 14px 16px; border-radius: 14px; background: var(--paper-warm); }
+  .m-price b { font-size: 15px; font-weight: 600; } .m-price small { display: block; font-size: 13px; color: var(--muted); } .m-price strong { font-size: 26px; letter-spacing: -0.03em; }
+  .m-error { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); color: #8f2c00; font-size: 14px; line-height: 1.45; }
+  .m-bar { height: 8px; border-radius: 8px; background: var(--border-soft); overflow: hidden; margin: 18px 0; } .m-bar i { display: block; height: 100%; width: 5%; background: var(--accent); transition: width 0.6s; }
+  .m-view { height: 340px; border-radius: 16px; background: var(--paper-warm); overflow: hidden; touch-action: none; cursor: grab; } .m-view canvas { display: block; }
+  .m-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+  .m-row button { min-height: 44px; border-radius: 12px; border: 1px solid #c4c4cb; background: var(--paper); color: var(--ink); font-size: 14px; font-weight: 500; }
+  .m-row button[aria-pressed=true] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .m-row button:disabled { color: var(--muted-light); border-style: dashed; cursor: default; }
+  .has-model .hero-stats, .has-model .hero-cta-row { display: none; }
+  @media (max-width: 1100px) { .cards4 { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 900px) {
+    .cards4, .cards2 { grid-template-columns: 1fr; padding-left: 20px; padding-right: 20px; }
+    .hero-stats { display: none; } .hero { gap: 20px; }
+    .has-model .hero-left { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .m-bar i { transition: none; } }
+"""
 
 def build_idea_page():
     steps = "\n".join(
@@ -878,7 +932,7 @@ def build_idea_page():
     good = "\n".join(f"        <li>{esc(x)}</li>" for x in IDEA_GOOD)
     bad = "\n".join(f"        <li>{esc(x)}</li>" for x in IDEA_NOT)
     faq = "\n".join(
-        f"""    <details>
+        f"""    <details{' id="photo-privacy"' if 'photo?' in q and 'happens' in q else ''}>
       <summary>{esc(q)}</summary>
       <p>{esc(a)}</p>
     </details>""" for q, a in IDEA_FAQ
@@ -888,6 +942,7 @@ def build_idea_page():
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="strict-origin">
 <title>{esc(IDEA_TITLE)}</title>
 <meta name="description" content="{esc(IDEA_DESCRIPTION)}">
 <link rel="canonical" href="{IDEA_URL}">
@@ -906,22 +961,9 @@ def build_idea_page():
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/area.css">
-<style>
-  .cards4 {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; padding: 0 64px 64px; }}
-  .cards2 {{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; padding: 0 64px 64px; }}
-  .tile ul {{ list-style: none; display: grid; gap: 10px; }}
-  .tile li {{ font-size: 15px; line-height: 1.5; padding-left: 22px; position: relative; }}
-  .tile li::before {{ content: '✓'; position: absolute; left: 0; color: var(--accent-text); font-weight: 600; }}
-  .tile.no li::before {{ content: '×'; color: var(--muted-light); }}
-  .tile.no li {{ color: var(--muted); }}
-  .nav-link[aria-current="page"] {{ color: var(--ink); font-weight: 500; }}
-  @media (max-width: 1100px) {{ .cards4 {{ grid-template-columns: repeat(2, 1fr); }} }}
-  @media (max-width: 900px) {{
-    .cards4, .cards2 {{ grid-template-columns: 1fr; padding-left: 20px; padding-right: 20px; }}
-  }}
-</style>
+<style>{IDEA_CSS}</style>
 
-{GTAG}
+{GTAG.replace("gtag('config', 'G-JWLKQWBCTT');", "gtag('config', 'G-JWLKQWBCTT', {page_location: location.origin + location.pathname});   // never send a customer's private link to Analytics")}
 </head>
 <body>
 
@@ -931,30 +973,26 @@ def build_idea_page():
   </a>
   <a class="nav-link" href="/#how">How it works</a>
   <a class="nav-link" href="/#pricing">Pricing</a>
-  <a class="nav-link" href="/idea" aria-current="page">Got an idea?</a>
+  <a class="nav-link" href="/idea" aria-current="page">Photo to 3D</a>
   <a class="nav-link" href="/#faq">FAQ</a>
   <a class="nav-cta" href="{QUOTE_URL}">Instant quote</a>
 </nav>
 
-<div class="crumbs"><a href="/">3D Please</a><span>/</span>Got an idea?</div>
+<div class="crumbs"><a href="/">3D Please</a><span>/</span>Photo to 3D</div>
 
 <section class="hero">
   <div class="hero-left">
-    <div class="hero-tag">No file? No problem.</div>
-    <h1 class="hero-title">Got an <em>idea?</em></h1>
-    <p class="hero-body">Tell us what you need and we'll turn it into something you can hold.</p>
-    <div class="hero-cta-row">
-      <a href="{idea_wa()}" class="btn-primary" target="_blank" rel="noopener" data-place="idea-hero">Send us your idea on WhatsApp →</a>
-      <a href="{IDEA_MAIL}" class="btn-secondary" data-place="idea-hero">or email {EMAIL}</a>
-    </div>
+    <div class="hero-tag">No file needed</div>
+    <h1 class="hero-title">Your photo or idea, <em style="white-space:nowrap">in 3D.</em></h1>
+    <p class="hero-body">Add a photo, describe it, or both. See your model in 3D in minutes. Keep the file, or we print it and post it to you.</p>
     <div class="hero-stats">
       <div class="stat">
-        <span class="stat-label">Design</span>
-        <span class="stat-value">{DESIGN_PRICE}</span>
+        <span class="stat-label">Your model</span>
+        <span class="stat-value">{MODEL_PRICE}</span>
       </div>
       <div class="stat">
-        <span class="stat-label">Changes</span>
-        <span class="stat-value">2 rounds</span>
+        <span class="stat-label">Included</span>
+        <span class="stat-value">4 versions</span>
       </div>
       <div class="stat">
         <span class="stat-label">Google rating</span>
@@ -964,20 +1002,55 @@ def build_idea_page():
   </div>
 
   <aside class="hero-right">
-    <div class="card">
-      <div class="card-title"><span class="dot"></span>What the design costs</div>
-      <div class="post-rows">
-        <div class="post-row"><div><b>One simple part</b><small>Knobs, clips, brackets, adapters, holders, name signs</small></div><span class="amt">{DESIGN_PRICE}</span></div>
-        <div class="post-row"><div><b>Bigger ideas</b><small>Several parts, hinges or figures. You get a price before you pay anything.</small></div><span class="amt">Quote</span></div>
+    <div class="card m">
+      <form id="m-form" novalidate>
+        <h2 id="m-form-title">Start here</h2>
+        <span class="m-label" id="m-photo-label" style="margin-top:0">Photo</span>
+        <label class="m-drop" id="m-drop"><img id="m-thumb" alt="Your photo" hidden><span><b id="m-drop-title">Add a photo</b><small id="m-drop-sub">Good light, the whole thing in view, plain background</small></span><input type="file" id="m-file" accept="image/*" aria-labelledby="m-photo-label m-drop-title"></label>
+        <button type="button" class="m-text" id="m-remove" hidden>Remove photo</button>
+        <label class="m-label" for="m-text">Describe it</label>
+        <textarea id="m-text" rows="3" maxlength="600" placeholder="Changes to the photo, like: wearing a Santa hat. No photo? Describe the whole thing."></textarea>
+        <label class="m-check" id="m-permission-row" hidden><input type="checkbox" id="m-permission"><span>The photo is mine to use, and anyone in it has agreed. <a href="#photo-privacy">What happens to it?</a></span></label>
+        <div id="m-pay-fields">
+          <label class="m-label" for="m-email">Email</label>
+          <input type="email" id="m-email" autocomplete="email" inputmode="email" maxlength="200" aria-describedby="m-email-hint">
+          <p class="m-hint" id="m-email-hint">We send your private link here.</p>
+          <input type="text" id="m-website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+          <div class="m-price"><span><b>Your 3D model</b><small>Up to 4 versions. The file is yours.</small></span><strong>{MODEL_PRICE}</strong></div>
+          <label class="m-check"><input type="checkbox" id="m-start"><span>Start straight away. I understand I can't cancel once my model is ready.</span></label>
+        </div>
+        <button type="submit" class="btn-primary" id="m-go">Make my model · {MODEL_PRICE}</button>
+        <button type="button" class="btn-secondary" id="m-back" hidden>Back to my models</button>
+      </form>
+
+      <div id="m-work" aria-live="polite" hidden>
+        <h2 id="m-work-title">Building your 3D model…</h2>
+        <p class="m-hint">This usually takes a minute or two. You can close this page: your model will be here when you come back.</p>
+        <div class="m-bar"><i id="m-bar"></i></div>
       </div>
-      <ol class="timeline">
-        <li><b>A preview with measurements</b> before anything is printed.</li>
-        <li><b>Two rounds of changes</b> on the preview.</li>
-        <li><b>The file is yours</b> once the design is paid.</li>
-        <li><b>A free design fix</b> if it doesn't fit as agreed.</li>
-      </ol>
-      <a href="{idea_wa()}" class="btn-primary" target="_blank" rel="noopener" data-place="idea-card">Send us your idea →</a>
-      <p class="card-note">Printing is at our usual price. <a href="{QUOTE_URL}">See how we price prints</a>.</p>
+
+      <div id="m-model" hidden>
+        <h2>Your model</h2>
+        <div class="m-row" id="m-tabs" role="group" aria-label="Versions"></div>
+        <div class="m-view" id="m-view" role="img" aria-label="Your model in 3D. Drag to turn it."></div>
+        <p class="m-hint">Drag to turn it.</p>
+        <span class="m-label">Size, along the longest side</span>
+        <div class="m-row" id="m-sizes" role="group" aria-label="Size, along the longest side"></div>
+        <p class="m-hint" id="m-dims" style="margin-top:0"></p>
+        <button type="button" class="btn-primary" id="m-print">Print it for me: see the price</button>
+        <button type="button" class="btn-secondary" id="m-download">Download the file (STL)</button>
+        <button type="button" class="btn-secondary" id="m-again">Try again</button>
+      </div>
+
+      <div id="m-done" hidden>
+        <h2 id="m-done-title"></h2>
+        <p class="m-hint" id="m-done-text" style="font-size:15px"></p>
+        <a class="btn-primary" href="/idea" style="margin-top:18px">Start a new model</a>
+        <a class="btn-secondary" href="https://wa.me/353832059510" target="_blank" rel="noopener" data-place="idea-help">Message us on WhatsApp</a>
+      </div>
+      <p class="m-error" id="m-error" role="alert" hidden></p>
+      <p class="card-note" id="m-link-note" hidden>Your private link is in your email. Keep it to come back.</p>
+      <noscript><p class="m-error">Turn on JavaScript to make your model here.</p></noscript>
     </div>
   </aside>
 </section>
@@ -988,7 +1061,7 @@ def build_idea_page():
       <span class="section-num">01</span>
       <h2 class="section-label">How it works</h2>
     </div>
-    <p class="section-sub">You see your part before we print it.</p>
+    <p class="section-sub">You see your model before you decide to print it.</p>
   </div>
   <div class="cards4">
 {steps}
@@ -999,18 +1072,18 @@ def build_idea_page():
   <div class="section-head">
     <div class="section-head-left">
       <span class="section-num">02</span>
-      <h2 class="section-label">What we can design</h2>
+      <h2 class="section-label">What works well</h2>
     </div>
   </div>
   <div class="cards2">
     <div class="tile">
-      <h3>Ideas that work well</h3>
+      <h3>Good for</h3>
       <ul>
 {good}
       </ul>
     </div>
     <div class="tile no">
-      <h3>What we don't make</h3>
+      <h3>Not for</h3>
       <ul>
 {bad}
       </ul>
@@ -1024,7 +1097,7 @@ def build_idea_page():
       <span class="section-num">03</span>
       <h2 class="section-label">Questions</h2>
     </div>
-    <p class="section-sub">Anything else? <a href="https://wa.me/353832059510" target="_blank" rel="noopener" data-place="idea-faq">Ask on WhatsApp</a> or call <a href="tel:{PHONE}" style="white-space:nowrap" data-place="idea-faq">{PHONE}</a>.</p>
+    <p class="section-sub">Anything else? <a href="https://wa.me/353832059510" target="_blank" rel="noopener" data-place="idea-faq">Ask on WhatsApp</a>.</p>
   </div>
   <div class="faq">
 {faq}
@@ -1056,7 +1129,7 @@ def build_idea_page():
         <li><a href="/#reviews">Reviews</a></li>
         <li><a href="/#pricing">Pricing</a></li>
         <li><a href="/#materials">Materials</a></li>
-        <li><a href="/idea">Got an idea?</a></li>
+        <li><a href="/idea">Photo to 3D</a></li>
         <li><a href="/#faq">FAQ</a></li>
       </ul>
     </div>
@@ -1073,6 +1146,13 @@ def build_idea_page():
   </div>
 </footer>
 
+<script type="importmap">
+{{ "imports": {{
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+}} }}
+</script>
+<script type="module" src="/idea.js"></script>
 </body>
 </html>
 """
