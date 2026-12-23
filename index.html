@@ -854,25 +854,75 @@ footer{padding-left:var(--g);padding-right:var(--g)}
 }
 @media(max-width:900px){.reviews-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--g);gap:14px;scrollbar-width:none}.review{flex:0 0 82%;scroll-snap-align:start}.section-head{align-items:flex-start}.nav-cta{min-height:42px;display:inline-flex;align-items:center}.pricing-grid{gap:14px}.price-card{padding:26px 24px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.morph.on img+img{animation:none;opacity:1}html{scroll-behavior:auto}}
+
+/* ===== 23 Dec 2026: price, delivery and upload on the first screen ===== */
+.ico{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+#navlinks{display:flex;align-items:center;gap:inherit;margin-left:auto}.nav-brand{margin-right:0;flex:none}.nav-cta{white-space:nowrap}
+.menu{display:none;width:44px;height:44px;border:0;background:none;cursor:pointer;margin-right:-10px;flex-direction:column;align-items:center;justify-content:center;gap:8px}.menu i{width:22px;height:2px;background:var(--ink);border-radius:2px;transition:transform .2s}
+nav.open .menu i:first-child{transform:translateY(5px) rotate(45deg)}nav.open .menu i:last-child{transform:translateY(-5px) rotate(-45deg)}
+.top{padding:clamp(18px,2.6vw,38px) 0 clamp(20px,2.6vw,36px)}
+.top h1{font-size:clamp(50px,15.4vw,108px)}
+.lead{margin-top:9px;color:var(--muted)}.lead b{color:var(--ink)}
+.onphone{display:none}
+#order{max-width:640px;margin-top:30px}
+#order .dropzone{min-height:188px;padding:24px 20px;gap:15px;border:1.5px dashed #cfcfd4;background:#fafafa;border-radius:22px}#order .dropzone:hover,#order .dropzone.drag{border-color:var(--accent);background:#fff8f4}
+#order .dz-icon{width:52px;height:52px;margin:0;flex:none;box-shadow:none}
+#order .dz-text{display:grid;gap:5px;min-width:0}#order .dz-title{font-size:25px;line-height:1.15}#order .dz-sub{font-size:14.5px;line-height:1.4}
+.nofl{font-size:16.5px;color:var(--muted);margin-top:18px}.nofl a{color:var(--ink);font-weight:600;text-underline-offset:3px;padding:10px 0}
+.facts{margin-top:14px;gap:0 26px;font-size:14.5px;font-weight:400;color:var(--muted)}.facts a{display:inline-flex;align-items:center;min-height:44px;color:var(--muted);text-decoration:none;font-weight:400}.facts a:hover{color:var(--ink)}.facts .gbadge{border:0;background:none;padding:0;gap:6px}.facts .gbadge img{width:16px;height:16px}.facts .gs{font-size:13px;letter-spacing:.5px}
+.told p{max-width:24em}
+.recv{display:grid;gap:8px}.recv input{position:absolute;opacity:0;pointer-events:none}
+.recv label{display:grid;grid-template-columns:1fr auto;align-items:center;gap:1px 12px;padding:13px 16px;border:1px solid var(--border);border-radius:14px;cursor:pointer;background:#fff}
+.recv b{font-weight:600;font-size:15.5px}.recv small{grid-column:1;color:var(--muted);font-size:13.5px}.recv strong{grid-area:1/2/3/3;font-size:20px;font-weight:600;letter-spacing:-.03em}
+.recv input:checked+label{border-color:var(--accent);background:#fff8f4;box-shadow:inset 0 0 0 1px var(--accent)}.recv input:focus-visible+label{outline:3px solid #145ab2;outline-offset:2px}
+.block{padding-top:clamp(48px,5.6vw,84px)}
+.real{display:grid;grid-template-columns:1fr 1fr;gap:16px}.real button{position:relative;padding:0;border:0;border-radius:18px;overflow:hidden;aspect-ratio:1.5;cursor:pointer;background:#222;color:#fff;font:inherit;text-align:left}
+.real img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}.real button::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.72),transparent 36%)}
+.real b{position:absolute;left:18px;bottom:16px;z-index:1;font-weight:600;font-size:clamp(15px,1.5vw,21px)}.real i{position:absolute;right:12px;top:12px;z-index:1;width:38px;height:38px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center}.real button:hover img{transform:scale(1.03)}
+.tools{display:flex;gap:16px;align-items:center}.switch{display:flex;background:var(--bg-soft,#f3f3f4);border-radius:99px;padding:4px}.switch button{border:0;background:none;font:600 15px var(--sans);letter-spacing:inherit;color:var(--muted);min-height:44px;padding:8px 22px;border-radius:99px;cursor:pointer}.switch button[aria-pressed=true]{background:var(--ink);color:#fff}
+.split{display:grid;grid-template-columns:38% 1fr;gap:6%;padding:clamp(44px,5vw,72px) 0;border-top:1px solid var(--border-soft,#e8e8ea);margin-top:clamp(44px,5vw,76px)}.split+.split{margin-top:0}#pricing{background:none;border-bottom:0;padding-bottom:clamp(44px,5vw,72px)}
+.split .go{margin-top:20px}.split dl>div{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:15px 0;border-bottom:1px solid var(--border-soft,#e8e8ea)}.split dl>div:first-child{padding-top:4px}
+.split dt{font-weight:600;font-size:18px;letter-spacing:-.025em}.split dt small{display:block;font-weight:400;font-size:14.5px;color:var(--muted);letter-spacing:-.01em;margin-top:3px}.split dd{font-weight:600;font-size:18px;white-space:nowrap;margin:0}
+.split .home{margin:20px 0 0}.fold{margin-top:6px;border-bottom:1px solid var(--border-soft,#e8e8ea)}.fold summary{padding:19px 34px 19px 0;font-weight:600;font-size:18px;letter-spacing:-.025em;cursor:pointer;list-style:none;position:relative}.fold summary::-webkit-details-marker{display:none}.fold summary::after{content:'+';position:absolute;right:6px;top:14px;font-size:24px;font-weight:400}.fold[open] summary::after{content:'–'}
+.fold .materials-grid{padding:0 0 22px;grid-template-columns:1fr 1fr}
+.when{padding-top:26px}.when h3{font-size:20px;font-weight:600;letter-spacing:-.03em}.when p{color:var(--muted);line-height:1.55;margin-top:9px;font-size:16px}
+#media{border:0;padding:0;margin:auto;border-radius:16px;background:#141210;color:#fff;max-width:96vw;max-height:100dvh;overflow:hidden}#media::backdrop{background:rgba(9,8,7,.86)}
+#media .x{position:absolute;top:12px;right:12px;z-index:2;width:44px;height:44px;border:0;border-radius:50%;background:#fff;color:var(--ink);font-size:24px;line-height:1;cursor:pointer}
+#media video{display:block;aspect-ratio:9/16;width:min(96vw,calc(94dvh*9/16),562px);height:auto;background:#141210}#media img{display:block;max-width:96vw;max-height:78dvh}#media p{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 16px}
+@media(max-width:900px){
+ .menu{display:flex}.nav-cta{margin-left:auto;transition:opacity .25s,visibility .25s}nav.calm .nav-cta{opacity:0;visibility:hidden}nav{gap:10px}
+ #navlinks{display:none;position:absolute;top:100%;left:0;right:0;margin:0;background:#fff;flex-direction:column;align-items:stretch;gap:0;padding:0 var(--g) 14px;box-shadow:0 18px 24px -14px rgba(0,0,0,.18)}nav.open #navlinks{display:flex}
+ #navlinks .nav-link{display:block;padding:14px 2px;border-top:1px solid var(--border-soft,#e8e8ea);font-size:16px}
+ .split{grid-template-columns:1fr;gap:22px}
+}
+@media(max-width:640px){
+ .onphone{display:inline}.ondesk{display:none}
+ #order{margin-top:28px}#order .dropzone{min-height:176px;gap:14px;padding:20px 14px}#order .dz-title{font-size:22px}#order .dz-sub{font-size:13.5px}
+ .nofl{font-size:16px;margin-top:20px}.facts{margin-top:10px;flex-direction:column;font-size:14px}.facts a{min-height:32px}.facts::before{display:none}
+ .story{aspect-ratio:.92}.told{padding:18px 18px 18px}.told h2{font-size:38px}.told p{font-size:15.5px;margin:6px 0 12px}.told .row{flex-wrap:nowrap;gap:14px}.told .go{width:auto;min-height:46px;padding:10px 18px;font-size:15px}.told .play{font-size:15px;white-space:nowrap}
+ .real{gap:12px}.real button{aspect-ratio:.9}.real i{width:32px;height:32px;top:9px;right:9px}.real .ico{width:16px}.real b{left:13px;bottom:12px}
+ .rh{flex-wrap:wrap}.tools{width:100%}.switch{width:100%}.switch button{flex:1}
+ .fold .materials-grid{grid-template-columns:1fr}
+}
+@media(max-width:400px){.nav-cta{padding:9px 16px;font-size:14px;white-space:nowrap}.told .row{gap:11px}.told .go{padding:10px 15px;font-size:14.5px}.told .play{font-size:14.5px;gap:8px}}
+@media(max-width:350px){:root{--g:14px}.logo-img{height:25px}.nav-cta{padding:8px 13px}.lead{font-size:15px}#order .dz-sub{font-size:12.5px}.facts{font-size:13px}.nofl{font-size:14px}.told{padding:14px}.told h2{font-size:33px}.told p{font-size:14px}.told .go{padding:9px 12px;font-size:13.5px}.told .play{font-size:13.5px}.play span{width:30px;height:30px}}
+@media(min-width:641px){.story{aspect-ratio:2.5}}
 </style>
 </head>
 <body>
 
 <div class="preview-strip" id="previewStrip" hidden><b>PREVIEW</b> · orders placed on this page are not sent anywhere yet</div>
 
-<nav>
+<nav class="calm">
   <a class="nav-brand" href="#" aria-label="3D Please — home">
     <img src="logo.png" width="560" height="144" alt="3D Please" class="logo-img">
   </a>
-  <a class="nav-link" href="#how">How it works</a>
-  <a class="nav-link" href="#reviews">Reviews</a>
-  <a class="nav-link" href="#pricing">Pricing</a>
-  <a class="nav-link" href="/idea">Photo to 3D</a>
-  <a class="nav-link" href="#faq">FAQ</a>
+  <div id="navlinks"><a class="nav-link" href="#how">How it works</a><a class="nav-link" href="#pricing">Pricing</a><a class="nav-link" href="#delivery">Delivery &amp; collection</a><a class="nav-link" href="/idea">Photo to 3D</a><a class="nav-link" href="#faq">FAQ</a></div>
   <a class="nav-cta" href="#order">Instant quote</a>
+  <button class="menu" type="button" aria-label="Open menu" aria-controls="navlinks" aria-expanded="false"><i></i><i></i></button>
 </nav>
 <main><section class="top w"><h1>Make it real<span>.</span></h1>
-<p class="lead"><b>3D printing from your file, drawing or photo.</b><br><span>Delivered anywhere in Ireland.</span></p>
+<p class="lead"><b>3D printing from €6.</b> Price in seconds.</p>
 <div id="order">
     <div class="order-card">
       <div class="order-title"><span class="dot"></span><span id="cardTitle">Instant quote</span></div>
@@ -885,8 +935,8 @@ footer{padding-left:var(--g);padding-right:var(--g)}
             <span class="dz-icon" aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m6 10 6-6 6 6"/><path d="M4 20h16"/></svg>
             </span>
-            <span class="dz-title">Drop your 3D file here</span>
-            <span class="dz-sub">or <u>tap to choose</u>. Several parts welcome.<br>STL, 3MF, OBJ, STEP, up to 25 MB</span>
+            <span class="dz-text"><span class="dz-title"><span class="onphone">Choose a 3D file</span><span class="ondesk">Drop your 3D file here</span></span>
+            <span class="dz-sub"><span class="ondesk">or <u>choose it</u> · </span>STL, 3MF, OBJ, STEP · Up to 25 MB</span></span>
           </label>
           </div>
 
@@ -940,8 +990,8 @@ footer{padding-left:var(--g);padding-right:var(--g)}
               <div class="swatches" role="radiogroup" aria-label="Colour">
                 <span class="swatch" data-mats="PLA PETG TPU"><input type="radio" name="colour" id="c-black" value="Black" checked><label for="c-black"><span class="chip" style="background:#232226"></span>Black</label></span>
                 <span class="swatch" data-mats="PLA PETG"><input type="radio" name="colour" id="c-white" value="White"><label for="c-white"><span class="chip" style="background:#f7f6f2"></span>White</label></span>
-                <span class="swatch" data-mats="PLA PETG"><input type="radio" name="colour" id="c-grey" value="Grey"><label for="c-grey"><span class="chip" style="background:#8f8c86"></span>Grey</label></span>
-                <span class="swatch" data-mats="PLA PETG"><input type="radio" name="colour" id="c-natural" value="Natural"><label for="c-natural"><span class="chip" style="background:#ebe1c8"></span>Natural</label></span>
+                <span class="swatch" data-mats="PLA"><input type="radio" name="colour" id="c-grey" value="Grey"><label for="c-grey"><span class="chip" style="background:#8f8c86"></span>Grey</label></span>
+                <span class="swatch" data-mats="PLA"><input type="radio" name="colour" id="c-natural" value="Natural"><label for="c-natural"><span class="chip" style="background:#ebe1c8"></span>Natural</label></span>
                 <span class="swatch" data-mats="TPU" hidden><input type="radio" name="colour" id="c-purple" value="Purple" disabled><label for="c-purple"><span class="chip" style="background:#6b3fa0"></span>Purple</label></span>
               </div>
               <p class="opt-sub" id="tpuNote" hidden>TPU is rubbery and bends back into shape: grips, bumpers, seals, cases. Black or purple.</p>
@@ -993,10 +1043,10 @@ footer{padding-left:var(--g);padding-right:var(--g)}
             </div>
 
             <div class="full">
-              <span class="opt-label">Delivery</span>
-              <div class="seg" role="radiogroup" aria-label="Delivery">
-                <input type="radio" name="delivery" id="d-collect" value="collect" checked><label for="d-collect">Collect in Cork<small>free</small></label>
-                <input type="radio" name="delivery" id="d-post" value="post"><label for="d-post">An Post<small id="postSmall">all Ireland · from €5</small></label>
+              <span class="opt-label">How would you like to get it?</span>
+              <div class="recv" role="radiogroup" aria-label="How would you like to get it?">
+                <input type="radio" name="delivery" id="d-post" value="post"><label for="d-post"><b>Delivery across Ireland</b><small id="postSmall">An Post · from €5</small><strong id="postTotal"></strong></label>
+                <input type="radio" name="delivery" id="d-collect" value="collect" checked><label for="d-collect"><b>Collect in Cork City</b><small>City centre · free</small><strong id="collectTotal"></strong></label>
               </div>
               <p class="opt-sub" id="deliveryNote">Pick up in Cork City centre. We send the exact address when it's ready.</p>
             </div>
@@ -1060,8 +1110,8 @@ footer{padding-left:var(--g);padding-right:var(--g)}
       </div>
     </div>
 </div>
-<div class="facts"><a class="gbadge" href="https://g.page/r/CYiCOIpLPXshEAE" target="_blank" rel="noopener"><img src="google-g.png" width="22" height="22" alt="Google">5.0 <span class="gs" role="img" aria-label="Rated 5 out of 5">★★★★★</span><i>reviews</i></a><span>From €6</span><span>Price in seconds</span></div>
-<p class="linkway">Only have a link to a model? <a data-place="phone-path" href="https://wa.me/353832059510?text=Hi%2C%20I%27d%20like%20a%20price%20for%20a%203D%20print.%20Here%27s%20my%20file%20or%20link%3A" target="_blank" rel="noopener">Send it on WhatsApp</a></p></section>
+<p class="nofl">No 3D file? Start with a <a href="/idea?from=drawing" data-place="top-drawing">drawing</a> or <a href="/idea" data-place="top-photo">photo</a></p>
+<div class="facts"><a class="ship" href="#delivery">Delivery €5 or €9 · Free collection in Cork City</a><a class="gbadge" href="https://g.page/r/CYiCOIpLPXshEAE" target="_blank" rel="noopener"><img src="google-g.png" width="16" height="16" alt="Google">5.0 <span class="gs" role="img" aria-label="Rated 5 out of 5">★★★★★</span><i>reviews</i></a></div></section>
 <script>
 // Ireland-wide version of the page (3dplease.ie/?loc=ireland): same page and prices,
 // postage message first, An Post preselected.
@@ -1081,36 +1131,12 @@ footer{padding-left:var(--g);padding-right:var(--g)}
 <section class="w" aria-label="From a drawing to a real object"><div class="story" id="story">
 <picture class="poster"><source media="(max-width:640px)" srcset="h-portrait.webp"><img src="h-story.webp" alt="A little girl recognises her drawing of Dad, now a real object on the table"></picture>
 <div class="shade"></div><img class="paper" src="h-morph-a.webp" alt="Her crayon drawing of Dad">
-<div class="told"><h2>That’s Dad.</h2><p>Crooked smile and all. €9 for the 3D model. Printed and at your door from €20 in total.</p><div class="row"><a class="go" href="/idea?from=drawing" data-place="story">Turn a drawing into 3D · €9</a><button class="play" type="button" id="play"><span aria-hidden="true">▶</span>Play the story</button></div></div>
-<div class="reel" id="reel" hidden>
-<picture class="shot"><source media="(max-width:640px)" data-src="h-sketch-portrait.webp"><img data-src="h-sketch.webp" alt="She draws Dad in crayon"></picture>
-<picture class="shot"><source media="(max-width:640px)" data-src="h-snap-portrait.webp"><img data-src="h-snap.webp" alt="Mum takes a photo of the drawing"></picture>
-<div class="shot morph"><img data-src="h-morph-a.webp" alt="The drawing"><img data-src="h-morph-b.webp" alt="The same figure as an object"></div>
-<picture class="shot"><source media="(max-width:640px)" data-src="h-parcel-portrait.webp"><img data-src="h-parcel.webp" alt="Small hands open the parcel"></picture>
-<button class="x" type="button" aria-label="Close the story">×</button><span class="cap" aria-live="polite"></span><div class="bar"><i></i><i></i><i></i><i></i></div></div></div></section>
-<div class="rows"><section id="drawing" aria-labelledby="drawing-t"><div class="w rh"><div><h2 class="t" id="drawing-t">Drawing</h2><p class="sub">Their drawing, as an object.</p></div><div class="arr"><button type="button" aria-label="Back" disabled>←</button><button type="button" aria-label="More">→</button></div></div>
-<div class="track"><a class="card" href="/idea?from=drawing" data-place="row-drawing"><img src="h-match-b.webp" width="720" height="720" loading="lazy" alt="Dad, as a 3D print"><img class="was" src="h-match-a.webp" width="360" height="360" loading="lazy" alt="The drawing it came from"></a><a class="card" href="/idea?from=drawing" data-place="row-drawing"><img src="h-cat-b.webp" width="720" height="720" loading="lazy" alt="A three-legged cat, as a 3D print"><img class="was" src="h-cat-a.webp" width="360" height="360" loading="lazy" alt="The drawing it came from"></a><a class="card" href="/idea?from=drawing" data-place="row-drawing"><img src="h-dino-b.webp" width="720" height="720" loading="lazy" alt="A long-necked dinosaur, as a 3D print"><img class="was" src="h-dino-a.webp" width="360" height="360" loading="lazy" alt="The drawing it came from"></a><a class="card" href="/idea?from=drawing" data-place="row-drawing"><img src="h-house-b.webp" width="720" height="720" loading="lazy" alt="A leaning house, as a 3D print"><img class="was" src="h-house-a.webp" width="360" height="360" loading="lazy" alt="The drawing it came from"></a><a class="card" href="/idea?from=drawing" data-place="row-drawing"><img src="h-bird-b.webp" width="720" height="720" loading="lazy" alt="A bird with big feet, as a 3D print"><img class="was" src="h-bird-a.webp" width="360" height="360" loading="lazy" alt="The drawing it came from"></a><a class="card" href="/idea?from=drawing" data-place="row-drawing"><img src="h-star-b.webp" width="720" height="720" loading="lazy" alt="A lopsided star, as a 3D print"><img class="was" src="h-star-a.webp" width="360" height="360" loading="lazy" alt="The drawing it came from"></a></div><div class="w rf"><a class="go" href="/idea?from=drawing" data-place="row-drawing-cta">Start with a drawing · €9</a><p>Example images. <b>Yours is made from your own drawing.</b></p></div></section><section id="photo" aria-labelledby="photo-t"><div class="w rh"><div><h2 class="t" id="photo-t">Photo</h2><p class="sub">A pet, a person, a favourite thing.</p></div><div class="arr"><button type="button" aria-label="Back" disabled>←</button><button type="button" aria-label="More">→</button></div></div>
-<div class="track"><a class="card" href="/idea" data-place="row-photo"><img src="h-dog-b.webp" width="720" height="720" loading="lazy" alt="A scruffy terrier, as a 3D print"><img class="was" src="h-dog-a.webp" width="360" height="360" loading="lazy" alt="The photo it came from"></a><a class="card" href="/idea" data-place="row-photo"><img src="h-catphoto-b.webp" width="720" height="720" loading="lazy" alt="A sleeping cat, as a 3D print"><img class="was" src="h-catphoto-a.webp" width="360" height="360" loading="lazy" alt="The photo it came from"></a><a class="card" href="/idea" data-place="row-photo"><img src="h-cottage-b.webp" width="720" height="720" loading="lazy" alt="A thatched cottage, as a 3D print"><img class="was" src="h-cottage-a.webp" width="360" height="360" loading="lazy" alt="The photo it came from"></a><a class="card" href="/idea" data-place="row-photo"><img src="h-boot-b.webp" width="720" height="720" loading="lazy" alt="An old walking boot, as a 3D print"><img class="was" src="h-boot-a.webp" width="360" height="360" loading="lazy" alt="The photo it came from"></a></div><div class="w rf"><a class="go" href="/idea" data-place="row-photo-cta">Start with a photo · €9</a><p>Example images. <b>Yours is made from your own photo.</b></p></div></section></div>
-<section class="section" id="work">
-  <div class="section-head">
-    <div class="section-head-left">
-      <span class="section-num">02</span>
-      <h2 class="section-label">Printed by us</h2>
-    </div>
-    <p class="section-sub">Real parts we've printed. No renders, no stock photos.</p>
-  </div>
-  <div class="gallery">
-    <figure>
-      <img src="print-star-wheel.jpg" width="1200" height="1081" loading="lazy" alt="Large black star-shaped wheel with nine arms and a bolted hub">
-      <figcaption>Star wheel with a bolt-pattern hub.</figcaption>
-    </figure>
-    <figure>
-      <img src="print-brackets.jpg" width="1200" height="900" loading="lazy" alt="Two black 3D-printed mounting brackets with bolt holes, showing fine layer lines">
-      <figcaption>Mounting brackets, straight off the printer.</figcaption>
-    </figure>
-  </div>
-<div class="w"><a class="go dark" href="#order">Upload your file, see your price</a></div>
-</section>
+<div class="told"><h2>That’s Dad.</h2><p>Her drawing, printed in 3D.<br>From €15 collected or €20 delivered.</p><div class="row"><a class="go" href="/idea?from=drawing" data-place="story">Start with a drawing</a><button class="play" type="button" id="play" aria-haspopup="dialog"><span aria-hidden="true">▶</span>Play the story</button></div></div></div></section>
+<section class="block" id="work"><div class="w rh"><div><h2 class="t">Printed by us</h2><p class="sub">Real parts. No renders, no stock photos.</p></div></div>
+<div class="w real"><button type="button" data-big="print-star-wheel.jpg" data-name="Star wheel"><img src="print-star-wheel.jpg" width="1200" height="1081" loading="lazy" alt="Large black star-shaped wheel with nine arms and a bolted hub"><b>Star wheel</b><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></i></button><button type="button" data-big="print-brackets.jpg" data-name="Mounting brackets"><img src="print-brackets.jpg" width="1200" height="900" loading="lazy" alt="Two black 3D-printed mounting brackets with bolt holes, showing fine layer lines"><b>Mounting brackets</b><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></i></button></div></section>
+<section class="block" id="examples" aria-labelledby="ex-t"><div class="w rh"><div><h2 class="t" id="ex-t">From a drawing or a photo</h2><p class="sub">€9 for the 3D model, up to 4 versions. Printing is optional.</p></div><div class="tools"><div class="switch" role="group" aria-label="Choose examples"><button type="button" aria-pressed="true" data-show="drawing">Drawing</button><button type="button" aria-pressed="false" data-show="photo">Photo</button></div><div class="arr"><button type="button" aria-label="Back" disabled>←</button><button type="button" aria-label="More">→</button></div></div></div>
+<div id="drawing"><div class="track"><a class="card" href="/idea?from=drawing" data-place="row-drawing"><img src="h-match-b.webp" width="720" height="720" loading="lazy" alt="Dad, as a 3D print"><img class="was" src="h-match-a.webp" width="360" height="360" loading="lazy" alt="The drawing it came from"></a><a class="card" href="/idea?from=drawing" data-place="row-drawing"><img src="h-cat-b.webp" width="720" height="720" loading="lazy" alt="A three-legged cat, as a 3D print"><img class="was" src="h-cat-a.webp" width="360" height="360" loading="lazy" alt="The drawing it came from"></a><a class="card" href="/idea?from=drawing" data-place="row-drawing"><img src="h-dino-b.webp" width="720" height="720" loading="lazy" alt="A long-necked dinosaur, as a 3D print"><img class="was" src="h-dino-a.webp" width="360" height="360" loading="lazy" alt="The drawing it came from"></a><a class="card" href="/idea?from=drawing" data-place="row-drawing"><img src="h-house-b.webp" width="720" height="720" loading="lazy" alt="A leaning house, as a 3D print"><img class="was" src="h-house-a.webp" width="360" height="360" loading="lazy" alt="The drawing it came from"></a><a class="card" href="/idea?from=drawing" data-place="row-drawing"><img src="h-bird-b.webp" width="720" height="720" loading="lazy" alt="A bird with big feet, as a 3D print"><img class="was" src="h-bird-a.webp" width="360" height="360" loading="lazy" alt="The drawing it came from"></a><a class="card" href="/idea?from=drawing" data-place="row-drawing"><img src="h-star-b.webp" width="720" height="720" loading="lazy" alt="A lopsided star, as a 3D print"><img class="was" src="h-star-a.webp" width="360" height="360" loading="lazy" alt="The drawing it came from"></a></div></div><div id="photo" hidden><div class="track"><a class="card" href="/idea" data-place="row-photo"><img src="h-dog-b.webp" width="720" height="720" loading="lazy" alt="A scruffy terrier, as a 3D print"><img class="was" src="h-dog-a.webp" width="360" height="360" loading="lazy" alt="The photo it came from"></a><a class="card" href="/idea" data-place="row-photo"><img src="h-catphoto-b.webp" width="720" height="720" loading="lazy" alt="A sleeping cat, as a 3D print"><img class="was" src="h-catphoto-a.webp" width="360" height="360" loading="lazy" alt="The photo it came from"></a><a class="card" href="/idea" data-place="row-photo"><img src="h-cottage-b.webp" width="720" height="720" loading="lazy" alt="A thatched cottage, as a 3D print"><img class="was" src="h-cottage-a.webp" width="360" height="360" loading="lazy" alt="The photo it came from"></a><a class="card" href="/idea" data-place="row-photo"><img src="h-boot-b.webp" width="720" height="720" loading="lazy" alt="An old walking boot, as a 3D print"><img class="was" src="h-boot-a.webp" width="360" height="360" loading="lazy" alt="The photo it came from"></a></div></div>
+<div class="w rf"><a class="go" id="exgo" href="/idea?from=drawing" data-place="row-drawing-cta">Start with a drawing</a><p>Example images. <b>Yours is made from your own <span id="exword">drawing</span>.</b></p></div></section>
 <section class="section" id="reviews">
   <div class="section-head">
     <div class="section-head-left">
@@ -1174,74 +1200,10 @@ footer{padding-left:var(--g);padding-right:var(--g)}
     </div>
   </div>
 </section>
-<section class="section" id="pricing">
-  <div class="section-head">
-    <div class="section-head-left">
-      <span class="section-num">04</span>
-      <h2 class="section-label">Pricing</h2>
-    </div>
-    <p class="section-sub">A guide. Upload your file above for the exact price.</p>
-  </div>
-  <div class="pricing-grid">
-    <div class="price-card">
-      <span class="price-badge">Small parts</span>
-      <div class="price-name">XS — S</div>
-      <div class="price-amount"><sup>€</sup>6<span class="range"> – €12</span></div>
-      <span class="price-sub">Up to ~80g / under 4 hours</span>
-      <hr class="price-divider">
-      <ul class="price-features">
-        <li>Brackets, clips, hooks</li>
-        <li>Replacement parts</li>
-        <li>Phone stands, small tools</li>
-        <li>Next day included</li>
-      </ul>
-    </div>
-    <div class="price-card featured">
-      <span class="price-badge">Most popular</span>
-      <div class="price-name">Medium</div>
-      <div class="price-amount"><sup>€</sup>12<span class="range"> – €24</span></div>
-      <span class="price-sub">80–200g / 4–10 hours</span>
-      <hr class="price-divider">
-      <ul class="price-features">
-        <li>Enclosures and housings</li>
-        <li>Prototypes and models</li>
-        <li>Organisers, containers</li>
-        <li>Next-day usually available</li>
-      </ul>
-    </div>
-    <div class="price-card">
-      <span class="price-badge">Large parts</span>
-      <div class="price-name">Large</div>
-      <div class="price-amount"><sup>€</sup>24<span class="range">+</span></div>
-      <span class="price-sub">200g+ / 10+ hours</span>
-      <hr class="price-divider">
-      <ul class="price-features">
-        <li>Architectural models</li>
-        <li>Large prototypes</li>
-        <li>Multi-part assemblies</li>
-        <li>2–4 day turnaround</li>
-      </ul>
-    </div>
-  </div>
-  <div class="home"><span><b>From a drawing or a photo:</b> €9 for the 3D model, printing from €6, post from €5. <b>From €20 at your door.</b></span><a class="go" href="/idea?from=drawing" data-place="pricing">Start with a drawing</a></div>
-  <div class="notice" style="margin-bottom: 0;">
-    <span class="notice-icon">Rush</span>
-    <p class="notice-text"><strong>Next day is included</strong> for prints under 4 hours. Longer jobs: +€3, subject to capacity.</p>
-  </div>
-  <div class="notice" style="margin: 12px 0 0;">
-    <span class="notice-icon">Post</span>
-    <p class="notice-text"><strong>We post anywhere in Ireland</strong> with An Post: €5 for small parts, €9 for bigger ones. Collection in Cork City is free.</p>
-  </div>
-</section>
-<section class="section" id="materials">
-  <div class="section-head">
-    <div class="section-head-left">
-      <span class="section-num">05</span>
-      <h2 class="section-label">Materials</h2>
-    </div>
-    <p class="section-sub">Choose the right material for the job. Unsure? Add a note to your order and we'll recommend.</p>
-  </div>
-  <div class="materials-grid">
+<section class="split w" id="pricing"><div><h2 class="t">Pricing</h2><p class="sub">A guide. Upload your file for the exact price.</p><a class="go dark" href="#order">Get an instant quote</a></div>
+<div><dl><div><dt>Small print<small>Brackets, clips, hooks · up to about 80 g</small></dt><dd>€6 to €12</dd></div><div><dt>Medium print<small>Enclosures, prototypes, organisers · 80 to 200 g</small></dt><dd>€12 to €24</dd></div><div><dt>Large print<small>Large prototypes and assemblies · 200 g and up</small></dt><dd>From €24</dd></div><div><dt>3D model<small>From a drawing or a photo · up to 4 versions</small></dt><dd>€9</dd></div></dl>
+<div class="home"><span><b>From a drawing to your door</b><br>€9 for the 3D model, printing from €6 and post from €5. From €20 delivered, or €15 if you collect.</span></div>
+<details class="fold" id="materials"><summary>Materials and colours</summary><div class="materials-grid">
     <div class="mat-cell">
       <div class="mat-name">PLA</div>
       <span class="mat-best">Best for most things</span>
@@ -1263,11 +1225,14 @@ footer{padding-left:var(--g);padding-right:var(--g)}
     <div class="mat-cell">
       <div class="mat-name">On request</div>
       <span class="mat-best">Colours &amp; carbon fibre</span>
-      <p class="mat-desc">PLA and PETG in white, black, grey and natural are in stock. Other colours, and PET-CF (carbon fibre) for stiff, heat-resistant parts, are ordered in for your job: a few extra days, priced by hand.</p>
+      <p class="mat-desc">PLA in white, black, grey and natural and PETG in black and white are in stock. Other colours, and PET-CF (carbon fibre) for stiff, heat-resistant parts, are ordered in for your job: a few extra days, priced by hand.</p>
       <span class="mat-tag">Ask us</span>
     </div>
-  </div>
-</section>
+  </div></details></div></section>
+<section class="split w" id="delivery"><div><h2 class="t">Delivery &amp; collection</h2><p class="sub">Posted anywhere in Ireland, or collect in Cork.</p></div>
+<div><dl><div><dt>Small parcel<small>An Post · up to 250 g and 200 mm on the longest side</small></dt><dd>€5</dd></div><div><dt>Bigger parcel<small>An Post · anything larger or heavier</small></dt><dd>€9</dd></div><div><dt>Cork City centre<small>Collect when it’s ready. We send you the exact address.</small></dt><dd>Free</dd></div></dl>
+<div class="when"><h3>When will it arrive?</h3><p>Most prints are ready in 2–3 days. Next day is included for prints under 4 hours, and +€3 for longer jobs when we have room. That’s the day your print is ready, not the day it arrives.</p><p>We post it the day it’s ready. An Post usually delivers the next working day. Northern Ireland costs the same, with no customs form, and takes a little longer.</p></div></div></section>
+
 <section class="section" id="faq">
   <div class="section-head">
     <div class="section-head-left">
@@ -1280,6 +1245,10 @@ footer{padding-left:var(--g);padding-right:var(--g)}
     <details>
       <summary>What files can I send?</summary>
       <p>STL, 3MF, OBJ and STEP all get an instant price. If a file can't be read automatically, send it anyway and we'll quote it by hand, usually within a few hours. Files up to 25 MB, and parts up to 256 mm on each side (bigger parts can be printed in pieces).</p>
+    </details>
+    <details>
+      <summary>I only have a link to a model. Can you print it?</summary>
+      <p>Yes. <a data-place="phone-path" href="https://wa.me/353832059510?text=Hi%2C%20I%27d%20like%20a%20price%20for%20a%203D%20print.%20Here%27s%20my%20file%20or%20link%3A" target="_blank" rel="noopener">Send it on WhatsApp</a> and we reply with a price.</p>
     </details>
     <details>
       <summary>I don't have a 3D file. Can you still help?</summary>
@@ -1312,16 +1281,39 @@ footer{padding-left:var(--g);padding-right:var(--g)}
   </div>
 </section>
 </main>
+<dialog id="media" aria-label="3D Please"><button type="button" class="x" aria-label="Close">×</button><div id="mediaBody"></div></dialog>
 <script>
 (function(){
- document.querySelectorAll('.rows section').forEach(function(s){var t=s.querySelector('.track'),b=s.querySelectorAll('.arr button'),step=function(){return t.children[1].offsetLeft-t.children[0].offsetLeft};
-  function see(){b[0].disabled=t.scrollLeft<4;b[1].disabled=t.scrollLeft+t.clientWidth>t.scrollWidth-4}
-  b[0].onclick=function(){t.scrollBy({left:-step(),behavior:'smooth'})};b[1].onclick=function(){t.scrollBy({left:step(),behavior:'smooth'})};t.addEventListener('scroll',see,{passive:true});addEventListener('resize',see);see()});
- var r=document.getElementById('reel'),p=document.getElementById('play'),shots=r.querySelectorAll('.shot'),bars=r.querySelectorAll('.bar i'),cap=r.querySelector('.cap'),says=['She drew Dad.','Mum took a photo.','Every wobbly line.','A parcel for her.'],timer;
- function end(){clearTimeout(timer);r.hidden=true;p.lastChild.nodeValue='Play it again';p.focus({preventScroll:true})}
- function show(n){if(n>=shots.length)return end();shots.forEach(function(s,i){s.classList.toggle('on',i===n)});bars.forEach(function(b,i){b.classList.toggle('on',i<=n)});cap.textContent=says[n];timer=setTimeout(function(){show(n+1)},n===2?3200:2300)}
- p.onclick=function(){r.querySelectorAll('[data-src]').forEach(function(e){e[e.tagName==='SOURCE'?'srcset':'src']=e.dataset.src;e.removeAttribute('data-src')});r.hidden=false;r.querySelector('.x').focus({preventScroll:true});show(0);try{gtag('event','story_play')}catch(e){}};
- r.querySelector('.x').onclick=end;addEventListener('keydown',function(e){if(e.key==='Escape'&&!r.hidden)end()});
+ var $=function(q,r){return (r||document).querySelector(q)},all=function(q,r){return [].slice.call((r||document).querySelectorAll(q))};
+ var ga=function(n,p){try{gtag('event',n,p||{})}catch(e){}};
+ // menu
+ var nav=$('nav'),menu=$('.menu');
+ function setMenu(on){nav.classList.toggle('open',on);menu.setAttribute('aria-expanded',on);menu.setAttribute('aria-label',on?'Close menu':'Open menu')}
+ menu.onclick=function(){setMenu(!nav.classList.contains('open'))};
+ document.addEventListener('click',function(e){if(!e.target.closest('.menu'))setMenu(false)});
+ // the box is the only button on the first screen; the one in the bar comes in after it
+ if('IntersectionObserver' in window)new IntersectionObserver(function(e){nav.classList.toggle('calm',e[0].isIntersecting)},{rootMargin:'-64px 0px 0px'}).observe($('#order'));else nav.classList.remove('calm');
+ // drawing / photo examples
+ var ex=$('#examples'),arr=all('.arr button',ex),now=$('#drawing .track');
+ function step(){return now.children[1].offsetLeft-now.children[0].offsetLeft}
+ function see(){arr[0].disabled=now.scrollLeft<4;arr[1].disabled=now.scrollLeft+now.clientWidth>now.scrollWidth-4}
+ arr[0].onclick=function(){now.scrollBy({left:-step(),behavior:'smooth'})};arr[1].onclick=function(){now.scrollBy({left:step(),behavior:'smooth'})};
+ all('.track',ex).forEach(function(t){t.addEventListener('scroll',see,{passive:true})});addEventListener('resize',see);
+ all('[data-show]',ex).forEach(function(b){b.onclick=function(){var k=b.dataset.show;
+  all('[data-show]',ex).forEach(function(o){o.setAttribute('aria-pressed',o===b);$('#'+o.dataset.show).hidden=o!==b});
+  now=$('#'+k+' .track');see();$('#exword').textContent=k;var go=$('#exgo');go.textContent='Start with a '+k;go.href='/idea'+(k==='drawing'?'?from=drawing':'');go.dataset.place='row-'+k+'-cta'}});
+ see();
+ // film and enlarged photos
+ var box=$('#media'),body=$('#mediaBody'),from=null,pushed=false;
+ function open(el,html,label){from=el;body.innerHTML=html;box.setAttribute('aria-label',label);box.showModal();document.documentElement.style.overflow='hidden';try{history.pushState({media:1},'');pushed=true}catch(e){pushed=false}}
+ function close(back){if(!box.open)return;var v=$('video',box);if(v)v.pause();box.close();body.innerHTML='';document.documentElement.style.overflow='';if(from)from.focus({preventScroll:true});if(pushed&&!back)history.back();pushed=false}
+ addEventListener('popstate',function(){close(true)});box.addEventListener('cancel',function(e){e.preventDefault();close()});
+ box.addEventListener('click',function(e){if(e.target===box)close()});$('.x',box).onclick=function(){close()};
+ $('#play').onclick=function(){open(this,'<video controls playsinline preload="none" poster="h-sketch-portrait.webp" src="dad-film.mp4"><track kind="captions" label="English" srclang="en" src="dad.vtt"></video>','Dad’s first modelling job');var v=$('video',body);v.play().catch(function(){});ga('story_play')};
+ all('.real button').forEach(function(b){b.onclick=function(){open(b,'<img src="'+b.dataset.big+'" alt="'+b.dataset.name+'"><p><b>'+b.dataset.name+'</b><a class="go" href="#order">Get your price</a></p>',b.dataset.name);
+  $('a',body).onclick=function(e){e.preventDefault();close();setTimeout(function(){$('#order').scrollIntoView({behavior:'smooth'})},60)}}});
+ // open the folded materials when a link points there
+ function unfold(){if(location.hash==='#materials')$('#materials').open=true}unfold();addEventListener('hashchange',unfold);
 })();
 </script>
 <footer>
@@ -1330,7 +1322,7 @@ footer{padding-left:var(--g);padding-right:var(--g)}
       <a class="footer-brand-logo" href="#" aria-label="3D Please — home">
         <img src="logo.png" width="560" height="144" alt="3D Please" class="logo-img logo-img-footer">
       </a>
-      <p class="footer-tagline">Local 3D printing from Cork City, posted anywhere in Ireland. Prototypes, parts, custom objects. No corporate nonsense.</p>
+      <p class="footer-tagline">Local 3D printing from Cork City, posted anywhere in Ireland. Prototypes, parts, custom objects.</p>
     </div>
     <div>
       <span class="footer-col-title">Order</span>
@@ -2412,11 +2404,12 @@ function render() {
   if (!tl) $('shareOk').checked = false;
   $('w-rush').disabled = false;
   $('addressRow').hidden = !o.post;
-  $('f-contact').placeholder = o.post ? 'For updates and tracking' : 'For updates and collection';
+  $('f-contact').placeholder = o.post ? 'For order updates' : 'For updates and collection';
   $('deliveryNote').textContent = o.post
     ? `An Post, anywhere in Ireland: €${CONFIG.shipping.small} for small parts, €${CONFIG.shipping.large} for bigger ones. We post the day it's ready.`
     : 'Pick up in Cork City centre. We send the exact address when it\'s ready.';
-  $('postSmall').textContent = `all Ireland · from €${CONFIG.shipping.small}`;
+  $('postSmall').textContent = `An Post · from €${CONFIG.shipping.small}`;
+  $('postTotal').textContent = $('collectTotal').textContent = '';
 
   if (isMulti() && state.more.some(p => !p.analysis)) {
     amount.textContent = '…'; amount.classList.remove('manual');
@@ -2461,7 +2454,8 @@ function render() {
   }
   if (state.tracked !== state.file) { state.tracked = state.file; track('view_quote', { currency: 'EUR', value: q.total }); }
   $('rushSmall').textContent = q.rushFree ? 'included' : `+€${CONFIG.rushFee} · if capacity`;
-  $('postSmall').textContent = `all Ireland · +€${q.shippingFee}`;
+  $('postSmall').textContent = `An Post · €${q.shippingFee} postage`;
+  $('postTotal').textContent = eur(q.printTotal + q.shippingFee); $('collectTotal').textContent = eur(q.printTotal);
   if (!q.rushAllowed) {
     $('w-rush').disabled = true;
     if (o.rush) { $('w-std').checked = true; return render(); }
@@ -2492,7 +2486,8 @@ function render() {
   $('pbTable').innerHTML = rows.map(([k, v]) => `<tr><td>${k}</td><td>${eur(v)}</td></tr>`).join('') +
     `<tr><td style="color:var(--paper);font-weight:600">Total</td><td style="font-weight:600">${eur(q.total)}</td></tr>`;
   $('pbBreak').hidden = false;
-  $('pbNote').textContent = 'We only change it if the file has a problem, and we tell you first. Pay by card when you order.' +
+  const ownModel = /^3DM-\d{6}-/.test((state.file && state.file.name) || '');   // made on our Photo to 3D page, paid there
+  $('pbNote').textContent = (ownModel ? 'Your 3D model is already paid. This is only for the print. ' : '') + 'We only change it if the file has a problem, and we tell you first. Pay by card when you order.' +
     (o.post ? ' Includes An Post delivery anywhere in Ireland.' : '');
   btn.textContent = `Order & pay ${eur(q.total)} →`;
   btn.disabled = false;

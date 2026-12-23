@@ -76,7 +76,7 @@ $('m-remove').addEventListener('click', () => setPhoto(''));
 
 /* ---------- drawings: circle the figure, clean the paper, keep every crooked line ---------- */
 function setDrawing(on) {
-  drawing = on; $('m-describe').hidden = $('m-size-first').hidden = on;
+  drawing = on; document.body.classList.toggle('is-drawing', on); $('m-describe').hidden = $('m-size-first').hidden = on;
   $('m-to-drawing').hidden = true;
   if (!on) return;
   document.querySelector('.hero-tag').textContent = 'From a drawing';
