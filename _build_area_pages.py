@@ -587,9 +587,9 @@ def build_page(p):
 {jsonld(p)}
 </script>
 {FAVICON}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/area.css?v=3">
+<link rel="preload" href="/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/area.css?v=4">
+<link rel="stylesheet" href="/form.css?v=1">
 
 {GTAG}
 </head>
@@ -599,7 +599,8 @@ def build_page(p):
   <a class="nav-brand" href="/" aria-label="3D Please — home">
     <img src="/logo.png" width="560" height="144" alt="3D Please" class="logo-img">
   </a>
-  <div id="navlinks"><a class="nav-link" href="/#how">How it works</a><a class="nav-link" href="/#pricing">Pricing</a><a class="nav-link" href="/#delivery">Delivery &amp; collection</a><a class="nav-link" href="/idea">Photo to 3D</a><a class="nav-link" href="/#faq">FAQ</a></div>
+  <div id="navlinks"><a class="nav-link" href="/#how">How it works</a><a class="nav-link" href="/#pricing">Pricing</a><a class="nav-link" href="/#delivery">Delivery</a><a class="nav-link" href="/idea">Photo to 3D</a><a class="nav-link" href="/#faq">FAQ</a></div>
+  <a class="score" href="{GOOGLE_REVIEWS}" target="_blank" rel="noopener" aria-label="5.0 out of 5 on Google. Read our reviews"><img src="/google-g.png" width="16" height="16" alt="">5.0 <span class="gs" aria-hidden="true">★★★★★</span></a>
   <a class="nav-cta" href="{QUOTE_URL}">Instant quote</a>
   <button class="menu" type="button" aria-label="Menu" aria-controls="navlinks" aria-expanded="false" onclick="this.setAttribute('aria-expanded',this.parentNode.classList.toggle('open'))"><i></i><i></i></button>
 </nav>
@@ -607,30 +608,24 @@ def build_page(p):
 <div class="crumbs"><a href="/">3D Please</a><span>/</span>{esc(crumb_name)}</div>
 
 <main>
-<section class="top">
-  <h1>{p['h1']}</h1>
-  <p class="lead">{esc(p['body'])}</p>
-  <label class="dropzone" id="dropzone" tabindex="0">
-    <input type="file" id="fileInput" accept=".stl,.3mf,.obj,.step,.stp" multiple hidden>
-    <span class="dz-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m6 10 6-6 6 6"/><path d="M4 20h16"/></svg></span>
-    <strong id="dzTitle">Choose a 3D file</strong>
-    <span>STL, 3MF, OBJ, STEP · Up to 25 MB</span>
-  </label>
-  <p class="dz-error" id="dzError" role="alert" hidden></p>
-  <p class="linkway">Only have a link to a model? <a href="{wa_link(place)}" target="_blank" rel="noopener" data-place="area-{p['slug']}">Send it on WhatsApp</a></p>
-  <div class="facts"><a href="/#delivery">3D printing from {PRICE_FROM}</a><a class="gbadge" href="{GOOGLE_REVIEWS}" target="_blank" rel="noopener"><img src="/google-g.png" width="16" height="16" alt="Google">5.0 <span class="gs" role="img" aria-label="Rated 5 out of 5">★★★★★</span><i>reviews</i></a></div>
-</section>
+<section class="opening" id="opening"><div class="stage w">
+<div class="say"><h1>{p['h1']}</h1><p>{esc(p['body'])}</p></div>
+<div class="show"><div class="float"><img id="ringStill" src="/ring.webp" width="1200" height="1000" alt="" fetchpriority="high"><canvas id="ring" width="600" height="500" tabindex="0" role="img" aria-label="A black fluted ring in 3D. Drag or use the arrow keys to turn it."></canvas></div><div class="ctl"><button type="button" id="ringTurn" aria-label="Turn the ring"><svg width="26" height="22" viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17C4.8 16.3 1.8 14.3 1.8 11.6C1.8 8.3 7.7 5.6 15 5.6C22.3 5.6 28.2 8.3 28.2 11.6C28.2 14.8 22.9 17.3 16.1 17.6M19.2 14.2L15.6 17.6L19.2 20.7"/></svg>Drag to rotate</button></div></div>
+<div class="act"><div class="choose"><label class="dropzone pick" id="dropzone" tabindex="0"><input type="file" id="fileInput" accept=".stl,.3mf,.obj,.step,.stp" multiple hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><strong id="dzTitle">Choose your file</strong></label><span class="drag">or drop it here</span></div>
+<p class="types">STL · 3MF · OBJ · STEP · Up to 25 MB</p><p class="dz-error" id="dzError" role="alert" hidden></p>
+<p class="nofl">No 3D file? Start with a <a href="/idea?from=drawing" data-place="area-{p['slug']}-top-drawing">drawing</a> or <a href="/idea" data-place="area-{p['slug']}-photo">photo</a></p>
+<p class="nofl link">Only have a link? <a href="{wa_link(place)}" target="_blank" rel="noopener" data-place="area-{p['slug']}">Send it on WhatsApp</a></p></div>
+</div><div class="veil" id="veil" hidden>Drop your 3D file here<span>.</span></div></section>
 
-<section class="w" aria-label="From a drawing to a real object"><div class="story">
-  <picture><source media="(max-width:640px)" srcset="/h-portrait.webp"><img src="/h-story.webp" alt="A little girl recognises her drawing of Dad, now a real object on the table"></picture>
-  <div class="shade"></div><img class="paper" src="/h-morph-a.webp" alt="Her crayon drawing of Dad">
-  <div class="told"><h2>That’s Dad.</h2><p>No 3D file? Start with a drawing or a photo. {MODEL_PRICE} for the 3D model. Printed and at your door from €20 in total.</p><div class="row"><a class="go" href="/idea?from=drawing" data-place="area-{p['slug']}-drawing">Turn a drawing into 3D · {MODEL_PRICE}</a><a class="also" href="/idea" data-place="area-{p['slug']}-photo">Start with a photo</a></div></div>
-</div></section>
+<section class="memory" id="story" aria-labelledby="story-t"><div class="still"><picture><source media="(min-width:701px)" srcset="/h-portrait.webp"><img src="/h-story.webp" loading="lazy" alt="A little girl recognises her drawing of Dad, now a real object on the table"></picture><picture class="first"><source media="(min-width:701px)" srcset="/h-sketch-portrait.webp"><img src="/h-sketch.webp" loading="lazy" alt="She finishes her crayon drawing of Dad"></picture></div>
+<div class="tell"><div class="memento"><img src="/dad-drawing.webp" width="1000" height="840" loading="lazy" alt="Her drawing of Dad: crooked smile, messy hair, uneven legs"><canvas id="turned" width="600" height="600" role="img" aria-label="The same drawing as a 3D print"></canvas></div>
+<div class="scrub" role="group" aria-label="Compare the drawing and the print"><button type="button" data-to="0" aria-pressed="true">Drawing</button><input type="range" id="along" min="0" max="100" value="0" aria-label="From drawing to print"><button type="button" data-to="100" aria-pressed="false">Print</button></div>
+<h2 id="story-t">Exactly as<br>she drew him.</h2><p>{"From €15 collected or €20 delivered." if p.get("collect") else "From €20, delivered to your door."}</p><a href="/idea?from=drawing" data-place="area-{p['slug']}-drawing">Start with a drawing<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></a></div></section>
 
 <section class="section">
   <div class="section-head">
     <div class="section-head-left">
-      <h2 class="section-label">{"Collect or post" if p.get("collect") else "Delivery to " + esc(to_place)}</h2>
+      <h2 class="section-label">{"Collect or post" if p.get("collect") else "Delivery to " + esc(to_place)}.</h2>
     </div>
   </div>
   <div class="deliver">
@@ -649,7 +644,7 @@ def build_page(p):
 <section class="section">
   <div class="section-head">
     <div class="section-head-left">
-      <h2 class="section-label">{esc(p['intro_title'])}</h2>
+      <h2 class="section-label">{esc(p['intro_title'].rstrip('.'))}.</h2>
     </div>
   </div>
   <div class="prose">
@@ -660,7 +655,7 @@ def build_page(p):
 <section class="section tint">
   <div class="section-head">
     <div class="section-head-left">
-      <h2 class="section-label">What people get printed</h2>
+      <h2 class="section-label">What people get printed.</h2>
     </div>
     <p class="section-sub">PLA in white, black, grey and natural. PETG in black and white. Flexible TPU in black and purple. Other colours and carbon fibre on request.</p>
   </div>
@@ -672,7 +667,7 @@ def build_page(p):
 <section class="section">
   <div class="section-head">
     <div class="section-head-left">
-      <h2 class="section-label">Prices</h2>
+      <h2 class="section-label">Prices.</h2>
     </div>
     <p class="section-sub">A guide. Upload your file for the exact price.</p>
   </div>
@@ -687,7 +682,7 @@ def build_page(p):
 <section class="section">
   <div class="section-head">
     <div class="section-head-left">
-      <h2 class="section-label">Printed by us</h2>
+      <h2 class="section-label">Printed by us.</h2>
     </div>
     <p class="section-sub">Real parts we've printed. No renders, no stock photos.</p>
   </div>
@@ -706,7 +701,7 @@ def build_page(p):
 <section class="section">
   <div class="section-head">
     <div class="section-head-left">
-      <h2 class="section-label">What customers say</h2>
+      <h2 class="section-label">From our customers.</h2>
     </div>
     <p class="section-sub">Straight from our Google reviews, word for word.</p>
   </div>
@@ -723,7 +718,7 @@ def build_page(p):
 <section class="section">
   <div class="section-head">
     <div class="section-head-left">
-      <h2 class="section-label">Questions</h2>
+      <h2 class="section-label">Questions.</h2>
     </div>
     <p class="section-sub">Anything else? <a href="https://wa.me/353832059510" target="_blank" rel="noopener" data-place="area-{p['slug']}">Ask on WhatsApp</a> or call <a href="tel:{PHONE}" style="white-space:nowrap" data-place="area-{p['slug']}">{PHONE}</a>.</p>
   </div>
@@ -735,7 +730,7 @@ def build_page(p):
 <section class="section">
   <div class="section-head">
     <div class="section-head-left">
-      <h2 class="section-label">We post all over Ireland</h2>
+      <h2 class="section-label">We post all over Ireland.</h2>
     </div>
   </div>
   {area_links_html(p)}
@@ -784,7 +779,9 @@ def build_page(p):
   </div>
 </footer>
 
-<script src="/area.js?v=3"></script>
+<script src="/area.js?v=4"></script>
+<script src="/story.js?v=1"></script>
+<script src="/ring.js" defer></script>
 </body>
 </html>
 """
@@ -960,9 +957,9 @@ def build_idea_page():
 {idea_jsonld()}
 </script>
 {FAVICON}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/area.css?v=3">
+<link rel="preload" href="/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/area.css?v=4">
+<link rel="stylesheet" href="/form.css?v=1">
 <style>{IDEA_CSS}</style>
 
 {GTAG.replace("gtag('config', 'G-JWLKQWBCTT');", "gtag('config', 'G-JWLKQWBCTT', {page_location: location.origin + location.pathname});   // never send a customer's private link to Analytics")}
@@ -973,7 +970,8 @@ def build_idea_page():
   <a class="nav-brand" href="/" aria-label="3D Please — home">
     <img src="/logo.png" width="560" height="144" alt="3D Please" class="logo-img">
   </a>
-  <div id="navlinks"><a class="nav-link" href="/#how">How it works</a><a class="nav-link" href="/#pricing">Pricing</a><a class="nav-link" href="/#delivery">Delivery &amp; collection</a><a class="nav-link" href="/idea" aria-current="page">Photo to 3D</a><a class="nav-link" href="/#faq">FAQ</a></div>
+  <div id="navlinks"><a class="nav-link" href="/#how">How it works</a><a class="nav-link" href="/#pricing">Pricing</a><a class="nav-link" href="/#delivery">Delivery</a><a class="nav-link" href="/idea" aria-current="page">Photo to 3D</a><a class="nav-link" href="/#faq">FAQ</a></div>
+  <a class="score" href="{GOOGLE_REVIEWS}" target="_blank" rel="noopener" aria-label="5.0 out of 5 on Google. Read our reviews"><img src="/google-g.png" width="16" height="16" alt="">5.0 <span class="gs" aria-hidden="true">★★★★★</span></a>
   <a class="nav-cta" href="{QUOTE_URL}">Instant quote</a>
   <button class="menu" type="button" aria-label="Menu" aria-controls="navlinks" aria-expanded="false" onclick="this.setAttribute('aria-expanded',this.parentNode.classList.toggle('open'))"><i></i><i></i></button>
 </nav>
@@ -1066,7 +1064,7 @@ def build_idea_page():
   <div class="section-head">
     <div class="section-head-left">
       <span class="section-num">01</span>
-      <h2 class="section-label">How it works</h2>
+      <h2 class="section-label">How it works.</h2>
     </div>
     <p class="section-sub">You see your model before you decide to print it.</p>
   </div>
@@ -1079,7 +1077,7 @@ def build_idea_page():
   <div class="section-head">
     <div class="section-head-left">
       <span class="section-num">02</span>
-      <h2 class="section-label">What works well</h2>
+      <h2 class="section-label">What works well.</h2>
     </div>
   </div>
   <div class="cards2">
@@ -1102,7 +1100,7 @@ def build_idea_page():
   <div class="section-head">
     <div class="section-head-left">
       <span class="section-num">03</span>
-      <h2 class="section-label">Questions</h2>
+      <h2 class="section-label">Questions.</h2>
     </div>
     <p class="section-sub">Anything else? <a href="https://wa.me/353832059510" target="_blank" rel="noopener" data-place="idea-faq">Ask on WhatsApp</a>.</p>
   </div>

@@ -67,9 +67,9 @@
 ]
 </script>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2318171a'/%3E%3Ctext x='16' y='22' font-family='-apple-system,BlinkMacSystemFont,system-ui,sans-serif' font-weight='900' font-size='14' fill='%23f6f3ed' text-anchor='middle'%3E3D%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/area.css?v=3">
+<link rel="preload" href="/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/area.css?v=4">
+<link rel="stylesheet" href="/form.css?v=1">
 
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-JWLKQWBCTT"></script>
@@ -98,7 +98,8 @@
   <a class="nav-brand" href="/" aria-label="3D Please — home">
     <img src="/logo.png" width="560" height="144" alt="3D Please" class="logo-img">
   </a>
-  <div id="navlinks"><a class="nav-link" href="/#how">How it works</a><a class="nav-link" href="/#pricing">Pricing</a><a class="nav-link" href="/#delivery">Delivery &amp; collection</a><a class="nav-link" href="/idea">Photo to 3D</a><a class="nav-link" href="/#faq">FAQ</a></div>
+  <div id="navlinks"><a class="nav-link" href="/#how">How it works</a><a class="nav-link" href="/#pricing">Pricing</a><a class="nav-link" href="/#delivery">Delivery</a><a class="nav-link" href="/idea">Photo to 3D</a><a class="nav-link" href="/#faq">FAQ</a></div>
+  <a class="score" href="https://g.page/r/CYiCOIpLPXshEAE" target="_blank" rel="noopener" aria-label="5.0 out of 5 on Google. Read our reviews"><img src="/google-g.png" width="16" height="16" alt="">5.0 <span class="gs" aria-hidden="true">★★★★★</span></a>
   <a class="nav-cta" href="/?loc=ireland#order">Instant quote</a>
   <button class="menu" type="button" aria-label="Menu" aria-controls="navlinks" aria-expanded="false" onclick="this.setAttribute('aria-expanded',this.parentNode.classList.toggle('open'))"><i></i><i></i></button>
 </nav>
@@ -106,30 +107,24 @@
 <div class="crumbs"><a href="/">3D Please</a><span>/</span>3D printing Ireland</div>
 
 <main>
-<section class="top">
-  <h1>3D printing service<br><em>for all of Ireland.</em></h1>
-  <p class="lead">Upload your file and see the price in seconds. We print it in Cork and post it to any address with an Eircode — €5 for small parts, €9 for bigger ones. No account needed.</p>
-  <label class="dropzone" id="dropzone" tabindex="0">
-    <input type="file" id="fileInput" accept=".stl,.3mf,.obj,.step,.stp" multiple hidden>
-    <span class="dz-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m6 10 6-6 6 6"/><path d="M4 20h16"/></svg></span>
-    <strong id="dzTitle">Choose a 3D file</strong>
-    <span>STL, 3MF, OBJ, STEP · Up to 25 MB</span>
-  </label>
-  <p class="dz-error" id="dzError" role="alert" hidden></p>
-  <p class="linkway">Only have a link to a model? <a href="https://wa.me/353832059510?text=Hi%2C%20I%27d%20like%20a%20price%20for%20a%203D%20print%20posted%20anywhere%20in%20Ireland.%20Here%27s%20my%20file%20or%20link%3A" target="_blank" rel="noopener" data-place="area-ireland">Send it on WhatsApp</a></p>
-  <div class="facts"><a href="/#delivery">3D printing from €6</a><a class="gbadge" href="https://g.page/r/CYiCOIpLPXshEAE" target="_blank" rel="noopener"><img src="/google-g.png" width="16" height="16" alt="Google">5.0 <span class="gs" role="img" aria-label="Rated 5 out of 5">★★★★★</span><i>reviews</i></a></div>
-</section>
+<section class="opening" id="opening"><div class="stage w">
+<div class="say"><h1>3D printing service<br><em>for all of Ireland.</em></h1><p>Upload your file and see the price in seconds. We print it in Cork and post it to any address with an Eircode — €5 for small parts, €9 for bigger ones. No account needed.</p></div>
+<div class="show"><div class="float"><img id="ringStill" src="/ring.webp" width="1200" height="1000" alt="" fetchpriority="high"><canvas id="ring" width="600" height="500" tabindex="0" role="img" aria-label="A black fluted ring in 3D. Drag or use the arrow keys to turn it."></canvas></div><div class="ctl"><button type="button" id="ringTurn" aria-label="Turn the ring"><svg width="26" height="22" viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17C4.8 16.3 1.8 14.3 1.8 11.6C1.8 8.3 7.7 5.6 15 5.6C22.3 5.6 28.2 8.3 28.2 11.6C28.2 14.8 22.9 17.3 16.1 17.6M19.2 14.2L15.6 17.6L19.2 20.7"/></svg>Drag to rotate</button></div></div>
+<div class="act"><div class="choose"><label class="dropzone pick" id="dropzone" tabindex="0"><input type="file" id="fileInput" accept=".stl,.3mf,.obj,.step,.stp" multiple hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><strong id="dzTitle">Choose your file</strong></label><span class="drag">or drop it here</span></div>
+<p class="types">STL · 3MF · OBJ · STEP · Up to 25 MB</p><p class="dz-error" id="dzError" role="alert" hidden></p>
+<p class="nofl">No 3D file? Start with a <a href="/idea?from=drawing" data-place="area-ireland-top-drawing">drawing</a> or <a href="/idea" data-place="area-ireland-photo">photo</a></p>
+<p class="nofl link">Only have a link? <a href="https://wa.me/353832059510?text=Hi%2C%20I%27d%20like%20a%20price%20for%20a%203D%20print%20posted%20anywhere%20in%20Ireland.%20Here%27s%20my%20file%20or%20link%3A" target="_blank" rel="noopener" data-place="area-ireland">Send it on WhatsApp</a></p></div>
+</div><div class="veil" id="veil" hidden>Drop your 3D file here<span>.</span></div></section>
 
-<section class="w" aria-label="From a drawing to a real object"><div class="story">
-  <picture><source media="(max-width:640px)" srcset="/h-portrait.webp"><img src="/h-story.webp" alt="A little girl recognises her drawing of Dad, now a real object on the table"></picture>
-  <div class="shade"></div><img class="paper" src="/h-morph-a.webp" alt="Her crayon drawing of Dad">
-  <div class="told"><h2>That’s Dad.</h2><p>No 3D file? Start with a drawing or a photo. €9 for the 3D model. Printed and at your door from €20 in total.</p><div class="row"><a class="go" href="/idea?from=drawing" data-place="area-ireland-drawing">Turn a drawing into 3D · €9</a><a class="also" href="/idea" data-place="area-ireland-photo">Start with a photo</a></div></div>
-</div></section>
+<section class="memory" id="story" aria-labelledby="story-t"><div class="still"><picture><source media="(min-width:701px)" srcset="/h-portrait.webp"><img src="/h-story.webp" loading="lazy" alt="A little girl recognises her drawing of Dad, now a real object on the table"></picture><picture class="first"><source media="(min-width:701px)" srcset="/h-sketch-portrait.webp"><img src="/h-sketch.webp" loading="lazy" alt="She finishes her crayon drawing of Dad"></picture></div>
+<div class="tell"><div class="memento"><img src="/dad-drawing.webp" width="1000" height="840" loading="lazy" alt="Her drawing of Dad: crooked smile, messy hair, uneven legs"><canvas id="turned" width="600" height="600" role="img" aria-label="The same drawing as a 3D print"></canvas></div>
+<div class="scrub" role="group" aria-label="Compare the drawing and the print"><button type="button" data-to="0" aria-pressed="true">Drawing</button><input type="range" id="along" min="0" max="100" value="0" aria-label="From drawing to print"><button type="button" data-to="100" aria-pressed="false">Print</button></div>
+<h2 id="story-t">Exactly as<br>she drew him.</h2><p>From €20, delivered to your door.</p><a href="/idea?from=drawing" data-place="area-ireland-drawing">Start with a drawing<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></a></div></section>
 
 <section class="section">
   <div class="section-head">
     <div class="section-head-left">
-      <h2 class="section-label">Delivery to anywhere in Ireland</h2>
+      <h2 class="section-label">Delivery to anywhere in Ireland.</h2>
     </div>
   </div>
   <div class="deliver">
@@ -148,7 +143,7 @@
 <section class="section">
   <div class="section-head">
     <div class="section-head-left">
-      <h2 class="section-label">Online 3D printing, priced on the spot</h2>
+      <h2 class="section-label">Online 3D printing, priced on the spot.</h2>
     </div>
   </div>
   <div class="prose">
@@ -160,7 +155,7 @@
 <section class="section tint">
   <div class="section-head">
     <div class="section-head-left">
-      <h2 class="section-label">What people get printed</h2>
+      <h2 class="section-label">What people get printed.</h2>
     </div>
     <p class="section-sub">PLA in white, black, grey and natural. PETG in black and white. Flexible TPU in black and purple. Other colours and carbon fibre on request.</p>
   </div>
@@ -186,7 +181,7 @@
 <section class="section">
   <div class="section-head">
     <div class="section-head-left">
-      <h2 class="section-label">Prices</h2>
+      <h2 class="section-label">Prices.</h2>
     </div>
     <p class="section-sub">A guide. Upload your file for the exact price.</p>
   </div>
@@ -201,7 +196,7 @@
 <section class="section">
   <div class="section-head">
     <div class="section-head-left">
-      <h2 class="section-label">Printed by us</h2>
+      <h2 class="section-label">Printed by us.</h2>
     </div>
     <p class="section-sub">Real parts we've printed. No renders, no stock photos.</p>
   </div>
@@ -220,7 +215,7 @@
 <section class="section">
   <div class="section-head">
     <div class="section-head-left">
-      <h2 class="section-label">What customers say</h2>
+      <h2 class="section-label">From our customers.</h2>
     </div>
     <p class="section-sub">Straight from our Google reviews, word for word.</p>
   </div>
@@ -251,7 +246,7 @@
 <section class="section">
   <div class="section-head">
     <div class="section-head-left">
-      <h2 class="section-label">Questions</h2>
+      <h2 class="section-label">Questions.</h2>
     </div>
     <p class="section-sub">Anything else? <a href="https://wa.me/353832059510" target="_blank" rel="noopener" data-place="area-ireland">Ask on WhatsApp</a> or call <a href="tel:+353832059510" style="white-space:nowrap" data-place="area-ireland">+353832059510</a>.</p>
   </div>
@@ -286,7 +281,7 @@
 <section class="section">
   <div class="section-head">
     <div class="section-head-left">
-      <h2 class="section-label">We post all over Ireland</h2>
+      <h2 class="section-label">We post all over Ireland.</h2>
     </div>
   </div>
   <div class="area-links">
@@ -359,6 +354,8 @@
   </div>
 </footer>
 
-<script src="/area.js?v=3"></script>
+<script src="/area.js?v=4"></script>
+<script src="/story.js?v=1"></script>
+<script src="/ring.js" defer></script>
 </body>
 </html>

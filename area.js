@@ -5,7 +5,6 @@
   // the box is the only button on the first screen; the one in the bar comes in after it
   var nav = document.querySelector('nav');
   if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { nav.classList.toggle('calm', e[0].isIntersecting && error.hidden); }, { rootMargin: '-64px 0px 0px' }).observe(zone); else nav.classList.remove('calm');
-  if (matchMedia('(min-width:641px)').matches) title.textContent = 'Drop your 3D file here';
   var idle = title.textContent, busy = false;
   function fail(text) { busy = false; if (nav) nav.classList.remove('calm'); title.textContent = idle; error.textContent = text; error.hidden = false; input.value = ''; }
   function take(list) {
@@ -30,6 +29,10 @@
   }
   input.addEventListener('change', function () { take(input.files); });
   zone.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
-  ['dragover', 'dragleave', 'drop'].forEach(function (n) { zone.addEventListener(n, function (e) { e.preventDefault(); zone.classList.toggle('drag', n === 'dragover'); if (n === 'drop') take(e.dataTransfer.files); }); });
+  // the whole opening takes a dropped file
+  var opening = document.getElementById('opening'), veil = document.getElementById('veil');
+  opening.addEventListener('dragover', function (e) { e.preventDefault(); if (e.dataTransfer && [].slice.call(e.dataTransfer.types).indexOf('Files') >= 0) veil.hidden = false; });
+  opening.addEventListener('dragleave', function (e) { if (!opening.contains(e.relatedTarget)) veil.hidden = true; });
+  opening.addEventListener('drop', function (e) { e.preventDefault(); veil.hidden = true; take(e.dataTransfer.files); });
   addEventListener('pageshow', function (e) { if (e.persisted) { busy = false; title.textContent = idle; input.value = ''; } });
 })();
