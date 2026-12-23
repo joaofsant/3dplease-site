@@ -864,14 +864,13 @@ nav.open .menu i:first-child{transform:translateY(5px) rotate(45deg)}nav.open .m
 .top{padding:clamp(18px,2.6vw,38px) 0 clamp(20px,2.6vw,36px)}
 .top h1{font-size:clamp(50px,15.4vw,108px)}
 .lead{margin-top:9px;color:var(--muted)}.lead b{color:var(--ink)}
-.strip{display:flex;justify-content:center;gap:0 44px;margin:16px auto 0;font-size:16.5px}.strip a{display:flex;align-items:center;gap:9px;min-height:40px;color:var(--ink);text-decoration:none}.strip b{font-weight:600}.strip a:hover b{text-decoration:underline;text-underline-offset:3px}
 .onphone{display:none}
-#order{max-width:640px;margin-top:16px}
-#order .dropzone{flex-direction:row;justify-content:center;gap:18px;min-height:112px;padding:16px 20px;border-radius:18px;text-align:left}
-#order .dz-icon{width:50px;height:50px;margin:0;flex:none}
-#order .dz-text{display:grid;gap:3px;min-width:0}#order .dz-title{font-size:25px;line-height:1.15}#order .dz-sub{font-size:14.5px;line-height:1.4}
+#order{max-width:640px;margin-top:30px}
+#order .dropzone{min-height:188px;padding:24px 20px;gap:15px;border:1.5px dashed #cfcfd4;background:#fafafa;border-radius:22px}#order .dropzone:hover,#order .dropzone.drag{border-color:var(--accent);background:#fff8f4}
+#order .dz-icon{width:52px;height:52px;margin:0;flex:none;box-shadow:none}
+#order .dz-text{display:grid;gap:5px;min-width:0}#order .dz-title{font-size:25px;line-height:1.15}#order .dz-sub{font-size:14.5px;line-height:1.4}
 .nofl{font-size:16.5px;color:var(--muted);margin-top:18px}.nofl a{color:var(--ink);font-weight:600;text-underline-offset:3px;padding:10px 0}
-.facts{margin-top:12px}.facts .gbadge{min-height:40px}
+.facts{margin-top:14px;gap:0 26px;font-size:14.5px;font-weight:400;color:var(--muted)}.facts a{display:inline-flex;align-items:center;min-height:44px;color:var(--muted);text-decoration:none;font-weight:400}.facts a:hover{color:var(--ink)}.facts .gbadge{border:0;background:none;padding:0;gap:6px}.facts .gbadge img{width:16px;height:16px}.facts .gs{font-size:13px;letter-spacing:.5px}
 .told p{max-width:24em}
 .recv{display:grid;gap:8px}.recv input{position:absolute;opacity:0;pointer-events:none}
 .recv label{display:grid;grid-template-columns:1fr auto;align-items:center;gap:1px 12px;padding:13px 16px;border:1px solid var(--border);border-radius:14px;cursor:pointer;background:#fff}
@@ -892,23 +891,22 @@ nav.open .menu i:first-child{transform:translateY(5px) rotate(45deg)}nav.open .m
 #media .x{position:absolute;top:12px;right:12px;z-index:2;width:44px;height:44px;border:0;border-radius:50%;background:#fff;color:var(--ink);font-size:24px;line-height:1;cursor:pointer}
 #media video{display:block;aspect-ratio:9/16;width:min(96vw,calc(94dvh*9/16),562px);height:auto;background:#141210}#media img{display:block;max-width:96vw;max-height:78dvh}#media p{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 16px}
 @media(max-width:900px){
- .menu{display:flex}.nav-cta{margin-left:auto}nav{gap:10px}
+ .menu{display:flex}.nav-cta{margin-left:auto;transition:opacity .25s,visibility .25s}nav.calm .nav-cta{opacity:0;visibility:hidden}nav{gap:10px}
  #navlinks{display:none;position:absolute;top:100%;left:0;right:0;margin:0;background:#fff;flex-direction:column;align-items:stretch;gap:0;padding:0 var(--g) 14px;box-shadow:0 18px 24px -14px rgba(0,0,0,.18)}nav.open #navlinks{display:flex}
  #navlinks .nav-link{display:block;padding:14px 2px;border-top:1px solid var(--border-soft,#e8e8ea);font-size:16px}
  .split{grid-template-columns:1fr;gap:22px}
 }
 @media(max-width:640px){
  .onphone{display:inline}.ondesk{display:none}
- .strip{flex-direction:column;gap:0;font-size:15px;margin-top:11px}.strip a+a{border-top:1px solid var(--border-soft,#e8e8ea)}.strip b{margin-left:auto}.strip .ico{width:19px}
- #order{margin-top:10px}#order .dropzone{min-height:96px;gap:14px;padding:14px}#order .dz-icon{width:46px;height:46px}#order .dz-title{font-size:21px}#order .dz-sub{font-size:13px}
- .nofl{font-size:15.5px;margin-top:14px}.facts{margin-top:8px}.facts::before{display:none}
+ #order{margin-top:28px}#order .dropzone{min-height:176px;gap:14px;padding:20px 14px}#order .dz-title{font-size:22px}#order .dz-sub{font-size:13.5px}
+ .nofl{font-size:16px;margin-top:20px}.facts{margin-top:10px;flex-direction:column;font-size:14px}.facts a{min-height:32px}.facts::before{display:none}
  .story{aspect-ratio:.92}.told{padding:18px 18px 18px}.told h2{font-size:38px}.told p{font-size:15.5px;margin:6px 0 12px}.told .row{flex-wrap:nowrap;gap:14px}.told .go{width:auto;min-height:46px;padding:10px 18px;font-size:15px}.told .play{font-size:15px;white-space:nowrap}
  .real{gap:12px}.real button{aspect-ratio:.9}.real i{width:32px;height:32px;top:9px;right:9px}.real .ico{width:16px}.real b{left:13px;bottom:12px}
  .rh{flex-wrap:wrap}.tools{width:100%}.switch{width:100%}.switch button{flex:1}
  .fold .materials-grid{grid-template-columns:1fr}
 }
 @media(max-width:400px){.nav-cta{padding:9px 16px;font-size:14px;white-space:nowrap}.told .row{gap:11px}.told .go{padding:10px 15px;font-size:14.5px}.told .play{font-size:14.5px;gap:8px}}
-@media(max-width:350px){:root{--g:14px}.logo-img{height:25px}.nav-cta{padding:8px 13px}.lead{font-size:15px}.strip{font-size:14px}#order .dropzone{padding:12px 10px;gap:11px}#order .dz-sub{font-size:12px;letter-spacing:-.02em}.nofl{font-size:14px}.told{padding:14px}.told h2{font-size:33px}.told p{font-size:14px}.told .go{padding:9px 12px;font-size:13.5px}.told .play{font-size:13.5px}.play span{width:30px;height:30px}}
+@media(max-width:350px){:root{--g:14px}.logo-img{height:25px}.nav-cta{padding:8px 13px}.lead{font-size:15px}#order .dz-sub{font-size:12.5px}.facts{font-size:13px}.nofl{font-size:14px}.told{padding:14px}.told h2{font-size:33px}.told p{font-size:14px}.told .go{padding:9px 12px;font-size:13.5px}.told .play{font-size:13.5px}.play span{width:30px;height:30px}}
 @media(min-width:641px){.story{aspect-ratio:2.5}}
 </style>
 </head>
@@ -916,7 +914,7 @@ nav.open .menu i:first-child{transform:translateY(5px) rotate(45deg)}nav.open .m
 
 <div class="preview-strip" id="previewStrip" hidden><b>PREVIEW</b> · orders placed on this page are not sent anywhere yet</div>
 
-<nav>
+<nav class="calm">
   <a class="nav-brand" href="#" aria-label="3D Please — home">
     <img src="logo.png" width="560" height="144" alt="3D Please" class="logo-img">
   </a>
@@ -926,7 +924,6 @@ nav.open .menu i:first-child{transform:translateY(5px) rotate(45deg)}nav.open .m
 </nav>
 <main><section class="top w"><h1>Make it real<span>.</span></h1>
 <p class="lead"><b>3D printing from €6.</b> Price in seconds.</p>
-<div class="strip"><a href="#delivery"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17H2V5.5h13V17H8.6M15 9h4l3.5 4.5V17h-1.6m-5.9 0h1.5"/><circle cx="6.25" cy="17.5" r="2.25"/><circle cx="18.7" cy="17.5" r="2.25"/></svg><span>Delivery across Ireland</span><b>€5 or €9</b></a><a href="#delivery"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22S4.5 15 4.5 9.5a7.5 7.5 0 0 1 15 0C19.5 15 12 22 12 22Z"/><circle cx="12" cy="9.5" r="2.6"/></svg><span>Cork City centre</span><b>Free collection</b></a></div>
 <div id="order">
     <div class="order-card">
       <div class="order-title"><span class="dot"></span><span id="cardTitle">Instant quote</span></div>
@@ -1115,7 +1112,7 @@ nav.open .menu i:first-child{transform:translateY(5px) rotate(45deg)}nav.open .m
     </div>
 </div>
 <p class="nofl">No 3D file? Start with a <a href="/idea-new?from=drawing" data-place="top-drawing">drawing</a> or <a href="/idea-new" data-place="top-photo">photo</a></p>
-<div class="facts"><a class="gbadge" href="https://g.page/r/CYiCOIpLPXshEAE" target="_blank" rel="noopener"><img src="google-g.png" width="22" height="22" alt="Google">5.0 <span class="gs" role="img" aria-label="Rated 5 out of 5">★★★★★</span><i>reviews</i></a></div></section>
+<div class="facts"><a class="ship" href="#delivery">Delivery €5 or €9 · Free collection in Cork City</a><a class="gbadge" href="https://g.page/r/CYiCOIpLPXshEAE" target="_blank" rel="noopener"><img src="google-g.png" width="16" height="16" alt="Google">5.0 <span class="gs" role="img" aria-label="Rated 5 out of 5">★★★★★</span><i>reviews</i></a></div></section>
 <script>
 // Ireland-wide version of the page (3dplease.ie/?loc=ireland): same page and prices,
 // postage message first, An Post preselected.
@@ -1295,6 +1292,8 @@ nav.open .menu i:first-child{transform:translateY(5px) rotate(45deg)}nav.open .m
  function setMenu(on){nav.classList.toggle('open',on);menu.setAttribute('aria-expanded',on);menu.setAttribute('aria-label',on?'Close menu':'Open menu')}
  menu.onclick=function(){setMenu(!nav.classList.contains('open'))};
  document.addEventListener('click',function(e){if(!e.target.closest('.menu'))setMenu(false)});
+ // the box is the only button on the first screen; the one in the bar comes in after it
+ if('IntersectionObserver' in window)new IntersectionObserver(function(e){nav.classList.toggle('calm',e[0].isIntersecting)},{rootMargin:'-64px 0px 0px'}).observe($('#order'));else nav.classList.remove('calm');
  // drawing / photo examples
  var ex=$('#examples'),arr=all('.arr button',ex),now=$('#drawing .track');
  function step(){return now.children[1].offsetLeft-now.children[0].offsetLeft}
