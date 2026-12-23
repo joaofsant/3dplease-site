@@ -10,6 +10,7 @@ const track = (n, p) => { try { gtag('event', n, p || {}); } catch (e) {} };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const params = new URLSearchParams(location.search);
 const token = /^[a-f0-9]{32}$/.test(params.get('m') || '') ? params.get('m') : '';
+let long = 10;                                       // longest side of the print in cm
 let drawing = params.get('from') === 'drawing';           // a child's drawing: circled, never described, thickened and given a base
 let photo = '', info = null, current = 0, opening = 0, polling = false;
 const models = {};                                   // version number -> { geo, size }
@@ -76,7 +77,7 @@ $('m-remove').addEventListener('click', () => setPhoto(''));
 
 /* ---------- drawings: circle the figure, clean the paper, keep every crooked line ---------- */
 function setDrawing(on) {
-  drawing = on; document.body.classList.toggle('is-drawing', on); $('m-describe').hidden = $('m-size-first').hidden = on;
+  drawing = on; document.body.classList.toggle('is-drawing', on); $('m-describe').hidden = $('m-size-first').hidden = on; estimate();
   $('m-to-drawing').hidden = true;
   if (!on) return;
   document.querySelector('.hero-tag').textContent = 'From a drawing';
@@ -239,12 +240,12 @@ $('m-form').addEventListener('submit', async (e) => {
   if (!photo && drawing) return say('Add a photo of the drawing first.');
   if (!photo && !text) return say({ code: 'empty' });
   if (photo && !$('m-permission').checked) { $('m-permission').focus(); return say({ code: 'permission' }); }
-  const w = readWant(); if (w.some(Number.isNaN)) return say(SIZE_ERROR);
+  const w = readWant(); if (w.some(Number.isNaN)) { $('m-size-first').open = true; return say(SIZE_ERROR); }
   setWant(w);
   if (info && info.paid) return begin();
   const b = $('m-go'); b.disabled = true; b.textContent = 'Taking you to secure payment…';
   try {
-    await put('draft', { photo, text, want, drawing, permission: $('m-permission').checked, at: Date.now() }).catch(() => {});
+    await put('draft', { photo, text, want, long, drawing, permission: $('m-permission').checked, at: Date.now() }).catch(() => {});
     const d = await call({ action: 'create', drawing, startNow: true, website: $('m-website').value });
     track('begin_checkout', { currency: 'EUR', value: 9, item: '3d_model' });
     location.assign(d.url);
@@ -258,7 +259,7 @@ async function begin() {
   try {
     if (drawing) isDrawing(true);
     info = await call({ action: 'start', drawing, token, photo, text: drawing ? '' : $('m-text').value.trim(), permission: $('m-permission').checked });
-    await put('draft', { photo, text: $('m-text').value.trim(), want, drawing, permission: $('m-permission').checked, at: Date.now() }).catch(() => {});
+    await put('draft', { photo, text: $('m-text').value.trim(), want, long, drawing, permission: $('m-permission').checked, at: Date.now() }).catch(() => {});
     follow();
   } catch (e) { setForm(); say(e); }
 }
@@ -344,7 +345,7 @@ const readWant = () => [0, 1, 2].map((i) => cm($('m-want-' + i).value));
 function setWant(w) { want = w; keep = w.filter(Boolean).length < 2; w.forEach((x, i) => { $('m-want-' + i).value = x || ''; }); }
 function fitSize() {
   const s = sides(), ks = want.map((w, i) => w * 10 / s[i]), given = ks.filter(Boolean);
-  const rest = given.length ? given.reduce((x, y) => x + y) / given.length : 100 / Math.max(...s);   // nothing typed: 10 cm
+  const rest = given.length ? given.reduce((x, y) => x + y) / given.length : long * 10 / Math.max(...s);   // nothing typed: the longest side from the slider
   mm = s.map((x, i) => x * (ks[i] || rest)); capSize();
 }
 function capSize() {                                 // one side typed can push another past the limit
@@ -393,12 +394,27 @@ $('m-print').addEventListener('click', async () => {
 });
 $('m-again').addEventListener('click', () => { say(); setForm(); });
 
+/* What a print of that size costs, model included. Prices come from our own calculator (PLA, standard), Dec 2026:
+   the low end is a slim figure, the high end a filled shape (drawings) or a solid round one (photos). */
+const CMS = [5, 10, 15, 20, 25], LOW = [6, 8, 11.5, 17.5, 26], HIGH = { drawing: [6.5, 10.5, 19.5, 35, 59], photo: [7.5, 17, 43, 81, 155] };
+function between(list, x) { x = Math.max(5, Math.min(25, x)); const i = Math.min(3, Math.floor(x / 5) - 1); return list[i] + (list[i + 1] - list[i]) * (x - CMS[i]) / 5; }
+function estimate() {
+  const typed = readWant().filter((x) => x > 0), x = typed.length ? Math.max(...typed) : long;
+  const lo = between(LOW, x), hi = between(HIGH[drawing ? 'drawing' : 'photo'], x), post = (e) => (e >= 25 || x > 20 ? 9 : 5);
+  const euro = (a, b) => '€' + Math.floor(a + 9) + ' to €' + Math.ceil(b + 9);
+  $('m-long').value = x; $('m-long').style.setProperty('--at', (Math.max(5, Math.min(25, x)) - 5) * 5 + '%'); $('m-long-out').textContent = Number(x.toFixed(1)) + ' cm';
+  $('m-est-post').textContent = euro(lo + post(lo), hi + post(hi)); $('m-est-collect').textContent = euro(lo, hi);
+}
+$('m-long').addEventListener('input', (e) => { long = Number(e.target.value); setWant([0, 0, 0]); estimate(); });
+[0, 1, 2].forEach((i) => $('m-want-' + i).addEventListener('input', estimate));
+estimate();
+
 /* ---------- start ---------- */
 (async function () {
   const draft = await get('draft');
   if (token ? isDrawing() || (draft && draft.drawing && Date.now() - draft.at < 7 * 864e5) : drawing || (params.get('cancelled') && draft && draft.drawing)) setDrawing(true);
   if (draft && Date.now() - draft.at < 7 * 864e5 && (token || params.get('cancelled'))) {
-    setPhoto(draft.photo); $('m-text').value = draft.text || ''; $('m-permission').checked = !!draft.permission; setWant(draft.want || [0, 0, 0]);
+    setPhoto(draft.photo); $('m-text').value = draft.text || ''; $('m-permission').checked = !!draft.permission; long = draft.long || 10; setWant(draft.want || [0, 0, 0]); estimate();
   }
   if (token) $('m-to-drawing').hidden = true;
   if (!token) { setForm(); if (params.get('cancelled')) say('Payment not completed. No money was taken.'); return; }

@@ -589,7 +589,7 @@ def build_page(p):
 {FAVICON}
 <link rel="preload" href="/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/area.css?v=4">
-<link rel="stylesheet" href="/form.css?v=1">
+<link rel="stylesheet" href="/form.css?v=2">
 
 {GTAG}
 </head>
@@ -620,7 +620,7 @@ def build_page(p):
 <section class="memory" id="story" aria-labelledby="story-t"><div class="still"><picture><source media="(min-width:701px)" srcset="/h-portrait.webp"><img src="/h-story.webp" loading="lazy" alt="A little girl recognises her drawing of Dad, now a real object on the table"></picture><picture class="first"><source media="(min-width:701px)" srcset="/h-sketch-portrait.webp"><img src="/h-sketch.webp" loading="lazy" alt="She finishes her crayon drawing of Dad"></picture></div>
 <div class="tell"><div class="memento"><img src="/dad-drawing.webp" width="1000" height="840" loading="lazy" alt="Her drawing of Dad: crooked smile, messy hair, uneven legs"><canvas id="turned" width="600" height="600" role="img" aria-label="The same drawing as a 3D print"></canvas></div>
 <div class="scrub" role="group" aria-label="Compare the drawing and the print"><button type="button" data-to="0" aria-pressed="true">Drawing</button><input type="range" id="along" min="0" max="100" value="0" aria-label="From drawing to print"><button type="button" data-to="100" aria-pressed="false">Print</button></div>
-<h2 id="story-t">Exactly as<br>she drew him.</h2><p>{"From €15 collected or €20 delivered." if p.get("collect") else "From €20, delivered to your door."}</p><a href="/idea?from=drawing" data-place="area-{p['slug']}-drawing">Start with a drawing<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></a></div></section>
+<h2 id="story-t">Just as<br>she drew him.</h2><p>{"At 10 cm, model included: from €17 collected or €22 delivered." if p.get("collect") else "At 10 cm, model included: from €22 delivered."}</p><a href="/idea?from=drawing" data-place="area-{p['slug']}-drawing">Start with a drawing<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></a></div></section>
 
 <section class="section">
   <div class="section-head">
@@ -903,6 +903,11 @@ IDEA_CSS = """
   .m-error { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); color: #8f2c00; font-size: 14px; line-height: 1.45; }
   .m-bar { height: 8px; border-radius: 8px; background: var(--border-soft); overflow: hidden; margin: 18px 0; } .m-bar i { display: block; height: 100%; width: 5%; background: var(--accent); transition: width 0.6s; }
   .m-view { height: 340px; border-radius: 16px; background: var(--paper-warm); overflow: hidden; touch-action: none; cursor: grab; } .m-view canvas { display: block; }
+  .m-print { margin-top: 10px; padding: 16px; border-radius: 14px; border: 1px solid #e6e6e7; } .m-print > b { font-size: 15px; font-weight: 600; } .m-print small { display: block; font-size: 13px; line-height: 1.45; color: #646467; }
+  .m-long { display: flex; justify-content: space-between; align-items: baseline; margin-top: 14px; font-size: 15px; } .m-long output { font-size: 20px; font-weight: 600; letter-spacing: -.03em; }
+  #m-long { appearance: none; -webkit-appearance: none; display: block; width: 100%; height: 40px; margin: 0; background: none; cursor: pointer; touch-action: pan-y; } #m-long::-webkit-slider-runnable-track { height: 3px; border-radius: 3px; background: linear-gradient(to right, #1d1d1e var(--at, 25%), #d4d4d6 var(--at, 25%)); } #m-long::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -10.5px; border: 0; border-radius: 50%; background: #0b0b0c; } #m-long::-moz-range-track { height: 3px; background: #d4d4d6; } #m-long::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: #0b0b0c; }
+  .m-print p { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; margin: 4px 0; } .m-print p b { font-weight: 600; white-space: nowrap; } .m-print p + small { margin-top: 10px; }
+  .m-print details { margin-top: 12px; border-top: 1px solid #ececed; } .m-print summary { padding: 13px 0 11px; font-size: 14.5px; cursor: pointer; } .m-print details small { margin: 8px 0 0; }
   .m-cm { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .m-cm input { width: 100%; min-height: 46px; font: inherit; font-size: 16px; text-align: center; color: var(--ink); background: var(--paper); border: 1px solid #8a8a93; border-radius: 12px; }
   .m-cm span { display: block; text-align: center; font-size: 12px; color: var(--muted); margin-top: 4px; } .m-label small { font-weight: 400; font-size: 13px; color: var(--muted); }
@@ -959,7 +964,7 @@ def build_idea_page():
 {FAVICON}
 <link rel="preload" href="/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/area.css?v=4">
-<link rel="stylesheet" href="/form.css?v=1">
+<link rel="stylesheet" href="/form.css?v=2">
 <style>{IDEA_CSS}</style>
 
 {GTAG.replace("gtag('config', 'G-JWLKQWBCTT');", "gtag('config', 'G-JWLKQWBCTT', {page_location: location.origin + location.pathname});   // never send a customer's private link to Analytics")}
@@ -986,7 +991,7 @@ def build_idea_page():
     <p class="hero-body">Add a photo, describe it, or both. See your model in 3D in minutes. Keep the file, or we print it and post it to you.</p>
     <div class="ba ba-drawing"><figure><img src="/h-match-a.webp" width="360" height="360" alt="A child's crayon drawing of Dad"><figcaption>The drawing</figcaption></figure><figure><img src="/h-match-b.webp" width="720" height="720" alt="The same figure as a 3D print"><figcaption>The print</figcaption></figure></div>
     <div class="ba ba-photo"><figure><img src="/h-dog-a.webp" width="360" height="360" alt="A photo of a scruffy terrier"><figcaption>The photo</figcaption></figure><figure><img src="/h-dog-b.webp" width="720" height="720" alt="The same dog as a 3D print"><figcaption>The print</figcaption></figure></div>
-    <div class="totals"><b>Total with a print</b><small>Includes the €9 model.</small><p><span>Delivered in Ireland</span><b>From €20</b></p><p><span>Collected in Cork City</span><b>From €15</b></p></div>
+    <script>(function(){{var n={{match:'Dad',cat:'a three-legged cat',dino:'a long-necked dinosaur',house:'a leaning house',bird:'a bird with big feet',star:'a lopsided star',dog:'a scruffy terrier',catphoto:'a sleeping cat',cottage:'a thatched cottage',boot:'an old walking boot'}},q=new URLSearchParams(location.search),x=q.get('ex');try{{if(x)sessionStorage.setItem('3dp-ex',x);else if(q.get('cancelled'))x=sessionStorage.getItem('3dp-ex')}}catch(e){{}}if(!Object.prototype.hasOwnProperty.call(n,x))return;var d=/^(match|cat|dino|house|bird|star)$/.test(x),im=document.querySelectorAll(d?'.ba-drawing img':'.ba-photo img');im[0].src='/h-'+x+'-a.webp';im[0].alt=(d?'A child\\'s drawing of ':'A photo of ')+n[x];im[1].src='/h-'+x+'-b.webp';im[1].alt=n[x]+', as a 3D print'}})()</script>
   </div>
 
   <aside class="hero-right">
@@ -1005,13 +1010,16 @@ def build_idea_page():
         <button type="button" class="m-text" id="m-remove" hidden>Remove photo</button>
         <div id="m-describe"><label class="m-label" for="m-text">Describe it</label>
         <textarea id="m-text" rows="3" maxlength="600" placeholder="Changes to the photo, like: wearing a Santa hat. No photo? Describe the whole thing."></textarea></div>
-        <div id="m-size-first"><span class="m-label" id="m-want-label">Size in cm <small>(optional)</small></span>
-        <div class="m-cm" role="group" aria-labelledby="m-want-label"><label><input type="text" inputmode="decimal" id="m-want-0" maxlength="6" autocomplete="off"><span>Width</span></label><label><input type="text" inputmode="decimal" id="m-want-1" maxlength="6" autocomplete="off"><span>Depth</span></label><label><input type="text" inputmode="decimal" id="m-want-2" maxlength="6" autocomplete="off"><span>Height</span></label></div>
-        <p class="m-hint">Up to 25 cm a side. Fill in one and the rest follows, or all three.</p></div>
         <label class="m-check" id="m-permission-row" hidden><input type="checkbox" id="m-permission"><span id="m-permission-text">The photo is mine to use, and anyone in it has agreed. <a href="#photo-privacy">What happens to it?</a></span></label>
         <div id="m-pay-fields">
           <input type="text" id="m-website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
           <div class="m-price"><span><b>Your 3D model</b><small>Up to 4 versions. The file is yours.</small></span><strong>{MODEL_PRICE}</strong></div>
+          <div class="m-print"><b>Want it printed too?</b><small>Optional. Decide when you&#x27;ve seen your model.</small>
+            <label class="m-long" for="m-long"><span>Longest side</span><output id="m-long-out" for="m-long">10 cm</output></label>
+            <input type="range" id="m-long" min="5" max="25" step="1" value="10">
+            <p><span>Model and print, delivered</span><b id="m-est-post">from €22</b></p><p><span>Model and print, collected</span><b id="m-est-collect">from €17</b></p>
+            <small>It depends on the size and shape: slim figures cost less, chunky ones more. You see the exact price before you order the print.</small>
+            <details id="m-size-first"><summary>Set the width, depth and height</summary><div class="m-cm" role="group" aria-label="Exact size in cm"><label><input type="text" inputmode="decimal" id="m-want-0" maxlength="6" autocomplete="off"><span>Width</span></label><label><input type="text" inputmode="decimal" id="m-want-1" maxlength="6" autocomplete="off"><span>Depth</span></label><label><input type="text" inputmode="decimal" id="m-want-2" maxlength="6" autocomplete="off"><span>Height</span></label></div><small>In cm, up to 25 a side. Fill in one and the rest follows, or all three.</small></details></div>
         </div>
         <button type="submit" class="btn-primary" id="m-go">Make my model · {MODEL_PRICE}</button>
         <button type="button" class="btn-secondary" id="m-back" hidden>Back to my models</button>
@@ -1157,7 +1165,7 @@ def build_idea_page():
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
 }} }}
 </script>
-<script type="module" src="/idea.js?v=9"></script>
+<script type="module" src="/idea.js?v=10"></script>
 </body>
 </html>
 """
