@@ -978,7 +978,6 @@ h2.t,.section-label{font-weight:585;letter-spacing:-.06em;line-height:1.04}
 .section-sub{color:var(--soft)}
 footer{background:#fff}.footer-col-title{text-transform:none;letter-spacing:-.01em;font-size:14px}.footer-copy{font-size:13px;letter-spacing:0}
 @media(max-width:900px){nav.calm .score{margin-left:auto}#navlinks{z-index:4}.review{flex-basis:80%}}
-@media(max-width:640px){.footer-grid{grid-template-columns:1fr 1fr;gap:30px 20px}.footer-grid>div:first-child,.footer-grid>div:last-child{grid-column:1/-1}.footer-grid>div:last-child .footer-links{display:grid;grid-template-columns:1fr 1fr;gap:10px 20px}}
 @media(min-width:701px){
  .memory{grid-template-columns:1fr 1fr}.still{aspect-ratio:auto;min-height:clamp(540px,50vw,860px)}
  .tell{padding:clamp(36px,4vw,86px) 5%}.memento{width:min(63%,446px)}.scrub{margin-top:18px;gap:17px}.scrub input{width:134px}
@@ -1009,6 +1008,36 @@ footer{background:#fff}.footer-col-title{text-transform:none;letter-spacing:-.01
 @media(min-width:901px){:root{--g:max(5.6vw,calc((100% - 1312px)/2))}.float{width:min(92%,74svh);max-width:616px}}
 .float::after{background:radial-gradient(ellipse closest-side,#15130f1c,rgba(18,16,14,.04) 57%,transparent);filter:blur(6px)}
 @media(max-width:640px){.real{grid-template-columns:1fr;gap:14px}.real button{aspect-ratio:1.18}.real b{font-size:18px;left:17px;bottom:15px}}
+/* 24 Dec: the price stays with the piece; easier to read */
+.opts{grid-template-columns:minmax(0,1fr);gap:22px;margin-top:22px}
+.opt-label{font-size:15px;font-weight:560;margin-bottom:8px}.seg label{font-size:15px;padding:10px 4px}.seg label small{font-size:13px;color:var(--muted)}
+.swatch label{font-size:15px;min-height:44px;padding:6px 15px 6px 8px}.swatch .chip{width:26px;height:26px}
+.opt-sub,.check{font-size:14px;color:var(--muted)}
+.qtyrow{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.stepper{height:48px}.stepper button{width:46px;font-size:20px}.stepper input{font-size:16px;width:44px}
+.spare{border:0;background:none;padding:0;min-height:44px;font:560 15px var(--sans);letter-spacing:inherit;color:var(--accent-text);cursor:pointer;text-decoration:underline;text-decoration-color:#e9b9a5;text-underline-offset:4px}
+.tech{border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}.tech summary{display:flex;align-items:center;gap:12px;min-height:54px;cursor:pointer;list-style:none;font-size:15px}.tech summary::-webkit-details-marker{display:none}
+.tech summary b{font-weight:560}.tech summary span{margin-left:auto;color:var(--muted)}.tech summary::after{content:'+';font-size:22px;width:16px;text-align:center}.tech[open] summary::after{content:'–'}
+.arrive{color:var(--ink);font-weight:540;margin-top:10px}.promise{font-size:14px;line-height:1.5;color:var(--muted);text-align:center;margin-top:14px}.promise b{color:var(--ink);font-weight:560}
+@media(min-width:901px){.reviews-grid{display:block;columns:3;column-gap:clamp(28px,4%,60px)}.review{break-inside:avoid;margin-bottom:46px}}
+.techin{display:grid;gap:22px;padding:6px 0 22px}
+.file-name,.specs,.link-btn{font-size:14px}.specs select{font-size:14px}
+.pb-label{font-size:14px;text-transform:none;letter-spacing:0}.pb-meta,.pb-note,.pb-break summary,.pb-break table,.pb-break td:last-child{font-size:14px}
+.field-group label{font-size:15px}.fine-print{font-size:14px}
+.pricebar{display:flex;align-items:center;gap:14px;background:#fff;transition:opacity .2s,visibility .2s}.pricebar.off{opacity:0;visibility:hidden}
+.pricebar span{flex:1;min-width:0}.pricebar b{display:block;font-size:25px;font-weight:620;letter-spacing:-.045em;line-height:1.1}.pricebar small{display:block;font-size:14px;color:var(--muted);margin-top:3px}
+.pricebar button{flex:none;border:0;border-radius:99px;min-height:48px;padding:12px 24px;background:#d8410c;color:#fff;font:600 16px var(--sans);letter-spacing:-.02em;cursor:pointer}
+#quoteForm.sample :is(.promise,.field-row,.field-group,#finePrint,#units,.specs label,.specs span+span,#addPart){display:none!important}
+#sample{border:0;background:none;padding:0;min-height:44px;font:500 1em var(--sans);letter-spacing:inherit;color:var(--ink);text-decoration:underline;text-decoration-color:#b3b3b4;text-underline-offset:3px;cursor:pointer}
+.stage .nofl.link{margin-top:0;font-size:16px}
+@media(max-width:900px){.pricebar{position:fixed;z-index:90;left:0;right:0;bottom:0;padding:11px var(--g) calc(11px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 #0001,0 -10px 26px #0000000f}}
+@media(min-width:901px){.viewer{height:min(54vh,560px)}.pricebar{margin-top:18px;padding-top:18px;border-top:1px solid var(--hair)}.stage .nofl.link{font-size:17px}}
+@media(max-width:380px){.seg label{font-size:14px}.seg label small{font-size:12.5px}.pricebar small{font-size:13px}.pricebar button{padding:12px 18px}.stage .nofl.link{font-size:14.5px}}
+/* footer: one line for all of Ireland, the places inside it */
+.footer-grid{grid-template-columns:2fr 1fr 1fr}
+.places{border-top:1px solid #e6e6e7;margin-bottom:0}.places summary{display:flex;justify-content:space-between;align-items:center;min-height:60px;cursor:pointer;list-style:none;font-size:15px;font-weight:550}.places summary::-webkit-details-marker{display:none}.places summary::after{content:'+';font-size:22px;font-weight:400}.places[open] summary::after{content:'–'}
+.places p{display:flex;flex-wrap:wrap;gap:0 22px;padding:0 0 18px}.places a{display:inline-flex;align-items:center;min-height:44px;font-size:15px;color:#5c5c66;text-decoration:none}.places a:hover{color:#0b0b0c;text-decoration:underline}
+.footer-copy{color:#5c5c66}
+@media(max-width:900px){.footer-grid{grid-template-columns:1fr 1fr;gap:30px 20px}.footer-grid>div:first-child{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -1028,7 +1057,7 @@ footer{background:#fff}.footer-col-title{text-transform:none;letter-spacing:-.01
 <a class="again" href="/"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg>Start over</a>
 <div class="say"><h1 id="headline">Make it real<span>.</span></h1><p><b>3D printing from €6.</b> Price in seconds.</p></div>
 <div class="show"><div class="float"><img id="ringStill" src="ring.webp" width="1200" height="1000" alt="" fetchpriority="high"><canvas id="ring" width="600" height="500" tabindex="0" role="img" aria-label="A black fluted ring in 3D. Drag or use the arrow keys to turn it."></canvas></div>
-<div class="ctl"><button type="button" id="ringTurn" aria-label="Turn the ring"><svg width="26" height="22" viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17C4.8 16.3 1.8 14.3 1.8 11.6C1.8 8.3 7.7 5.6 15 5.6C22.3 5.6 28.2 8.3 28.2 11.6C28.2 14.8 22.9 17.3 16.1 17.6M19.2 14.2L15.6 17.6L19.2 20.7"/></svg>Drag to rotate</button><div class="tones" role="group" aria-label="Colour"><button type="button" data-tone="Black" aria-label="Black" aria-pressed="true"></button><button type="button" data-tone="Grey" aria-label="Grey" aria-pressed="false"></button><button type="button" data-tone="Natural" aria-label="Natural" aria-pressed="false"></button><button type="button" data-tone="White" aria-label="White" aria-pressed="false"></button></div></div></div>
+<div class="ctl"><button type="button" id="ringTurn" aria-label="Turn the ring"><svg width="26" height="22" viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17C4.8 16.3 1.8 14.3 1.8 11.6C1.8 8.3 7.7 5.6 15 5.6C22.3 5.6 28.2 8.3 28.2 11.6C28.2 14.8 22.9 17.3 16.1 17.6M19.2 14.2L15.6 17.6L19.2 20.7"/></svg>Drag to rotate</button><div class="tones" role="group" aria-label="Colour"><button type="button" data-tone="Black" aria-label="Black" aria-pressed="true"></button><button type="button" data-tone="Grey" aria-label="Grey" aria-pressed="false" hidden></button><button type="button" data-tone="Natural" aria-label="Natural" aria-pressed="false"></button><button type="button" data-tone="White" aria-label="White" aria-pressed="false"></button></div></div></div>
 <div class="act"><div id="order">
     <div class="order-card">
       <div class="order-title"><span class="dot"></span><span id="cardTitle">Instant quote</span></div>
@@ -1068,39 +1097,43 @@ footer{background:#fff}.footer-col-title{text-transform:none;letter-spacing:-.01
             </select>
           </div>
           <div id="alerts"></div>
+          <div class="alert thin" id="thinNote" hidden></div>
+          <div class="pricebar off" id="pricebar"><span><b id="barAmount"></b><small id="barNote"></small></span><button type="button" id="barGo">Continue</button></div>
           </div>
           <div class="q-side">
 
           <div class="opts">
-            <div>
+            <div class="full">
               <span class="opt-label">Material</span>
               <div class="seg" role="radiogroup" aria-label="Material">
-                <input type="radio" name="material" id="m-pla" value="PLA" checked><label for="m-pla">PLA<small>included</small></label>
-                <input type="radio" name="material" id="m-petg" value="PETG"><label for="m-petg">PETG<small>+€1</small></label>
-                <input type="radio" name="material" id="m-tpu" value="TPU"><label for="m-tpu">TPU<small>flexible · +€2</small></label>
+                <input type="radio" name="material" id="m-pla" value="PLA" checked><label for="m-pla">PLA<small>Everyday</small></label>
+                <input type="radio" name="material" id="m-petg" value="PETG"><label for="m-petg">PETG<small>Tough · +€1</small></label>
+                <input type="radio" name="material" id="m-tpu" value="TPU"><label for="m-tpu">TPU<small>Flexible · +€2</small></label>
               </div>
             </div>
-            <div id="qtyField">
-              <span class="opt-label">Quantity</span>
-              <div class="stepper">
-                <button type="button" id="qtyMinus" aria-label="Fewer">−</button>
-                <input type="number" id="qty" name="qty" value="1" min="1" max="100" inputmode="numeric" aria-label="Quantity">
-                <button type="button" id="qtyPlus" aria-label="More">+</button>
-              </div>
-            </div>
-
             <div class="full">
               <span class="opt-label">Colour</span>
               <div class="swatches" role="radiogroup" aria-label="Colour">
                 <span class="swatch" data-mats="PLA PETG TPU"><input type="radio" name="colour" id="c-black" value="Black" checked><label for="c-black"><span class="chip" style="background:#232226"></span>Black</label></span>
                 <span class="swatch" data-mats="PLA PETG"><input type="radio" name="colour" id="c-white" value="White"><label for="c-white"><span class="chip" style="background:#f7f6f2"></span>White</label></span>
-                <span class="swatch" data-mats="PLA"><input type="radio" name="colour" id="c-grey" value="Grey"><label for="c-grey"><span class="chip" style="background:#8f8c86"></span>Grey</label></span>
+                <!-- grey is out of stock: put PLA back in data-mats, and the grey dot back under the ring, when it returns -->
+                <span class="swatch" data-mats="" hidden><input type="radio" name="colour" id="c-grey" value="Grey"><label for="c-grey"><span class="chip" style="background:#8f8c86"></span>Grey</label></span>
                 <span class="swatch" data-mats="PLA"><input type="radio" name="colour" id="c-natural" value="Natural"><label for="c-natural"><span class="chip" style="background:#ebe1c8"></span>Natural</label></span>
                 <span class="swatch" data-mats="TPU" hidden><input type="radio" name="colour" id="c-purple" value="Purple" disabled><label for="c-purple"><span class="chip" style="background:#6b3fa0"></span>Purple</label></span>
               </div>
               <p class="opt-sub" id="tpuNote" hidden>TPU is rubbery and bends back into shape: grips, bumpers, seals, cases. Black or purple.</p>
             </div>
 
+            <div class="full" id="qtyField">
+              <span class="opt-label">Quantity</span>
+              <div class="qtyrow"><div class="stepper">
+                <button type="button" id="qtyMinus" aria-label="Fewer">−</button>
+                <input type="number" id="qty" name="qty" value="1" min="1" max="100" inputmode="numeric" aria-label="Quantity">
+                <button type="button" id="qtyPlus" aria-label="More">+</button>
+              </div><button type="button" class="spare" id="spare" hidden></button></div>
+            </div>
+
+            <details class="full tech" id="tech"><summary><b>Strength and finish</b><span id="techNow">Standard</span></summary><div class="techin">
             <div class="full">
               <span class="opt-label">Strength <span class="hint">· how solid the inside is</span></span>
               <div class="seg" role="radiogroup" aria-label="Strength">
@@ -1127,9 +1160,10 @@ footer{background:#fff}.footer-col-title{text-transform:none;letter-spacing:-.01
               </div>
               <p class="opt-sub" id="supportNote"></p>
             </div>
+            </div></details>
 
             <div class="full">
-              <span class="opt-label">Timelapse video <span class="hint">· free</span></span>
+              <span class="opt-label">Watch yours being printed? <span class="hint">A short timelapse, free</span></span>
               <div class="seg" role="radiogroup" aria-label="Timelapse video">
                 <input type="radio" name="timelapse" id="tl-yes" value="yes"><label for="tl-yes">Yes, send it<small>by WhatsApp or email</small></label>
                 <input type="radio" name="timelapse" id="tl-no" value="no" checked><label for="tl-no">No thanks<small>just the part</small></label>
@@ -1138,12 +1172,12 @@ footer{background:#fff}.footer-col-title{text-transform:none;letter-spacing:-.01
             </div>
 
             <div class="full">
-              <span class="opt-label">Ready</span>
+              <span class="opt-label">Ready by</span>
               <div class="seg" role="radiogroup" aria-label="Ready">
-                <input type="radio" name="when" id="w-std" value="standard" checked><label for="w-std">2–3 days<small>standard</small></label>
-                <input type="radio" name="when" id="w-rush" value="rush"><label for="w-rush">Next day<small id="rushSmall">included under 4 h</small></label>
+                <input type="radio" name="when" id="w-std" value="standard" checked><label for="w-std"><span id="stdDay">2–3 days</span><small>standard</small></label>
+                <input type="radio" name="when" id="w-rush" value="rush"><label for="w-rush"><span id="rushDay">Next day</span><small id="rushSmall">included under 4 h</small></label>
               </div>
-              <p class="opt-sub" id="rushNote" hidden>This job is too long to promise for tomorrow.</p>
+              <p class="opt-sub" id="rushNote" hidden>This job is too long to promise for the next day.</p>
             </div>
 
             <div class="full">
@@ -1152,6 +1186,7 @@ footer{background:#fff}.footer-col-title{text-transform:none;letter-spacing:-.01
                 <input type="radio" name="delivery" id="d-post" value="post"><label for="d-post"><b>Delivery across Ireland</b><small id="postSmall">An Post · from €5</small><strong id="postTotal"></strong></label>
                 <input type="radio" name="delivery" id="d-collect" value="collect" checked><label for="d-collect"><b>Collect in Cork City</b><small>City centre · free</small><strong id="collectTotal"></strong></label>
               </div>
+              <p class="opt-sub arrive" id="arrive" hidden></p>
               <p class="opt-sub" id="deliveryNote">Pick up in Cork City centre. We send the exact address when it's ready.</p>
             </div>
           </div>
@@ -1194,6 +1229,7 @@ footer{background:#fff}.footer-col-title{text-transform:none;letter-spacing:-.01
           </div>
           <button class="btn-submit" type="submit" id="submitBtn" disabled>Order →</button>
           <p class="form-error" id="formError" hidden></p>
+          <p class="promise"><b>Our promise.</b> If it arrives damaged or we got it wrong, we print it again or refund you.</p>
           <p class="fine-print" id="finePrint">You pay on the next page, by card, Apple Pay or Google Pay. Secure checkout by Stripe.</p>
           </div>
         </form>
@@ -1215,7 +1251,8 @@ footer{background:#fff}.footer-col-title{text-transform:none;letter-spacing:-.01
       </div>
     </div>
 </div>
-<p class="nofl">No 3D file? Start with a <a href="/idea?from=drawing" data-place="top-drawing">drawing</a> or <a href="/idea" data-place="top-photo">photo</a></p></div>
+<p class="nofl">No 3D file? Start with a <a href="/idea?from=drawing" data-place="top-drawing">drawing</a> or <a href="/idea" data-place="top-photo">photo</a></p>
+<p class="nofl link">Just looking? <button type="button" id="sample">See what this ring costs</button></p></div>
 <div class="post"><a href="#delivery"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17H2V5.5h13V17H8.6M15 9h4l3.5 4.5V17h-1.6m-5.9 0h1.5"/><circle cx="6.25" cy="17.5" r="2.25"/><circle cx="18.7" cy="17.5" r="2.25"/></svg><span><b>Delivery in Ireland</b>€5 or €9</span></a><a href="#delivery"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22S4.5 15 4.5 9.5a7.5 7.5 0 0 1 15 0C19.5 15 12 22 12 22Z"/><circle cx="12" cy="9.5" r="2.6"/></svg><span><b>Free collection</b>in Cork City</span></a></div>
 </div><div class="veil" id="veil" hidden>Drop your 3D file here<span>.</span></div></section>
 <script>
@@ -1251,8 +1288,13 @@ footer{background:#fff}.footer-col-title{text-transform:none;letter-spacing:-.01
     </div>
     <p class="section-sub">Straight from our Google reviews, word for word.</p>
   </div>
-  <div class="rating-row"><img src="google-g.png" width="44" height="44" alt="Google"><span class="rating-big">5.0</span><span class="gs" role="img" aria-label="Rated 5 out of 5">★★★★★</span><span class="rating-meta"><a href="https://g.page/r/CYiCOIpLPXshEAE" target="_blank" rel="noopener">See our reviews on Google</a></span></div>
+  <div class="rating-row"><img src="google-g.png" width="44" height="44" alt="Google"><span class="rating-big">5.0</span><span class="gs" role="img" aria-label="Rated 5 out of 5">★★★★★</span><span class="rating-meta"><a href="https://g.page/r/CYiCOIpLPXshEAE" target="_blank" rel="noopener">All 17 reviews on Google</a></span></div>
   <div class="reviews-grid">
+    <figure class="review">
+      <span class="gs" role="img" aria-label="5 out of 5 stars">★★★★★</span>
+      <blockquote>“This service was excellent. The file, a replacement knob for a boiler unit, was printed very quickly and to a very high standard, and fitted perfectly. The service was very friendly and helpful. Would fully recommend.”</blockquote>
+      <figcaption class="by"><img src="google-g.png" width="18" height="18" alt="Google">Dominic F.</figcaption>
+    </figure>
     <figure class="review">
       <span class="gs" role="img" aria-label="5 out of 5 stars">★★★★★</span>
       <blockquote>“Highly professional work and top quality. The pieces came out exactly as I wanted, with a flawless finish and fast delivery. Totally recommend!”</blockquote>
@@ -1260,8 +1302,18 @@ footer{background:#fff}.footer-col-title{text-transform:none;letter-spacing:-.01
     </figure>
     <figure class="review">
       <span class="gs" role="img" aria-label="5 out of 5 stars">★★★★★</span>
-      <blockquote>“Amazing service! Ordered a custom piece for my hobbyist RC car and it worked without a hassle!”</blockquote>
-      <figcaption class="by"><img src="google-g.png" width="18" height="18" alt="Google">fox clock</figcaption>
+      <blockquote>“Very nice guy, great communication and quick turn around.”</blockquote>
+      <figcaption class="by"><img src="google-g.png" width="18" height="18" alt="Google">Richard O.</figcaption>
+    </figure>
+    <figure class="review">
+      <span class="gs" role="img" aria-label="5 out of 5 stars">★★★★★</span>
+      <blockquote>“A highly recommended vendor! A competitive price, quick turnaround, easy to use booking system, detailed and prompt communication! Most importantly, an annoying sim shifter issue solved!”</blockquote>
+      <figcaption class="by"><img src="google-g.png" width="18" height="18" alt="Google">Andrius R.</figcaption>
+    </figure>
+    <figure class="review">
+      <span class="gs" role="img" aria-label="5 out of 5 stars">★★★★★</span>
+      <blockquote>“Very good quality, very fast, and affordable, I didn't ask for a delivery, but I could pick up the next day”</blockquote>
+      <figcaption class="by"><img src="google-g.png" width="18" height="18" alt="Google">Dario S.</figcaption>
     </figure>
     <figure class="review">
       <span class="gs" role="img" aria-label="5 out of 5 stars">★★★★★</span>
@@ -1270,8 +1322,13 @@ footer{background:#fff}.footer-col-title{text-transform:none;letter-spacing:-.01
     </figure>
     <figure class="review">
       <span class="gs" role="img" aria-label="5 out of 5 stars">★★★★★</span>
-      <blockquote>“Very nice guy, great communication and quick turn around.”</blockquote>
-      <figcaption class="by"><img src="google-g.png" width="18" height="18" alt="Google">Richard O.</figcaption>
+      <blockquote>“Amazing service! Ordered a custom piece for my hobbyist RC car and it worked without a hassle!”</blockquote>
+      <figcaption class="by"><img src="google-g.png" width="18" height="18" alt="Google">fox clock</figcaption>
+    </figure>
+    <figure class="review">
+      <span class="gs" role="img" aria-label="5 out of 5 stars">★★★★★</span>
+      <blockquote>“Very happy and satisfied with the quality of the components! Great communication as well!”</blockquote>
+      <figcaption class="by"><img src="google-g.png" width="18" height="18" alt="Google">Prasanna R.</figcaption>
     </figure>
     <figure class="review">
       <span class="gs" role="img" aria-label="5 out of 5 stars">★★★★★</span>
@@ -1306,7 +1363,7 @@ footer{background:#fff}.footer-col-title{text-transform:none;letter-spacing:-.01
     <div class="mat-cell">
       <div class="mat-name">On request</div>
       <span class="mat-best">Colours &amp; carbon fibre</span>
-      <p class="mat-desc">PLA in white, black, grey and natural and PETG in black and white are in stock. Other colours, and PET-CF (carbon fibre) for stiff, heat-resistant parts, are ordered in for your job: a few extra days, priced by hand.</p>
+      <p class="mat-desc">PLA in white, black and natural and PETG in black and white are in stock. Other colours, and PET-CF (carbon fibre) for stiff, heat-resistant parts, are ordered in for your job: a few extra days, priced by hand.</p>
       <span class="mat-tag">Ask us</span>
     </div>
   </div></details></div></section>
@@ -1346,6 +1403,10 @@ footer{background:#fff}.footer-col-title{text-transform:none;letter-spacing:-.01
     <details>
       <summary>Is the instant price the final price?</summary>
       <p>Yes. It only changes if the file has a problem, and we always tell you first. If we can't print it, you get a full refund.</p>
+    </details>
+    <details>
+      <summary>What if my print arrives damaged or wrong?</summary>
+      <p>Send us a photo on <a href="https://wa.me/353832059510" target="_blank" rel="noopener">WhatsApp</a> or to <a href="mailto:hello@3dplease.ie">hello@3dplease.ie</a>. If it was damaged on the way or we got it wrong, we print it again or refund you.</p>
     </details>
     <details>
       <summary>How do I pay?</summary>
@@ -1446,26 +1507,10 @@ footer{background:#fff}.footer-col-title{text-transform:none;letter-spacing:-.01
         <li><a href="#faq">FAQ</a></li>
       </ul>
     </div>
-    <div>
-      <span class="footer-col-title">We post to</span>
-      <ul class="footer-links">
-        <li><a href="/3d-printing-ireland">All of Ireland</a></li>
-        <li><a href="/3d-printing-county-cork">County Cork</a></li>
-        <li><a href="/3d-printing-dublin">Dublin</a></li>
-        <li><a href="/3d-printing-limerick">Limerick</a></li>
-        <li><a href="/3d-printing-galway">Galway</a></li>
-        <li><a href="/3d-printing-waterford">Waterford</a></li>
-        <li><a href="/3d-printing-kilkenny">Kilkenny</a></li>
-        <li><a href="/3d-printing-wexford">Wexford</a></li>
-        <li><a href="/3d-printing-sligo">Sligo</a></li>
-        <li><a href="/3d-printing-belfast">Belfast</a></li>
-        <li><a href="/3d-printing-northern-ireland">Northern Ireland</a></li>
-      </ul>
-    </div>
   </div>
+  <details class="places"><summary>We deliver all over Ireland</summary><p><a href="/3d-printing-ireland">3D printing in Ireland</a> <a href="/3d-printing-county-cork">County Cork</a> <a href="/3d-printing-dublin">Dublin</a> <a href="/3d-printing-galway">Galway</a> <a href="/3d-printing-limerick">Limerick</a> <a href="/3d-printing-waterford">Waterford</a> <a href="/3d-printing-kilkenny">Kilkenny</a> <a href="/3d-printing-wexford">Wexford</a> <a href="/3d-printing-sligo">Sligo</a> <a href="/3d-printing-belfast">Belfast</a> <a href="/3d-printing-northern-ireland">Northern Ireland</a></p></details>
   <div class="footer-bottom">
     <span class="footer-copy">© 2026 3D Please — Cork, Ireland</span>
-    <span class="footer-copy">+353832059510 · hello@3dplease.ie</span>
   </div>
 </footer>
 
@@ -1487,6 +1532,8 @@ const CONFIG = {
   rushFee: 3.00,           // € next day, only for jobs longer than rushFreeHours
   rushFreeHours: 4,        // next day included for prints up to this long
   rushMaxHours: 14,        // longer jobs can't be promised for tomorrow
+  closed: ['2026-12-25', '2027-01-01'],   // days we don't print or hand over (same as the hours on Google)
+  noPost: ['2026-12-25', '2026-12-26', '2026-12-28', '2027-01-01', '2027-02-01', '2027-03-17', '2027-03-29', '2027-05-03', '2027-06-07', '2027-08-02', '2027-10-25'],   // no An Post, besides weekends
   roundTo: 0.50,           // round final price up to this step
   density: { PLA: 1.24, PETG: 1.27, TPU: 1.21 },         // g/cm³
   layerMm: { draft: 0.24, standard: 0.20, fine: 0.16 },  // layer height per finish
@@ -1540,6 +1587,19 @@ $('changeFile').addEventListener('click', () => fileInput.click());
 $('addPart').addEventListener('click', () => $('addInput').click());
 $('addInput').addEventListener('change', () => { const fs = [...$('addInput').files]; $('addInput').value = ''; addParts(fs); });
 
+// The ring on the first screen, priced like any other file. Nothing is uploaded and it can't be ordered.
+$('sample').addEventListener('click', () => {
+  const { v, t } = printObject.loop(false), out = new DataView(new ArrayBuffer(84 + t.length / 3 * 50));
+  let lo = Infinity, hi = -Infinity; for (let i = 0; i < v.length; i += 3) { lo = Math.min(lo, v[i]); hi = Math.max(hi, v[i]); }
+  const k = 80 / (hi - lo);                                      // 80 mm across
+  out.setUint32(80, t.length / 3, true);
+  for (let i = 0, o = 84; i < t.length; i += 3, o += 50)
+    for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) out.setFloat32(o + 12 + a * 12 + b * 4, v[t[i + a] * 3 + b] * k, true);
+  const f = new File([out.buffer], 'ring.stl'); f.sample = true;
+  track('sample_quote');
+  intake([f]);
+});
+
 // One or several files: the first becomes the order's first part, the rest are added to it.
 async function intake(files) {
   if (!files.length) return;
@@ -1565,12 +1625,13 @@ async function handleFile(file) {
   if (file.size > CONFIG.maxFileMB * 1024 * 1024) {
     showUploadError(`That file is over ${CONFIG.maxFileMB} MB. Send it on WhatsApp or email instead.`); return;
   }
-  Object.assign(state, { file, ext, positions: null, analysis: null, manual: null, quote: null, more: [], qty: 1, partErr: null });
+  Object.assign(state, { file, ext, positions: null, analysis: null, manual: null, quote: null, more: [], qty: 1, partErr: null, sample: !!file.sample });
+  form.classList.toggle('sample', state.sample);
   $('uploadError')?.remove();
   renderParts();
   $('uploadStep').hidden = true;
   form.hidden = false;
-  $('fileName').textContent = file.name;
+  $('fileName').textContent = state.sample ? 'Our ring, as an example' : file.name;
   $('specs').hidden = true;
   $('alerts').innerHTML = '';
   $('units').value = '1';
@@ -1589,6 +1650,7 @@ async function handleFile(file) {
     analyse();
     state.shownOrient = state.analysis.orient;
     await showModel(rotated(state.positions, ORIENTS[state.analysis.orient].m), { reveal: false });
+    if (state.sample && V) V.camera.position.set(75, 185, 120);   // from above, so the hole shows
   } catch (err) {
     console.error(err);
     if (isStep) {
@@ -1897,7 +1959,7 @@ function analyse() {
   const a = state.analysis;
 
   $('specs').hidden = false;
-  $('dims').textContent = a.size.map(v => v < 10 ? v.toFixed(1) : Math.round(v)).join(' × ') + ' mm';
+  $('dims').textContent = a.size.map(v => +v.toFixed(1)).join(' × ') + ' mm';
 
   const alerts = [];
   const maxDim = Math.max(...a.size);
@@ -1939,7 +2001,7 @@ const PRINT = {
   vOuter: 60, vInner: 120, vSolid: 150, vTop: 150, vFirst: 50, vFirstInfill: 105, vSparseMax: 150, vBridge: 50,
   overhang: [[0.5, 40], [0.75, 20], [1.0, 10]],          // overhang fraction above -> outer wall speed
   acc: 4000, accOuter: 2000, accTop: 2000, accFirst: 500, jerk: 9,
-  maxFlow: { PLA: 12, PETG: 12, TPU: 3.2 }, density: { PLA: 1.24, PETG: 1.27, TPU: 1.21 },   // TPU: Bambu Studio "Generic TPU" max volumetric speed
+  maxFlow: { PLA: 12, PETG: 12, TPU: 2 }, density: { PLA: 1.24, PETG: 1.27, TPU: 1.21 },   // TPU: what the 95A in stock is really printed at (was 3.2, Bambu Studio "Generic TPU")
   minLayerTime: 8, minSpeed: 20, brimMm: 5,
   gyroidK: 27,          // fitted: gyroid speed (mm/s) per mm of line spacing
   anchor: { 0.15: 1.58, 0.4: 0 },   // fitted: infill anchor per line end (mm), at most the region's outline
@@ -2394,6 +2456,42 @@ function estimateOrder(c, infill, material, qty) {
   return r;
 }
 
+// Walls under 0.8 mm (less than two printed lines): what disappears from each layer when it's shrunk by 0.4 mm and grown back.
+// Small leftovers are only sharp corners, so a spot counts from 1.2 mm² and over at least 1 mm of height.
+function thinSpots(sl) {
+  const C = cl(), found = [];
+  const step = Math.max(1, Math.round(0.4 / sl.h));
+  let run = 0, best = 0;
+  for (let i = 0; i < sl.N; i += step) {
+    const P = sl.layers[i].poly; let hit = false;
+    if (P.length) {
+      const kept = offsetPaths(offsetPaths(P, -0.4), 0.42);
+      for (const r of diff(P, kept)) {
+        const a = Math.abs(C.Clipper.Area(r)) / (SC * SC);
+        if (a >= 1.2) { hit = true; if (found.length < 900) found.push({ z: (i + 0.5) * sl.h, r }); }
+      }
+    }
+    run = hit ? run + step * sl.h : 0; best = Math.max(best, run);
+  }
+  return best >= 1 ? found : [];
+}
+// Say it, and outline the places in orange on the model.
+function thinWalls() {
+  const parts = allParts(), o = readOpts(), h = CONFIG.layerMm[o.quality];
+  const spots = parts.map(p => p.profiles?.[h]?.thin || []), n = spots.filter(x => x.length).length;
+  $('thinNote').hidden = !n || state.sample;
+  $('thinNote').textContent = isMulti() ? 'Some parts have walls under 0.8 mm. They print, but they\'ll be delicate.' : 'Some walls are under 0.8 mm, outlined in orange. They print, but they\'ll be delicate. Thicker is safer if you can change the file.';
+  if (isMulti() || state.sample || !V?.mesh || !state.box || !n) return;
+  const key = state.file.name + h + $('units').value;
+  if (V.mesh.userData.thin === key) return;
+  V.mesh.userData.thin = key;
+  V.mesh.children.slice().forEach(c => { V.mesh.remove(c); c.geometry.dispose(); });
+  const s = parseFloat($('units').value), [mx, my, mz] = state.box.mn, pts = [];
+  for (const { z, r } of spots[0]) for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length]; pts.push((a.X / SC + mx) / s, (a.Y / SC + my) / s, (z + mz) / s, (b.X / SC + mx) / s, (b.Y / SC + my) / s, (z + mz) / s); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+  V.mesh.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xf04e14, depthTest: false, transparent: true, opacity: 0.75 })));
+}
+
 let clipperLoading = null;
 function loadClipper() {
   if (typeof ClipperLib !== 'undefined' || globalThis.ClipperLib) return Promise.resolve();
@@ -2444,6 +2542,7 @@ function scheduleSlice(p, h, fk) {
       if (!c) { const sl = sliceLayers(pos, h); c = p.profiles[h] = { sl, sup: supportColumns(sl), built: {} }; }
       const material = Object.keys(PRINT.maxFlow).find(m => PRINT.maxFlow[m] === fk) || 'PLA';
       if (!c.built[fk]) c.built[fk] = buildLayers(c.sl, material);
+      if (!c.thin) c.thin = thinSpots(c.sl);
     } catch (err) {
       console.error(err);
       if (p.oriented === pos) p.manual = 'unreadable';
@@ -2497,7 +2596,23 @@ function computeQuote(a, o) {
 const eur = v => '€' + v.toFixed(2);
 const fmtHours = h => { const m = Math.round(h * 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min`; };
 
-function render() {
+// Real dates, counted from the customer's today: ready day, then the day An Post should bring it.
+const isoDay = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const dayName = d => d.toLocaleDateString('en-IE', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
+function addDays(from, n, open) { const d = new Date(from.getFullYear(), from.getMonth(), from.getDate(), 12); while (n > 0) { d.setDate(d.getDate() + 1); if (open(d)) n--; } return d; }
+const openDay = d => !CONFIG.closed.includes(isoDay(d));
+const readyDay = rush => { const now = new Date(); return addDays(openDay(now) ? now : addDays(now, 1, openDay), rush ? 1 : 3, openDay); };   // an order placed on a closed day starts the day after
+const postDay = d => d.getDay() % 6 !== 0 && !CONFIG.noPost.includes(isoDay(d));
+function arrivalDay(ready) { let sent = ready; if (!postDay(sent)) sent = addDays(sent, 1, postDay); return addDays(sent, 1, postDay); }
+function showDates() {
+  const o = readOpts(), ready = readyDay(o.rush), quoted = !!state.quote;
+  $('stdDay').textContent = dayName(readyDay(false)); $('rushDay').textContent = dayName(readyDay(true));
+  $('arrive').hidden = !quoted;
+  $('arrive').textContent = o.post ? `Usually with you by ${dayName(arrivalDay(ready))}. Northern Ireland takes a little longer.` : `Ready to collect by ${dayName(ready)}.`;
+}
+
+function render() { $('spare').hidden = true; renderQuote(); showDates(); thinWalls(); priceBar(); }
+function renderQuote() {
   preUpload();
   const o = readOpts();
   const btn = $('submitBtn');
@@ -2557,7 +2672,7 @@ function render() {
     btn.textContent = 'Order →'; btn.disabled = true;
     return;
   }
-  if (state.tracked !== state.file) { state.tracked = state.file; track('view_quote', { currency: 'EUR', value: q.total }); }
+  if (state.tracked !== state.file) { state.tracked = state.file; if (!state.sample) track('view_quote', { currency: 'EUR', value: q.total }); }
   $('rushSmall').textContent = q.rushFree ? 'included' : `+€${CONFIG.rushFee} · if capacity`;
   $('postSmall').textContent = `An Post · €${q.shippingFee} postage`;
   $('postTotal').textContent = eur(q.printTotal + q.shippingFee); $('collectTotal').textContent = eur(q.printTotal);
@@ -2594,10 +2709,43 @@ function render() {
   const ownModel = /^3DM-\d{6}-/.test((state.file && state.file.name) || '');   // made on our Photo to 3D page, paid there
   $('pbNote').textContent = (ownModel ? 'Your 3D model is already paid. This is only for the print. ' : '') + 'We only change it if the file has a problem, and we tell you first. Pay by card when you order.' +
     (o.post ? ' Includes An Post delivery anywhere in Ireland.' : '');
-  btn.textContent = `Order & pay ${eur(q.total)} →`;
+  btn.textContent = state.sample ? 'Price your own file' : `Order & pay ${eur(q.total)} →`;
   btn.disabled = false;
+  if (state.sample) $('pbNote').textContent = 'This is what our ring would cost. Your own file gets its price the same way.';
+  offerSpare(o, q);
   $('finePrint').textContent = 'You pay on the next page, by card, Apple Pay or Google Pay. Secure checkout by Stripe.';
 }
+
+// "Add another for €1.50": the real difference in the total, postage included. Shown when it's worth saying.
+function offerSpare(o, q) {
+  if (isMulti() || state.sample || o.qty >= 100) return;
+  const more = computeQuote(state.analysis, { ...o, qty: o.qty + 1 });
+  if (!more || (o.rush && !more.rushAllowed)) return;
+  const extra = more.total - q.total;
+  if (extra > 0.6 * q.printTotal / o.qty) return;
+  $('spare').textContent = extra < 0.01 ? 'Add another at no extra cost' : `Add another for ${eur(extra)}`;
+  $('spare').hidden = false;
+}
+$('spare').addEventListener('click', () => { track('add_spare'); $('qtyPlus').click(); });
+
+// The price stays on screen while you choose; it steps aside when the full price box comes into view.
+function priceBar() {
+  const o = readOpts(), q = state.quote, bar = $('pricebar'), manual = orderManual();
+  $('barAmount').textContent = $('pbAmount').textContent;
+  $('barNote').textContent = manual ? 'We reply with a fixed price' : !q ? 'Working it out…'
+    : o.post ? `Delivered · ${eur(q.printTotal)} collected` : `Collected · ${eur(q.printTotal + q.shippingFee)} delivered`;
+  $('barGo').textContent = state.sample ? 'Try your file' : 'Continue';
+  const word = { strength: { strong: 'Strong', solid: 'Solid' }, quality: { draft: 'Draft', fine: 'Fine' } };
+  $('techNow').textContent = [word.strength[o.strength], word.quality[o.quality]].filter(Boolean).join(' · ') || 'Standard';
+  const box = $('pbAmount').getBoundingClientRect();
+  bar.classList.toggle('off', form.hidden || (!state.analysis && !manual) || box.bottom < innerHeight);
+}
+addEventListener('scroll', priceBar, { passive: true }); addEventListener('resize', priceBar);
+$('barGo').addEventListener('click', () => {
+  if (state.sample) { fileInput.click(); return; }
+  const y = $('pbLabel').closest('.price-box').getBoundingClientRect().top + scrollY - 92;
+  scrollTo({ top: y, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+});
 
 // Each colour swatch lists the materials it's stocked in (data-mats); TPU is black or purple only.
 function syncColours() {
@@ -3093,7 +3241,7 @@ function buildOrder() {
   const a = state.analysis, q = state.quote;
   const order = {
     file: { name: state.file.name, sizeKB: Math.round(state.file.size / 1024), type: state.ext },
-    options: { material: o.material, colour: o.colour, strength: o.strength, finish: o.quality, supports: !state.needsSupports ? 'Not needed' : o.removeSupports ? 'We remove them' : 'Leave them on', timelapse: o.timelapse ? (o.shareOk ? 'Yes · OK to share on Instagram' : 'Yes · private') : 'No', quantity: o.qty, ready: o.rush ? 'Next day' : '2–3 days', delivery: o.post ? 'An Post' : 'Collect in Cork' },
+    options: { material: o.material, colour: o.colour, strength: o.strength, finish: o.quality, supports: !state.needsSupports ? 'Not needed' : o.removeSupports ? 'We remove them' : 'Leave them on', timelapse: o.timelapse ? (o.shareOk ? 'Yes · OK to share on Instagram' : 'Yes · private') : 'No', quantity: o.qty, ready: (o.rush ? 'Next day' : '2–3 days') + ` (by ${dayName(readyDay(o.rush))})`, delivery: o.post ? 'An Post' : 'Collect in Cork' },
     model: a ? { sizeMm: a.size.map(v => +v.toFixed(1)), volumeCm3: +(a.volume / 1000).toFixed(2), units: $('units').selectedOptions[0].text, orientation: a.orientLabel || 'as uploaded' } : null,
     quote: q ? { total: q.total, shipping: q.shipping, grams: Math.round(q.grams), hours: +q.hours.toFixed(2) } : { manual: orderManual() },
     customer: { name: fd.get('name').trim(), contact: fd.get('contact').trim(), notes: fd.get('notes').trim(),
@@ -3109,7 +3257,7 @@ function buildOrder() {
 // the small order. Single files only (several parts are joined into one 3MF when ordering).
 // Files that never become an order are binned by the receiver after a few hours.
 function preUpload() {
-  if (previewMode || !CONFIG.endpoint || isMulti() || !state.file) return;
+  if (previewMode || !CONFIG.endpoint || isMulti() || !state.file || state.sample) return;
   if (!state.analysis && !state.manual) return;                 // still reading the file
   if (state.upload && state.upload.file === state.file) return; // already sent (or sending)
   if (state.file.size > CONFIG.maxFileMB * 1024 * 1024) return;
@@ -3143,6 +3291,7 @@ function fileToBase64(file) {
 
 form.addEventListener('submit', async e => {
   e.preventDefault();
+  if (state.sample) { fileInput.click(); return; }
   $('formError').hidden = true;
   if (!state.file) return;
   const name = $('f-name'), contact = $('f-contact');

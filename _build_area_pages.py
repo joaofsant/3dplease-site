@@ -530,10 +530,8 @@ def area_links_html(current=None, cls="area-links"):
     items.append('<a href="/">Cork City (collect free)</a>')
     return f'<div class="{cls}">\n    ' + "\n    ".join(items) + "\n  </div>"
 
-def footer_area_list():
-    lis = [f'<li><a href="{page_path(p)}">{esc(p["nav_name"])}</a></li>' for p in PAGES]
-    lis.append('<li><a href="/">Cork City</a></li>')
-    return "\n        ".join(lis)
+def footer_places():
+    return '<details class="places"><summary>We deliver all over Ireland</summary><p><a href="/3d-printing-ireland">3D printing in Ireland</a> <a href="/3d-printing-county-cork">County Cork</a> <a href="/3d-printing-dublin">Dublin</a> <a href="/3d-printing-galway">Galway</a> <a href="/3d-printing-limerick">Limerick</a> <a href="/3d-printing-waterford">Waterford</a> <a href="/3d-printing-kilkenny">Kilkenny</a> <a href="/3d-printing-wexford">Wexford</a> <a href="/3d-printing-sligo">Sligo</a> <a href="/3d-printing-belfast">Belfast</a> <a href="/3d-printing-northern-ireland">Northern Ireland</a></p></details>'
 
 def build_page(p):
     place = p["place"]
@@ -589,7 +587,7 @@ def build_page(p):
 {FAVICON}
 <link rel="preload" href="/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/area.css?v=4">
-<link rel="stylesheet" href="/form.css?v=2">
+<link rel="stylesheet" href="/form.css?v=3">
 
 {GTAG}
 </head>
@@ -657,7 +655,7 @@ def build_page(p):
     <div class="section-head-left">
       <h2 class="section-label">What people get printed.</h2>
     </div>
-    <p class="section-sub">PLA in white, black, grey and natural. PETG in black and white. Flexible TPU in black and purple. Other colours and carbon fibre on request.</p>
+    <p class="section-sub">PLA in white, black and natural. PETG in black and white. Flexible TPU in black and purple. Other colours and carbon fibre on request.</p>
   </div>
   <div class="cards3">
 {uses}
@@ -766,16 +764,10 @@ def build_page(p):
         <li><a href="/#faq">FAQ</a></li>
       </ul>
     </div>
-    <div>
-      <span class="footer-col-title">We post to</span>
-      <ul class="footer-links">
-        {footer_area_list()}
-      </ul>
-    </div>
   </div>
+  {footer_places()}
   <div class="footer-bottom">
     <span class="footer-copy">© 2026 3D Please — Cork, Ireland</span>
-    <span class="footer-copy">{PHONE} · {EMAIL}</span>
   </div>
 </footer>
 
@@ -964,7 +956,7 @@ def build_idea_page():
 {FAVICON}
 <link rel="preload" href="/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/area.css?v=4">
-<link rel="stylesheet" href="/form.css?v=2">
+<link rel="stylesheet" href="/form.css?v=3">
 <style>{IDEA_CSS}</style>
 
 {GTAG.replace("gtag('config', 'G-JWLKQWBCTT');", "gtag('config', 'G-JWLKQWBCTT', {page_location: location.origin + location.pathname});   // never send a customer's private link to Analytics")}
@@ -1146,16 +1138,10 @@ def build_idea_page():
         <li><a href="/#faq">FAQ</a></li>
       </ul>
     </div>
-    <div>
-      <span class="footer-col-title">We post to</span>
-      <ul class="footer-links">
-        {footer_area_list()}
-      </ul>
-    </div>
   </div>
+  {footer_places()}
   <div class="footer-bottom">
     <span class="footer-copy">© 2026 3D Please — Cork, Ireland</span>
-    <span class="footer-copy">{PHONE} · {EMAIL}</span>
   </div>
 </footer>
 
