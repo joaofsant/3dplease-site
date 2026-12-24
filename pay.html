@@ -165,7 +165,8 @@
   }
 
   // The customer's own piece, left in this browser by the quote page, printing itself layer by layer, and the days to expect
-  function celebrate(fresh) {
+  var drawn = false;
+  function celebrate(fresh, waiting) {
     var open;
     try { open = indexedDB.open('3dplease', 1); } catch (e) { return; }
     open.onupgradeneeded = function () { open.result.createObjectStore('kv'); };
@@ -174,12 +175,13 @@
       get.onsuccess = function () {
         var m = get.result;
         if (!m || m.ref !== ref) return;
+        if (m.pos && !drawn) { drawn = true; draw(m); }
+        if (waiting) return;
         if (fresh) { $('title').textContent = 'Thank you. It\'s about to be real.'; $('body').innerHTML = 'Payment received for order <strong>' + esc(ref) + '</strong>. We\'ve emailed you the summary.'; }
         var steps = [['Paid', 'Today', '', true], ['Printed', 'by ' + m.ready, m.film ? 'We film it and send you the timelapse' : '', false],
                      m.post ? ['At your door', 'by ' + m.arrive, 'Usually. Northern Ireland takes a little longer', false] : ['Ready to collect', 'by ' + m.ready, 'Cork City centre. We send you the address', false]];
         $('way').innerHTML = steps.map(function (x) { return '<li' + (x[3] ? ' class="done"' : '') + '><div>' + x[0] + (x[2] ? '<small>' + x[2] + '</small>' : '') + '</div><span>' + esc(x[1]) + '</span></li>'; }).join('');
         $('way').hidden = false;
-        if (m.pos) draw(m);
       };
     };
   }
@@ -213,6 +215,7 @@
 
   // Back from Stripe: check the payment with Stripe (through our receiver), never trust the address bar
   function confirm(tries) {
+    if (!tries) celebrate(false, true);          // their piece keeps printing while we check
     show({ spin: true, title: 'Confirming your payment…', body: 'This only takes a moment.' });
     call('action=done&session=' + encodeURIComponent(session)).then(function (d) {
       if (d.ok && d.paid) {
@@ -260,7 +263,7 @@
     if (!Array.isArray(a) || !(Number(a[5]) > 0)) return false;
     var rows = [['Print', a[1]], ['Size', a[2]], ['Material', a[3]], ['Quantity', a[4]], ['Ready', a[7] ? 'Next day after payment' : '2–3 days after payment'], [a[6] ? 'Total, delivered' : 'Total, collected in Cork', eur(a[5])]];
     show({ icon: '€', title: (a[0] ? String(a[0]).slice(0, 30) + ' sent you' : 'Here\'s') + ' a 3D print to pay for',
-           body: 'We print it as soon as it\'s paid.<dl class="sum" style="margin-top:20px">' + rows.filter(function (r) { return r[1]; }).map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(String(r[1]).slice(0, 90)) + '</dd></div>'; }).join('') + '</dl>If it arrives damaged or we got it wrong, we print it again or refund you.',
+           body: 'The order goes ahead once it\'s paid.<dl class="sum" style="margin-top:20px">' + rows.filter(function (r) { return r[1]; }).map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(String(r[1]).slice(0, 90)) + '</dd></div>'; }).join('') + '</dl>If it arrives damaged or we got it wrong, we print it again or refund you.',
            actions: [button('Pay ' + eur(a[5]), goPay), link('Ask us something', whatsappFor(ref), true)] });
     return true;
   }

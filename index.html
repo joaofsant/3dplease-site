@@ -55,6 +55,7 @@
   }, true);
 </script>
 
+<link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://checkout.stripe.com">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -1020,6 +1021,10 @@ footer{background:#fff}.footer-col-title{text-transform:none;letter-spacing:-.01
 .share,.shareown{display:block;width:100%;border:0;background:none;padding:0;min-height:48px;font:520 15px/48px var(--sans);letter-spacing:inherit;color:var(--ink);text-align:center;text-decoration:underline;text-decoration-color:#b3b3b4;text-underline-offset:4px;cursor:pointer}.sharebox{display:grid;gap:10px;margin-top:20px}.sharebox .btn-ghost{display:flex;align-items:center;justify-content:center;width:100%;margin:0;min-height:48px;font-size:15px;text-decoration:none}
 .success-title{font-size:22px}.success-body,.success-summary{font-size:15px}.arrive{color:var(--ink);font-weight:540;margin-top:10px}.promise{font-size:14px;line-height:1.5;color:var(--muted);text-align:center;margin-top:14px}.promise b{color:var(--ink);font-weight:560}
 @media(min-width:901px){.reviews-grid{display:block;columns:3;column-gap:clamp(28px,4%,60px)}.review{break-inside:avoid;margin-bottom:46px}}
+.sizer{padding:4px 0 2px}.sizer input{width:100%;height:44px;accent-color:#d8410c;cursor:pointer}.sizer p{display:flex;justify-content:space-between;gap:14px;font-size:14px;color:var(--muted)}.sizer b{color:var(--ink);font-weight:560}
+.specs{flex-wrap:wrap}#sizeBtn{margin-left:auto;min-height:44px}.arlink{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:12px;border:1px solid var(--border);border-radius:99px;color:var(--ink);font-size:15px;font-weight:560;text-decoration:none}.arlink img{position:absolute;width:1px;height:1px;opacity:0}
+.making{position:fixed;inset:0;z-index:200;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}.making .bed{width:min(100%,760px);height:min(58svh,560px)}.making canvas{display:block;width:100%;height:100%}.making h2{font-size:clamp(30px,8vw,54px);font-weight:600;letter-spacing:-.06em;line-height:1.05;margin-top:18px}.making h2 span{color:var(--accent)}.making p{font-size:17px;color:var(--muted);margin-top:12px}
+.viewer-hint{font-size:12px}
 .techin{display:grid;gap:22px;padding:6px 0 22px}
 .file-name,.specs,.link-btn{font-size:14px}.specs select{font-size:14px}
 .pb-label{font-size:14px;text-transform:none;letter-spacing:0}.pb-meta,.pb-note,.pb-break summary,.pb-break table,.pb-break td:last-child{font-size:14px}
@@ -1027,8 +1032,8 @@ footer{background:#fff}.footer-col-title{text-transform:none;letter-spacing:-.01
 .pricebar{display:flex;align-items:center;gap:14px;background:#fff;transition:opacity .2s,visibility .2s}.pricebar.off{opacity:0;visibility:hidden}
 .pricebar span{flex:1;min-width:0}.pricebar b{display:block;font-size:25px;font-weight:620;letter-spacing:-.045em;line-height:1.1}.pricebar small{display:block;font-size:14px;color:var(--muted);margin-top:3px}
 .pricebar button{flex:none;border:0;border-radius:99px;min-height:48px;padding:12px 24px;background:#d8410c;color:#fff;font:600 16px var(--sans);letter-spacing:-.02em;cursor:pointer}
-#quoteForm.sample :is(.promise,.field-row,.field-group,#finePrint,#units,.specs label,.specs span+span,#addPart){display:none!important}
-#sample{border:0;background:none;padding:0;min-height:44px;font:500 1em var(--sans);letter-spacing:inherit;color:var(--ink);text-decoration:underline;text-decoration-color:#b3b3b4;text-underline-offset:3px;cursor:pointer}
+#quoteForm.sample :is(#sizeBtn,.promise,.field-row,.field-group,#finePrint,#units,.specs label,.specs span+span,#addPart){display:none!important}
+#sample,#again{border:0;background:none;padding:0;min-height:44px;font:500 1em var(--sans);letter-spacing:inherit;color:var(--ink);text-decoration:underline;text-decoration-color:#b3b3b4;text-underline-offset:3px;cursor:pointer}
 .stage .nofl.link{margin-top:0;font-size:16px}
 @media(max-width:900px){.pricebar{position:fixed;z-index:90;left:0;right:0;bottom:0;padding:11px var(--g) calc(11px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 #0001,0 -10px 26px #0000000f}}
 @media(min-width:901px){.viewer{height:min(54vh,560px)}.pricebar{margin-top:18px;padding-top:18px;border-top:1px solid var(--hair)}.stage .nofl.link{font-size:17px}}
@@ -1096,7 +1101,13 @@ footer{background:#fff}.footer-col-title{text-transform:none;letter-spacing:-.01
               <option value="10">cm</option>
               <option value="25.4">inches</option>
             </select>
+            <button type="button" class="link-btn" id="sizeBtn">Change size</button>
           </div>
+          <div class="sizer" id="sizer" hidden>
+            <input type="range" id="sizeRange" min="25" max="300" step="5" value="100" aria-label="Size of the piece, in percent">
+            <p><b id="sizeNow">100%</b><span>Everything scales together, holes too.</span></p>
+          </div>
+          <a class="arlink" id="arLink" rel="ar" hidden><img src="ring.webp" width="1" height="1" alt="">See it on your table, real size</a>
           <div id="alerts"></div>
           <div class="alert thin" id="thinNote" hidden></div>
           <div class="pricebar off" id="pricebar"><span><b id="barAmount"></b><small id="barNote"></small></span><button type="button" id="barGo">Continue</button></div>
@@ -1262,7 +1273,7 @@ footer{background:#fff}.footer-col-title{text-transform:none;letter-spacing:-.01
 <p class="nofl">No 3D file? Start with a <a href="/idea?from=drawing" data-place="top-drawing">drawing</a> or <a href="/idea" data-place="top-photo">photo</a></p>
 <p class="nofl link">Just looking? <button type="button" id="sample">See what this ring costs</button></p></div>
 <div class="post"><a href="#delivery"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17H2V5.5h13V17H8.6M15 9h4l3.5 4.5V17h-1.6m-5.9 0h1.5"/><circle cx="6.25" cy="17.5" r="2.25"/><circle cx="18.7" cy="17.5" r="2.25"/></svg><span><b>Delivery in Ireland</b>€5 or €9</span></a><a href="#delivery"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22S4.5 15 4.5 9.5a7.5 7.5 0 0 1 15 0C19.5 15 12 22 12 22Z"/><circle cx="12" cy="9.5" r="2.6"/></svg><span><b>Free collection</b>in Cork City</span></a></div>
-</div><div class="veil" id="veil" hidden>Drop your 3D file here<span>.</span></div></section>
+</div><div class="making" id="making" role="status" aria-live="polite" hidden><div class="bed" id="makingBed"></div><h2>Getting it ready to print<span>.</span></h2><p id="makingNow">Saving your file</p></div><div class="veil" id="veil" hidden>Drop your 3D file here<span>.</span></div></section>
 <script>
 // Ireland-wide version of the page (3dplease.ie/?loc=ireland): same page and prices,
 // postage message first, An Post preselected.
@@ -1608,6 +1619,31 @@ $('sample').addEventListener('click', () => {
   intake([f]);
 });
 
+// Someone who ordered before, on this device: their last piece, one tap away with the same choices.
+try {
+  const open = indexedDB.open('3dplease', 1);
+  open.onupgradeneeded = () => open.result.createObjectStore('kv');
+  open.onsuccess = () => {
+    const get = open.result.transaction('kv').objectStore('kv').get('again');
+    get.onsuccess = () => {
+      const m = get.result; if (!m || !m.file || Date.now() - m.at > 365 * 864e5) return;
+      const b = $('sample').cloneNode(false), line = $('sample').parentNode;
+      b.id = 'again'; b.textContent = `Print ${m.name.replace(/\.[a-z0-9]+$/i, '').slice(0, 24)} again`;
+      line.replaceChildren('Welcome back. ', b);
+      b.addEventListener('click', async () => {
+        track('print_again');
+        for (const [n, v] of [['material', m.material], ['strength', m.strength], ['quality', m.quality]]) { const r = form.querySelector(`input[name=${n}][value="${v}"]`); if (r) r.checked = true; }
+        syncColours();
+        const c = form.querySelector(`input[name=colour][value="${m.colour}"]`); if (c && !c.disabled) c.checked = true;
+        $('qty').value = m.qty || 1;
+        await intake([new File([m.file], m.name)]);
+        if (m.units !== '1') { $('units').value = m.units; $('units').dispatchEvent(new Event('change')); }
+        if (m.scale !== 1) { $('sizeBtn').click(); $('sizeRange').value = Math.round(m.scale * 100); await resize(m.scale); }
+      });
+    };
+  };
+} catch (e) {}
+
 // One or several files: the first becomes the order's first part, the rest are added to it.
 async function intake(files) {
   if (!files.length) return;
@@ -1633,7 +1669,8 @@ async function handleFile(file) {
   if (file.size > CONFIG.maxFileMB * 1024 * 1024) {
     showUploadError(`That file is over ${CONFIG.maxFileMB} MB. Send it on WhatsApp or email instead.`); return;
   }
-  Object.assign(state, { file, ext, positions: null, analysis: null, manual: null, quote: null, more: [], qty: 1, partErr: null, sample: !!file.sample });
+  Object.assign(state, { file, ext, positions: null, analysis: null, manual: null, quote: null, more: [], qty: 1, partErr: null, sample: !!file.sample, scale: 1 });
+  $('sizer').hidden = true; $('sizeBtn').textContent = 'Change size'; $('sizeRange').value = 100;
   form.classList.toggle('sample', state.sample);
   $('uploadError')?.remove();
   renderParts();
@@ -1647,6 +1684,7 @@ async function handleFile(file) {
   clearModel();
   render();
 
+  preUpload();                      // saved the moment it's chosen, so nobody waits for it when paying
   loadClipper().catch(() => {});
   const isStep = ext === 'step' || ext === 'stp';
   if (isStep) setViewerMsg('<div class="spinner"></div><span>Reading your STEP file…<br>this can take a few seconds</span>');
@@ -1951,8 +1989,10 @@ function openEdgeCount(p) {
 }
 
 // Size, best way up and print-area check for one part (the first part is state itself)
+// file units × the size the customer picked (each part keeps its own)
+const unitK = p => parseFloat($('units').value) * (p.scale || 1);
 function analysePart(p) {
-  const s = parseFloat($('units').value);
+  const s = unitK(p);
   p.analysis = analyseMesh(p.positions, s);
   p.oriented = null; p.profiles = {}; p.box = null;
   if (p.openEdges === undefined || p.lastPositions !== p.positions) {
@@ -1980,6 +2020,29 @@ function analyse() {
   else if (maxDim < 5) alerts.push(`This looks very small (${maxDim.toFixed(1)} mm across). If your file is in cm or inches, change the units above.`);
   if (state.openEdges) alerts.push('Your file has a few gaps in the surface. We\'ll check it before printing — if that changes the price, we\'ll tell you first.');
   $('alerts').innerHTML = alerts.map(x => typeof x === 'string' ? `<div class="alert">${x}</div>` : `<div class="${x.cls}">${x.t}</div>`).join('');
+}
+$('sizeBtn').addEventListener('click', () => {
+  const open = $('sizer').hidden; $('sizer').hidden = !open;
+  if (open) { $('sizeBtn').textContent = 'Original size'; sizeLimits(); }
+  else { $('sizeBtn').textContent = 'Change size'; $('sizeRange').value = 100; resize(1); }
+});
+function sizeLimits() {   // never bigger than the print area
+  const max = Math.floor(100 * (state.scale || 1) * CONFIG.bedMm / Math.max(...state.analysis.size) / 5) * 5;
+  $('sizeRange').max = Math.max(100, Math.min(300, max));
+}
+let sizeTimer = 0;
+$('sizeRange').addEventListener('input', () => {
+  const k = $('sizeRange').value / 100, a = state.analysis; if (!a) return;
+  $('sizeNow').textContent = Math.round(k * 100) + '%';
+  $('dims').textContent = a.size.map(v => +(v / (state.scale || 1) * k).toFixed(1)).join(' × ') + ' mm';
+  clearTimeout(sizeTimer); sizeTimer = setTimeout(() => resize(k), 260);
+});
+async function resize(k) {
+  if (!state.positions || (state.scale || 1) === k) return;
+  state.scale = k; $('sizeNow').textContent = Math.round(k * 100) + '%'; track('resize', { percent: Math.round(k * 100) });
+  analyse(); render();
+  await showModel(rotated(state.positions, ORIENTS[state.analysis.orient].m));
+  state.shownOrient = state.analysis.orient; render();
 }
 $('units').addEventListener('change', async () => {
   if (!state.positions) return;
@@ -2465,23 +2528,24 @@ function estimateOrder(c, infill, material, qty) {
 }
 
 // Walls under 0.8 mm (less than two printed lines): what disappears from each layer when it's shrunk by 0.4 mm and grown back.
-// Small leftovers are only sharp corners, so a spot counts from 1.2 mm² and over at least 1 mm of height.
+// A real thin wall is still there 1 mm further up; ribs, edges and sharp corners only leave slivers that move or vanish.
 function thinSpots(sl) {
-  const C = cl(), found = [];
-  const step = Math.max(1, Math.round(0.4 / sl.h));
-  let run = 0, best = 0;
+  const C = cl(), found = [], step = Math.max(1, Math.round(0.5 / sl.h)), back = Math.max(1, Math.round(1 / (step * sl.h)));
+  const big = paths => paths.filter(r => Math.abs(C.Clipper.Area(r)) / (SC * SC) >= 1.6);
+  const lost = [];
   for (let i = 0; i < sl.N; i += step) {
-    const P = sl.layers[i].poly; let hit = false;
-    if (P.length) {
-      const kept = offsetPaths(offsetPaths(P, -0.4), 0.42);
-      for (const r of diff(P, kept)) {
-        const a = Math.abs(C.Clipper.Area(r)) / (SC * SC);
-        if (a >= 1.2) { hit = true; if (found.length < 900) found.push({ z: (i + 0.5) * sl.h, r }); }
-      }
-    }
-    run = hit ? run + step * sl.h : 0; best = Math.max(best, run);
+    const P = sl.layers[i].poly;
+    lost.push(P.length ? big(diff(P, offsetPaths(offsetPaths(P, -0.4), 0.42))) : []);
   }
-  return best >= 1 ? found : [];
+  let run = 0, best = 0;
+  for (let n = 0; n < lost.length; n++) {
+    const near = lost[n - back] && lost[n - back].length ? lost[n - back] : lost[n + back] || [];
+    const both = lost[n].length && near.length ? inter(lost[n], near) : [];
+    const stays = both.length && areaMm2(both) >= Math.max(1.6, 0.4 * areaMm2(lost[n])) ? both : [];
+    if (found.length < 900) for (const r of stays) if (r.length > 2) found.push({ z: (n * step + 0.5) * sl.h, r });
+    run = stays.length ? run + step * sl.h : 0; best = Math.max(best, run);
+  }
+  return best >= 1.5 ? found : [];
 }
 // Say it, and outline the places in orange on the model.
 function thinWalls() {
@@ -2490,11 +2554,11 @@ function thinWalls() {
   $('thinNote').hidden = !n || state.sample;
   $('thinNote').textContent = isMulti() ? 'Some parts have walls under 0.8 mm. They print, but they\'ll be delicate.' : 'Some walls are under 0.8 mm, outlined in orange. They print, but they\'ll be delicate. Thicker is safer if you can change the file.';
   if (isMulti() || state.sample || !V?.mesh || !state.box || !n) return;
-  const key = state.file.name + h + $('units').value;
+  const key = state.file.name + h + unitK(state);
   if (V.mesh.userData.thin === key) return;
   V.mesh.userData.thin = key;
   V.mesh.children.slice().forEach(c => { V.mesh.remove(c); c.geometry.dispose(); });
-  const s = parseFloat($('units').value), [mx, my, mz] = state.box.mn, pts = [];
+  const s = unitK(state), [mx, my, mz] = state.box.mn, pts = [];
   for (const { z, r } of spots[0]) for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length]; pts.push((a.X / SC + mx) / s, (a.Y / SC + my) / s, (z + mz) / s, (b.X / SC + mx) / s, (b.Y / SC + my) / s, (z + mz) / s); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
   V.mesh.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xf04e14, depthTest: false, transparent: true, opacity: 0.75 })));
@@ -2522,7 +2586,7 @@ function printEstimate(o) {
 // The part turned its best way up, in mm, with its bounding box
 function ensureOriented(p) {
   if (p.oriented) return;
-  const s = parseFloat($('units').value);
+  const s = unitK(p);
   const r = rotated(p.positions, ORIENTS[p.analysis.orient].m);
   const mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
   for (let i = 0; i < r.length; i++) { const v = r[i] *= s, k = i % 3; if (v < mn[k]) mn[k] = v; if (v > mx[k]) mx[k] = v; }
@@ -2539,7 +2603,7 @@ function partProfile(p, o) {
 }
 
 function scheduleSlice(p, h, fk) {
-  const key = h + '|' + fk, pos = p.oriented;
+  const key = h + '|' + fk + '|' + unitK(p), pos = p.oriented;   // a new size is a new slice, even while the old one is still being worked out
   if (p.slicing === key + '|' + p.file?.name) return;
   p.slicing = key + '|' + p.file?.name;
   setTimeout(async () => {
@@ -2555,7 +2619,7 @@ function scheduleSlice(p, h, fk) {
       console.error(err);
       if (p.oriented === pos) p.manual = 'unreadable';
     } finally {
-      p.slicing = null;
+      if (p.slicing === key + '|' + p.file?.name) p.slicing = null;
     }
     if (p.oriented === pos) render();
   }, 30);
@@ -2621,6 +2685,8 @@ function showDates() {
 
 function render() { $('spare').hidden = true; renderQuote(); $('shareBtn').hidden = !state.quote || state.sample || $('submitBtn').disabled; showDates(); thinWalls(); priceBar(); }
 function renderQuote() {
+  if (isMulti()) { $('sizer').hidden = true; $('arLink').hidden = true; }
+  $('sizeBtn').hidden = isMulti() || !state.analysis;
   preUpload();
   const o = readOpts();
   const btn = $('submitBtn');
@@ -2771,7 +2837,7 @@ function syncColours() {
 
 form.addEventListener('change', e => {
   if (e.target.name === 'material') syncColours();
-  if (e.target.name === 'colour') setModelColour(e.target.value);
+  if (e.target.name === 'colour') { setModelColour(e.target.value); arSoon(); }
   render();
 });
 syncColours();
@@ -2813,11 +2879,48 @@ async function initViewer() {
   return V;
 }
 
+// iPhone and iPad: the piece on the customer's own table, at its real size (AR Quick Look). Made quietly once the model is on screen.
+const canAR = (() => { try { return document.createElement('a').relList.supports('ar'); } catch (e) { return false; } })();
+let arTimer = 0, arURL = '';
+function arSoon() {
+  $('arLink').hidden = true; clearTimeout(arTimer);
+  if (!canAR || isMulti() || !state.positions || state.positions.length > 2.7e6) return;
+  arTimer = setTimeout(async () => {
+    const src = state.positions, name = new FormData(form).get('colour');
+    try {
+      const bytes = await arFile(src, name);
+      if (src !== state.positions) return;
+      if (arURL) URL.revokeObjectURL(arURL);
+      arURL = URL.createObjectURL(new Blob([bytes], { type: 'model/vnd.usdz+zip' }));
+      $('arLink').href = arURL + '#allowsContentScaling=0'; $('arLink').hidden = false;
+    } catch (e) { console.warn('AR', e); }
+  }, 900);
+}
+async function arFile(positions, colour) {
+  const { USDZExporter } = await import('three/addons/exporters/USDZExporter.js');
+  const g = new THREE.BufferGeometry(), k = unitK(state) / 1000;   // metres
+  g.setAttribute('position', new THREE.BufferAttribute(rotated(positions, ORIENTS[state.analysis.orient].m), 3));
+  g.scale(k, k, k); g.rotateX(-Math.PI / 2); g.computeBoundingBox();
+  const b = g.boundingBox; g.translate(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2); g.computeVertexNormals();
+  const scene = new THREE.Scene(); scene.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: COLOURS[colour], roughness: 0.62, metalness: 0 })));
+  return new USDZExporter().parseAsync(scene);
+}
+$('arLink').addEventListener('click', () => track('ar_view'));
+
 function clearModel() {
   if (!V) return;
   V.tick = null;
   V.holder.children.slice().forEach(c => { V.holder.remove(c); c.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.(); }); });
   V.mesh = null;
+}
+
+// A coin everyone knows, at its real size (25.75 mm), so a wrong size is obvious before paying.
+function addCoin(size) {
+  const k = 1 / unitK(state), R = 12.875 * k, h = 2.2 * k, coin = new THREE.Group();
+  const disc = (rad, high, colour) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, high, 64), new THREE.MeshStandardMaterial({ color: colour, roughness: 0.38, metalness: 0.35 })); m.position.y = high / 2; coin.add(m); };
+  disc(R, h, 0xc3c5c9); disc(R * 0.73, h * 1.06, 0xd8b25a);
+  coin.position.set(size.x / 2 + R * 1.5, 0, size.z / 2 - R * 0.4);
+  V.holder.add(coin);
 }
 
 async function showModel(positions, opts = {}) {
@@ -2839,11 +2942,12 @@ async function showModel(positions, opts = {}) {
   mesh.position.set(-c.x, -box.min.y, -c.z);     // sit it on the plate, centred
   V.holder.add(mesh); V.mesh = mesh;
 
-  const r = Math.max(size.x, size.y, size.z) || 1;
+  const r = Math.max(size.x, size.y, size.z, 26 / unitK(state)) || 1;
   const grid = new THREE.GridHelper(Math.max(size.x, size.z) * 2.2, 14, 0xc4c4ca, 0xdedee3);
   grid.position.y = -r * 0.002;
   V.holder.add(grid);
 
+  addCoin(size);
   const cam = V.camera;
   const dist = (r / 2) / Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * 1.9;
   cam.near = r / 200; cam.far = r * 200; cam.updateProjectionMatrix();
@@ -2853,7 +2957,8 @@ async function showModel(positions, opts = {}) {
   V.controls.update();
   V.resize();
   $('viewerMsg').hidden = true;
-  $('viewerHint').hidden = false;
+  $('viewerHint').hidden = false; $('viewerHint').textContent = '€2 coin for scale · drag to rotate';
+  arSoon();
   if (opts.reveal && !matchMedia('(prefers-reduced-motion: reduce)').matches) startPrintReveal(mesh, size);
 }
 
@@ -3266,7 +3371,6 @@ function buildOrder() {
 // Files that never become an order are binned by the receiver after a few hours.
 function preUpload() {
   if (previewMode || !CONFIG.endpoint || isMulti() || !state.file || state.sample) return;
-  if (!state.analysis && !state.manual) return;                 // still reading the file
   if (state.upload && state.upload.file === state.file) return; // already sent (or sending)
   if (state.file.size > CONFIG.maxFileMB * 1024 * 1024) return;
   const file = state.file, ext = state.ext;
@@ -3326,6 +3430,7 @@ form.addEventListener('submit', async e => {
 
   const btn = $('submitBtn'); const label = btn.textContent;
   btn.disabled = true; btn.textContent = isMulti() ? 'Preparing your files…' : 'Uploading your file…';
+  makingSays('Saving your file'); showMaking();
   let payload = order, upload = state.file;
   if (isMulti()) {
     try {
@@ -3333,17 +3438,21 @@ form.addEventListener('submit', async e => {
       upload = await build3MF();
     } catch (err) {
       console.error(err);
-      showFormError('We couldn\'t put your files together here. Send them on WhatsApp or email instead.');
+      hideMaking(); showFormError('We couldn\'t put your files together here. Send them on WhatsApp or email instead.');
       btn.disabled = false; btn.textContent = label; return;
     }
     if (upload.size > CONFIG.maxFileMB * 1024 * 1024) {
-      showFormError(`Your files come to more than ${CONFIG.maxFileMB} MB together. Send them on WhatsApp or email instead.`);
+      hideMaking(); showFormError(`Your files come to more than ${CONFIG.maxFileMB} MB together. Send them on WhatsApp or email instead.`);
       btn.disabled = false; btn.textContent = label; return;
     }
     order.file.sizeKB = Math.round(upload.size / 1024);
     // The order email shows Notes, so the parts list goes at the top of them
     payload = { ...order, customer: { ...order.customer, notes: order.partsLine + (order.customer.notes ? '\n' + order.customer.notes : '') } };
     btn.textContent = 'Uploading your files…';
+  }
+  if (!isMulti() && state.scale && state.scale !== 1) {
+    const line = `PRINT AT ${Math.round(state.scale * 100)}%: ${order.model.sizeMm.join(' × ')} mm (the customer changed the size on the site).`;
+    payload = { ...order, customer: { ...order.customer, notes: line + (order.customer.notes ? '\n' + order.customer.notes : '') } };
   }
   try {
     const send = async body => (await fetch(CONFIG.endpoint, {
@@ -3358,7 +3467,7 @@ form.addEventListener('submit', async e => {
       const up = await early.promise;          // usually finished while the form was filled in
       state.upload = null;                     // one order per upload
       if (up.fileId) {
-        btn.textContent = 'Sending your order…';
+        btn.textContent = 'Sending your order…'; makingSays('Saving your order');
         data = await send({ ...payload, fileId: up.fileId });
         if (!data.ok) data = null;             // e.g. upload expired: send the file with the order
       }
@@ -3369,20 +3478,58 @@ form.addEventListener('submit', async e => {
     }
     if (!data.ok) throw new Error(data.error || 'failed');
     track('generate_lead', { currency: 'EUR', value: order.quote.total || 0 });
-    if (data.pay && data.ref && share) { btn.disabled = false; btn.textContent = label; showShare(order, data.ref); return; }
+    if (data.pay && data.ref && share) { hideMaking(); btn.disabled = false; btn.textContent = label; showShare(order, data.ref); return; }
     if (data.pay) {                 // priced order: pay now on Stripe's page (Checkout)
-      btn.textContent = 'Taking you to secure payment…';
+      btn.textContent = 'Taking you to secure payment…'; makingSays('Opening secure payment');
       await keepPiece(data.ref);
       setTimeout(() => location.assign(data.pay), 250);
       return;
     }
-    showSuccess(order, data.ref);   // quoted by hand (or card payment unavailable): we confirm by WhatsApp or email
+    hideMaking(); showSuccess(order, data.ref);   // quoted by hand (or card payment unavailable): we confirm by WhatsApp or email
   } catch (err) {
     console.error(err);
-    showFormError('Something went wrong sending your file. Try again, or send it on WhatsApp.');
+    hideMaking(); showFormError('Something went wrong sending your file. Try again, or send it on WhatsApp.');
     btn.disabled = false; btn.textContent = label;
   }
 });
+
+// While the order is saved and the payment page opens, the customer watches their own piece being printed.
+let makingStop = null;
+function showMaking() {
+  if (makingStop) return;
+  $('making').hidden = false; document.documentElement.style.overflow = 'hidden';
+  if (!V || !V.mesh) { makingStop = () => {}; return; }
+  const host = $('makingBed'), cv = V.renderer.domElement, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  host.append(cv);
+  const fit = () => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; V.renderer.setSize(w, h, false); V.camera.aspect = w / h; V.camera.updateProjectionMatrix(); };
+  fit(); addEventListener('resize', fit);
+  const box = new THREE.Box3().setFromObject(V.mesh), H = box.max.y - box.min.y, plane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
+  const pts = [[box.min.x, box.min.z], [box.max.x, box.min.z], [box.max.x, box.max.z], [box.min.x, box.max.z]].map(([x, z]) => new THREE.Vector3(x * 1.05, 0, z * 1.05));
+  const line = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xf04e14 }));
+  const marks = V.mesh.children.filter(c => !c.isMesh && c.isLine); marks.forEach(c => { c.visible = false; });
+  const sides = []; V.mesh.traverse(o => { if (o.isMesh && !sides.includes(o.material)) sides.push(o.material); });
+  const spin = V.controls.autoRotate, speed = V.controls.autoRotateSpeed;
+  if (!still) {
+    V.holder.add(line); sides.forEach(m => { m.side = THREE.DoubleSide; m.clippingPlanes = [plane]; m.needsUpdate = true; });
+    V.controls.autoRotate = true; V.controls.autoRotateSpeed = 2.4;
+    let t0 = null;
+    V.tick = now => {                      // fast at first, then slower and slower: it never finishes before the payment page is there
+      t0 = t0 ?? now; const k = 1 - Math.exp(-(now - t0) / 5200), y = Math.ceil(k * 80) / 80 * H;
+      plane.constant = y + H * 0.0008; line.position.y = y;
+    };
+  }
+  makingStop = () => {
+    removeEventListener('resize', fit); V.tick = null; V.holder.remove(line); line.geometry.dispose(); line.material.dispose();
+    sides.forEach(m => { m.side = THREE.FrontSide; m.clippingPlanes = null; m.needsUpdate = true; });
+    V.controls.autoRotate = spin; V.controls.autoRotateSpeed = speed;
+    marks.forEach(c => { c.visible = true; });
+    $('viewer').prepend(cv); V.resize();
+  };
+}
+function hideMaking() { if (makingStop) { makingStop(); makingStop = null; } $('making').hidden = true; document.documentElement.style.overflow = ''; }
+const makingSays = t => { $('makingNow').textContent = t; };
+// back from the payment page: the form is as they left it
+addEventListener('pageshow', e => { if (e.persisted && makingStop) { hideMaking(); render(); } });
 
 // "Someone else paying?": the order is saved unpaid, and whoever opens the link sees what it is and pays it.
 // The link carries only what's on that page: no address, no contact. The amount charged always comes from our records.
@@ -3398,7 +3545,7 @@ function showShare(order, ref) {
   state.submitted = true; $('backBtn').textContent = 'Get another quote';
   $('cardTitle').textContent = 'Quote ready to send'; $('successIcon').textContent = '↗';
   $('successTitle').textContent = 'Ready to send';
-  $('successBody').textContent = `Order ${ref}. Whoever you send this to sees the quote and can pay it. We start once it's paid.`;
+  $('successBody').textContent = `Order ${ref}. Whoever you send this to sees the quote and can pay it. The order goes ahead once it's paid.`;
   $('successSummary').innerHTML = [['Print', what[1]], ['Material', what[3]], ['Quantity', what[4]], ['Total', eur(what[5])]].map(([k, v]) => `<div><span>${k}</span><span>${escapeHtml(String(v))}</span></div>`).join('');
   $('shareWa').href = 'https://wa.me/?text=' + encodeURIComponent(text + ' ' + url);
   $('shareOwn').href = `https://3dplease.ie/pay?order=${ref}`;
@@ -3414,12 +3561,13 @@ function keepPiece(ref) {
   const o = readOpts(), ready = readyDay(o.rush), one = !isMulti() && state.oriented && state.oriented.length < 9e6;
   const rec = { ref, name: isMulti() ? '' : state.file.name, colour: COLOURS[o.colour], pos: one ? state.oriented : null, qty: o.qty, post: o.post, film: o.timelapse,
                 ready: dayName(ready), arrive: o.post ? dayName(arrivalDay(ready)) : '' };
+  const again = isMulti() || state.sample ? null : { file: state.file, name: state.file.name, scale: state.scale || 1, units: $('units').value, material: o.material, colour: o.colour, strength: o.strength, quality: o.quality, qty: o.qty, at: Date.now() };
   const save = new Promise(done => {
     try {
       const open = indexedDB.open('3dplease', 1);
       open.onupgradeneeded = () => open.result.createObjectStore('kv');
       open.onerror = done;
-      open.onsuccess = () => { const t = open.result.transaction('kv', 'readwrite'); t.objectStore('kv').put(rec, 'paid'); t.oncomplete = t.onerror = t.onabort = done; };
+      open.onsuccess = () => { const t = open.result.transaction('kv', 'readwrite'); t.objectStore('kv').put(rec, 'paid'); if (again) t.objectStore('kv').put(again, 'again'); t.oncomplete = t.onerror = t.onabort = done; };
     } catch (e) { done(); }
   });
   return Promise.race([save, new Promise(r => setTimeout(r, 1200))]);
