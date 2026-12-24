@@ -1017,7 +1017,8 @@ footer{background:#fff}.footer-col-title{text-transform:none;letter-spacing:-.01
 .spare{border:0;background:none;padding:0;min-height:44px;font:560 15px var(--sans);letter-spacing:inherit;color:var(--accent-text);cursor:pointer;text-decoration:underline;text-decoration-color:#e9b9a5;text-underline-offset:4px}
 .tech{border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}.tech summary{display:flex;align-items:center;gap:12px;min-height:54px;cursor:pointer;list-style:none;font-size:15px}.tech summary::-webkit-details-marker{display:none}
 .tech summary b{font-weight:560}.tech summary span{margin-left:auto;color:var(--muted)}.tech summary::after{content:'+';font-size:22px;width:16px;text-align:center}.tech[open] summary::after{content:'–'}
-.arrive{color:var(--ink);font-weight:540;margin-top:10px}.promise{font-size:14px;line-height:1.5;color:var(--muted);text-align:center;margin-top:14px}.promise b{color:var(--ink);font-weight:560}
+.share,.shareown{display:block;width:100%;border:0;background:none;padding:0;min-height:48px;font:520 15px/48px var(--sans);letter-spacing:inherit;color:var(--ink);text-align:center;text-decoration:underline;text-decoration-color:#b3b3b4;text-underline-offset:4px;cursor:pointer}.sharebox{display:grid;gap:10px;margin-top:20px}.sharebox .btn-ghost{display:flex;align-items:center;justify-content:center;width:100%;margin:0;min-height:48px;font-size:15px;text-decoration:none}
+.success-title{font-size:22px}.success-body,.success-summary{font-size:15px}.arrive{color:var(--ink);font-weight:540;margin-top:10px}.promise{font-size:14px;line-height:1.5;color:var(--muted);text-align:center;margin-top:14px}.promise b{color:var(--ink);font-weight:560}
 @media(min-width:901px){.reviews-grid{display:block;columns:3;column-gap:clamp(28px,4%,60px)}.review{break-inside:avoid;margin-bottom:46px}}
 .techin{display:grid;gap:22px;padding:6px 0 22px}
 .file-name,.specs,.link-btn{font-size:14px}.specs select{font-size:14px}
@@ -1228,6 +1229,7 @@ footer{background:#fff}.footer-col-title{text-transform:none;letter-spacing:-.01
             <textarea id="f-notes" name="notes" rows="2" placeholder="e.g. needs to fit a 20 mm tube, visible side is the top"></textarea>
           </div>
           <button class="btn-submit" type="submit" id="submitBtn" disabled>Order →</button>
+          <button type="button" class="share" id="shareBtn" hidden>Someone else paying? Send them the quote</button>
           <p class="form-error" id="formError" hidden></p>
           <p class="promise"><b>Our promise.</b> If it arrives damaged or we got it wrong, we print it again or refund you.</p>
           <p class="fine-print" id="finePrint">You pay on the next page, by card, Apple Pay or Google Pay. Secure checkout by Stripe.</p>
@@ -1247,6 +1249,12 @@ footer{background:#fff}.footer-col-title{text-transform:none;letter-spacing:-.01
         <div class="success-title" id="successTitle"></div>
         <div class="success-body" id="successBody"></div>
         <div class="success-summary" id="successSummary"></div>
+        <div class="sharebox" id="shareBox" hidden>
+          <button type="button" class="btn-submit" id="shareSend">Send the link</button>
+          <a class="btn-ghost" id="shareWa" target="_blank" rel="noopener">Send on WhatsApp</a>
+          <button type="button" class="btn-ghost" id="shareCopy">Copy the link</button>
+          <a class="shareown" id="shareOwn">I'll pay it myself</a>
+        </div>
         <button type="button" class="btn-ghost" id="backBtn">← Back to quote</button>
       </div>
     </div>
@@ -2611,7 +2619,7 @@ function showDates() {
   $('arrive').textContent = o.post ? `Usually with you by ${dayName(arrivalDay(ready))}. Northern Ireland takes a little longer.` : `Ready to collect by ${dayName(ready)}.`;
 }
 
-function render() { $('spare').hidden = true; renderQuote(); showDates(); thinWalls(); priceBar(); }
+function render() { $('spare').hidden = true; renderQuote(); $('shareBtn').hidden = !state.quote || state.sample || $('submitBtn').disabled; showDates(); thinWalls(); priceBar(); }
 function renderQuote() {
   preUpload();
   const o = readOpts();
@@ -3292,6 +3300,7 @@ function fileToBase64(file) {
 form.addEventListener('submit', async e => {
   e.preventDefault();
   if (state.sample) { fileInput.click(); return; }
+  const share = state.share; state.share = false;
   $('formError').hidden = true;
   if (!state.file) return;
   const name = $('f-name'), contact = $('f-contact');
@@ -3312,6 +3321,7 @@ form.addEventListener('submit', async e => {
     else { const prev = JSON.parse(localStorage.getItem('3dp-contact') || '{}'); if (prev.address) { keep.address = prev.address; keep.eircode = prev.eircode; } }
     localStorage.setItem('3dp-contact', JSON.stringify(keep));
   } catch (e) {}
+  if (previewMode && share) { showShare(order, '3DP-261224-ABC'); return; }
   if (previewMode) { showPreviewResult(order); return; }
 
   const btn = $('submitBtn'); const label = btn.textContent;
@@ -3359,8 +3369,10 @@ form.addEventListener('submit', async e => {
     }
     if (!data.ok) throw new Error(data.error || 'failed');
     track('generate_lead', { currency: 'EUR', value: order.quote.total || 0 });
+    if (data.pay && data.ref && share) { btn.disabled = false; btn.textContent = label; showShare(order, data.ref); return; }
     if (data.pay) {                 // priced order: pay now on Stripe's page (Checkout)
       btn.textContent = 'Taking you to secure payment…';
+      await keepPiece(data.ref);
       setTimeout(() => location.assign(data.pay), 250);
       return;
     }
@@ -3371,6 +3383,47 @@ form.addEventListener('submit', async e => {
     btn.disabled = false; btn.textContent = label;
   }
 });
+
+// "Someone else paying?": the order is saved unpaid, and whoever opens the link sees what it is and pays it.
+// The link carries only what's on that page: no address, no contact. The amount charged always comes from our records.
+$('shareBtn').addEventListener('click', () => { state.share = true; form.requestSubmit(); });
+function showShare(order, ref) {
+  track('share_quote', { currency: 'EUR', value: order.quote.total || 0 });
+  const o = order.options, multi = !!order.parts;
+  const what = [order.customer.name.trim().split(/\s+/)[0], multi ? `${order.parts.length} parts` : order.file.name.replace(/\.[a-z0-9]+$/i, ''), multi ? '' : $('dims').textContent,
+    `${o.material} · ${o.colour}`, o.quantity, order.quote.total, o.delivery === 'An Post' ? 1 : 0, state.quote && o.ready.startsWith('Next day') ? 1 : 0];
+  const url = `https://3dplease.ie/pay?order=${ref}#q=` + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(what)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const text = `Here's the 3D print quote from 3D Please: ${eur(order.quote.total)}${what[6] ? ', delivered' : ''}. You can see it and pay here:`;
+  $('quoteFlow').hidden = true; $('successState').hidden = false; $('shareBox').hidden = false;
+  state.submitted = true; $('backBtn').textContent = 'Get another quote';
+  $('cardTitle').textContent = 'Quote ready to send'; $('successIcon').textContent = '↗';
+  $('successTitle').textContent = 'Ready to send';
+  $('successBody').textContent = `Order ${ref}. Whoever you send this to sees the quote and can pay it. We start once it's paid.`;
+  $('successSummary').innerHTML = [['Print', what[1]], ['Material', what[3]], ['Quantity', what[4]], ['Total', eur(what[5])]].map(([k, v]) => `<div><span>${k}</span><span>${escapeHtml(String(v))}</span></div>`).join('');
+  $('shareWa').href = 'https://wa.me/?text=' + encodeURIComponent(text + ' ' + url);
+  $('shareOwn').href = `https://3dplease.ie/pay?order=${ref}`;
+  $('shareSend').hidden = !navigator.share;
+  $('shareSend').onclick = () => navigator.share({ title: '3D Please quote', text, url }).catch(() => {});
+  $('shareCopy').textContent = 'Copy the link';
+  $('shareCopy').onclick = async () => { try { await navigator.clipboard.writeText(url); $('shareCopy').textContent = 'Copied'; } catch (e) { prompt('Copy this link', url); } };
+  $('stage').scrollIntoView({ block: 'start' });
+}
+
+// Leave the piece in this browser, so the page after payment can show it being printed. Never holds up the payment.
+function keepPiece(ref) {
+  const o = readOpts(), ready = readyDay(o.rush), one = !isMulti() && state.oriented && state.oriented.length < 9e6;
+  const rec = { ref, name: isMulti() ? '' : state.file.name, colour: COLOURS[o.colour], pos: one ? state.oriented : null, qty: o.qty, post: o.post, film: o.timelapse,
+                ready: dayName(ready), arrive: o.post ? dayName(arrivalDay(ready)) : '' };
+  const save = new Promise(done => {
+    try {
+      const open = indexedDB.open('3dplease', 1);
+      open.onupgradeneeded = () => open.result.createObjectStore('kv');
+      open.onerror = done;
+      open.onsuccess = () => { const t = open.result.transaction('kv', 'readwrite'); t.objectStore('kv').put(rec, 'paid'); t.oncomplete = t.onerror = t.onabort = done; };
+    } catch (e) { done(); }
+  });
+  return Promise.race([save, new Promise(r => setTimeout(r, 1200))]);
+}
 
 function showFormError(msg) { const el = $('formError'); el.textContent = msg; el.hidden = false; }
 
@@ -3416,7 +3469,7 @@ function showSuccess(order, ref) {
   $('successSummary').innerHTML = summaryRows(order);
 }
 $('backBtn').addEventListener('click', () => {
-  $('successState').hidden = true; $('quoteFlow').hidden = false;
+  $('successState').hidden = true; $('shareBox').hidden = true; $('quoteFlow').hidden = false;
   $('cardTitle').textContent = 'Instant quote';
   if (state.submitted) {            // order sent: start a fresh quote, keep name and contact
     state.submitted = false;

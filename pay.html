@@ -37,6 +37,8 @@
   .pay-body strong { color: var(--ink); font-weight: 600; }
   .pay-actions { display: flex; flex-direction: column; gap: 10px; }
   .pay-actions .btn-primary, .pay-actions .btn-secondary { width: 100%; justify-content: center; }
+  .pay-actions button { border-width: 0; font: 600 16px var(--sans); min-height: 50px; cursor: pointer; }
+  .pay-actions button.btn-secondary { border: 1px solid var(--border); }
   .pay-form { display: flex; gap: 8px; }
   .pay-form input { flex: 1; min-width: 0; font: inherit; font-family: var(--mono); font-size: 14px; padding: 12px 14px;
                     border: 1px solid var(--border); border-radius: 10px; text-transform: uppercase; }
@@ -47,7 +49,21 @@
   .spinner { width: 18px; height: 18px; border: 2px solid var(--border); border-top-color: var(--ink); border-radius: 50%;
              animation: spin 0.8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  @media (max-width: 600px) { .pay-wrap { padding: 40px 16px 64px; } .pay-card { padding: 26px 20px; } }
+  .born { height: min(46svh, 380px); margin: -32px -28px 24px; background: radial-gradient(circle at 50% 34%, #fff 0%, #f1f1f1 88%); border-radius: 14px 14px 0 0; overflow: hidden; }
+  .born canvas { display: block; width: 100%; height: 100%; }
+  .sum { margin: 0 0 22px; border-top: 1px solid #e6e6e7; }
+  .sum div { display: flex; justify-content: space-between; gap: 18px; padding: 12px 0; border-bottom: 1px solid #e6e6e7; font-size: 15px; }
+  .sum dt { color: var(--muted); }
+  .sum dd { margin: 0; text-align: right; font-weight: 540; overflow-wrap: anywhere; }
+  .way { list-style: none; margin: 0 0 24px; padding: 0; }
+  .way li { position: relative; display: flex; justify-content: space-between; gap: 16px; padding: 0 0 20px 30px; font-size: 16px; font-weight: 560; }
+  .way li::before { content: ''; position: absolute; left: 4px; top: 6px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #c9c9cc; background: #fff; box-sizing: border-box; }
+  .way li:not(:last-child)::after { content: ''; position: absolute; left: 9px; top: 20px; bottom: -4px; width: 2px; background: #e4e4e6; }
+  .way li.done::before { background: #d8410c; border-color: #d8410c; }
+  .way li:last-child { padding-bottom: 0; }
+  .way span { font-weight: 400; color: var(--muted); white-space: nowrap; }
+  .way small { display: block; font-size: 14px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+  @media (max-width: 600px) { .born { margin: -26px -20px 22px; } .pay-wrap { padding: 40px 16px 64px; } .pay-card { padding: 26px 20px; } }
 </style>
 </head>
 <body>
@@ -63,10 +79,12 @@
 
 <main class="pay-wrap">
   <div class="pay-card" id="card">
+    <div class="born" id="born" hidden><canvas id="bornCanvas" role="img" aria-label="Your piece being printed, layer by layer"></canvas></div>
     <div class="pay-icon" id="icon"><div class="spinner"></div></div>
     <div class="pay-tag" id="tag">Payment</div>
     <h1 class="pay-title" id="title">One moment…</h1>
     <p class="pay-body" id="body">Checking your order.</p>
+    <ol class="way" id="way" hidden></ol>
     <div class="pay-actions" id="actions"></div>
     <p class="pay-small" id="small">Payments are handled by Stripe. We never see your card details.<br>Questions? WhatsApp <a href="https://wa.me/353832059510" target="_blank" rel="noopener">083 205 9510</a> or email <a href="mailto:hello@3dplease.ie">hello@3dplease.ie</a>.</p>
   </div>
@@ -143,6 +161,54 @@
                   'Order <strong>' + esc(ref) + '</strong> is confirmed' + (total ? ', ' + eur(total) + ' paid' : '') + '. We\'ve emailed you a confirmation with the order summary. ') +
                  'We\'ll let you know as soon as it\'s ready.',
            actions: [link('Back to 3D Please', '/', true)] });
+    celebrate(!already);
+  }
+
+  // The customer's own piece, left in this browser by the quote page, printing itself layer by layer, and the days to expect
+  function celebrate(fresh) {
+    var open;
+    try { open = indexedDB.open('3dplease', 1); } catch (e) { return; }
+    open.onupgradeneeded = function () { open.result.createObjectStore('kv'); };
+    open.onsuccess = function () {
+      var get = open.result.transaction('kv').objectStore('kv').get('paid');
+      get.onsuccess = function () {
+        var m = get.result;
+        if (!m || m.ref !== ref) return;
+        if (fresh) { $('title').textContent = 'Thank you. It\'s about to be real.'; $('body').innerHTML = 'Payment received for order <strong>' + esc(ref) + '</strong>. We\'ve emailed you the summary.'; }
+        var steps = [['Paid', 'Today', '', true], ['Printed', 'by ' + m.ready, m.film ? 'We film it and send you the timelapse' : '', false],
+                     m.post ? ['At your door', 'by ' + m.arrive, 'Usually. Northern Ireland takes a little longer', false] : ['Ready to collect', 'by ' + m.ready, 'Cork City centre. We send you the address', false]];
+        $('way').innerHTML = steps.map(function (x) { return '<li' + (x[3] ? ' class="done"' : '') + '><div>' + x[0] + (x[2] ? '<small>' + x[2] + '</small>' : '') + '</div><span>' + esc(x[1]) + '</span></li>'; }).join('');
+        $('way').hidden = false;
+        if (m.pos) draw(m);
+      };
+    };
+  }
+  function draw(m) {
+    import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js').then(function (T) {
+      $('born').hidden = false; $('icon').style.display = 'none';
+      var cv = $('bornCanvas'), r = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+      r.localClippingEnabled = true; r.setPixelRatio(Math.min(devicePixelRatio, 2));
+      var scene = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, .1, 9999), turn = new T.Group(); scene.add(turn);
+      scene.add(new T.HemisphereLight(0xffffff, 0xcfcfd4, 2.1));
+      var sun = new T.DirectionalLight(0xffffff, 2); sun.position.set(1, 2, 1.4); scene.add(sun);
+      var g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(m.pos), 3));
+      g.computeBoundingBox(); var b = g.boundingBox, w = b.max.x - b.min.x, d = b.max.y - b.min.y, h = b.max.z - b.min.z;
+      g.translate(-(b.min.x + b.max.x) / 2, -(b.min.y + b.max.y) / 2, -b.min.z); g.rotateX(-Math.PI / 2); g.computeVertexNormals();
+      var cut = new T.Plane(new T.Vector3(0, -1, 0), 0);
+      turn.add(new T.Mesh(g, new T.MeshStandardMaterial({ color: m.colour, roughness: .62, side: T.DoubleSide, clippingPlanes: [cut] })));
+      var size = Math.hypot(w, d, h) || 1, grid = new T.GridHelper(Math.max(w, d) * 2.2, 14, 0xc4c4ca, 0xdedee3); grid.position.y = -size * .002; turn.add(grid);
+      var line = new T.LineLoop(new T.BufferGeometry().setFromPoints([[-w, -d], [w, -d], [w, d], [-w, d]].map(function (p) { return new T.Vector3(p[0] * .53, 0, p[1] * .53); })), new T.LineBasicMaterial({ color: 0xf04e14 }));
+      turn.add(line);
+      function fit() { var W = cv.parentNode.clientWidth, H = cv.parentNode.clientHeight; if (!W) return; r.setSize(W, H, false); cam.aspect = W / H; var far = size / 2 / Math.tan(16 * Math.PI / 180) * 1.2 / Math.min(1, cam.aspect); cam.near = far / 50; cam.far = far * 9; cam.position.set(0, h / 2 + far * .5, far * .87); cam.lookAt(0, h / 2, 0); cam.updateProjectionMatrix(); }
+      fit(); addEventListener('resize', fit);
+      var calm = matchMedia('(prefers-reduced-motion: reduce)').matches, t0 = null, LAYERS = 70, TIME = 7000;
+      function frame(now) {
+        t0 = t0 === null ? now : t0; var t = calm ? 1 : Math.min(1, (now - t0) / TIME), y = Math.ceil(t * LAYERS) / LAYERS * h;
+        cut.constant = y + h * .001; line.position.y = y; line.visible = t < 1; turn.rotation.y = calm ? .6 : .6 + (now - t0) / 9000;
+        r.render(scene, cam);
+      }
+      if (calm) { frame(0); addEventListener('resize', function () { frame(0); }); } else r.setAnimationLoop(frame);
+    }).catch(function () { $('born').hidden = true; $('icon').style.display = ''; });
   }
 
   // Back from Stripe: check the payment with Stripe (through our receiver), never trust the address bar
@@ -186,6 +252,19 @@
     });
   }
 
+  // Opened from "Someone else paying?": show what it is before asking for money. Only a description; the charge comes from our records.
+  function shared() {
+    var q = /^#q=([\w-]+)$/.exec(location.hash), a;
+    if (!q) return false;
+    try { a = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(q[1].replace(/-/g, '+').replace(/_/g, '/')), function (c) { return c.charCodeAt(0); }))); } catch (e) { return false; }
+    if (!Array.isArray(a) || !(Number(a[5]) > 0)) return false;
+    var rows = [['Print', a[1]], ['Size', a[2]], ['Material', a[3]], ['Quantity', a[4]], ['Ready', a[7] ? 'Next day after payment' : '2–3 days after payment'], [a[6] ? 'Total, delivered' : 'Total, collected in Cork', eur(a[5])]];
+    show({ icon: '€', title: (a[0] ? String(a[0]).slice(0, 30) + ' sent you' : 'Here\'s') + ' a 3D print to pay for',
+           body: 'We print it as soon as it\'s paid.<dl class="sum" style="margin-top:20px">' + rows.filter(function (r) { return r[1]; }).map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(String(r[1]).slice(0, 90)) + '</dd></div>'; }).join('') + '</dl>If it arrives damaged or we got it wrong, we print it again or refund you.',
+           actions: [button('Pay ' + eur(a[5]), goPay), link('Ask us something', whatsappFor(ref), true)] });
+    return true;
+  }
+
   if (!REF_RE.test(ref)) { askForRef(ref ? 'That doesn\'t look like an order reference.' : ''); return; }
   if (session) { confirm(0); return; }
   if (cancelled) {
@@ -194,6 +273,7 @@
            actions: [button('Pay now', goPay), link('Message us on WhatsApp', whatsappFor(ref), true)] });
     return;
   }
+  if (shared()) return;
   goPay();
 })();
 </script>
