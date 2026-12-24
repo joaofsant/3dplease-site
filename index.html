@@ -951,7 +951,7 @@ h2.t,.section-label{font-weight:585;letter-spacing:-.06em;line-height:1.04}
 .again{display:none}
 /* a file is in: their piece takes the ring's place */
 .stage.chosen{display:block;text-align:left;padding-top:8px}
-.chosen .say,.chosen .show,.chosen .post,.chosen .nofl{display:none}
+.chosen .say,.chosen .show,.chosen .post,.chosen .nofl,.chosen .mine{display:none}
 .chosen .again{display:inline-flex;align-items:center;gap:3px;min-height:44px;margin-left:-6px;color:var(--soft);text-decoration:none;font-size:15px}.again .ico{width:17px}
 #order .order-card:has(#quoteForm:not([hidden])){max-width:none;padding:0;border:0;box-shadow:none}
 .viewer{height:min(38svh,330px);border:0;background:radial-gradient(circle at 50% 34%,#fff 0%,#f3f3f3 85%);border-radius:18px}
@@ -1033,8 +1033,21 @@ footer{background:#fff}.footer-col-title{text-transform:none;letter-spacing:-.01
 .pricebar span{flex:1;min-width:0}.pricebar b{display:block;font-size:25px;font-weight:620;letter-spacing:-.045em;line-height:1.1}.pricebar small{display:block;font-size:14px;color:var(--muted);margin-top:3px}
 .pricebar button{flex:none;border:0;border-radius:99px;min-height:48px;padding:12px 24px;background:#d8410c;color:#fff;font:600 16px var(--sans);letter-spacing:-.02em;cursor:pointer}
 #quoteForm.sample :is(#sizeBtn,.promise,.field-row,.field-group,#finePrint,#units,.specs label,.specs span+span,#addPart){display:none!important}
-#sample,#again{border:0;background:none;padding:0;min-height:44px;font:500 1em var(--sans);letter-spacing:inherit;color:var(--ink);text-decoration:underline;text-decoration-color:#b3b3b4;text-underline-offset:3px;cursor:pointer}
+#sample{border:0;background:none;padding:0;min-height:44px;font:500 1em var(--sans);letter-spacing:inherit;color:var(--ink);text-decoration:underline;text-decoration-color:#b3b3b4;text-underline-offset:3px;cursor:pointer}
 .stage .nofl.link{margin-top:0;font-size:16px}
+/* files opened before on this device */
+.mine{width:100%;max-width:430px;margin:18px auto 0;text-align:left}.mine[hidden]{display:none}
+.mine h2{margin:0 0 4px;font-size:15px;font-weight:600;letter-spacing:-.01em;line-height:1.4}
+.mine ul{list-style:none;margin:0;padding:0}.mine li{display:flex;align-items:center;min-height:60px;border-top:1px solid var(--hair)}.mine li:last-child{border-bottom:1px solid var(--hair)}
+.mine button{border:0;background:none;padding:0;font:inherit;letter-spacing:inherit;color:var(--ink);cursor:pointer}
+.mine .open{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:60px;text-align:left}
+.mine .pic{flex:none;width:46px;height:46px;border-radius:10px;background:#ececec;display:grid;place-items:center;overflow:hidden}.mine .pic img{width:100%;height:100%;object-fit:cover}.mine .pic .ico{width:22px;color:var(--soft)}
+.mine .what{min-width:0}.mine b,.mine small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mine b{font-size:15.5px;font-weight:560}.mine small{font-size:13.5px;color:var(--soft)}
+.mine .open:hover b{text-decoration:underline;text-underline-offset:3px;text-decoration-color:#b3b3b4}
+.mine .bin{flex:none;width:44px;height:44px;display:grid;place-items:center;color:var(--soft);border-radius:10px;margin-right:-10px}.mine .bin:hover{color:var(--accent)}.mine .bin .ico{width:20px;height:20px}
+.mine .gone{flex:1;color:var(--soft);font-size:15px}.mine .undo{min-height:44px;padding:0 4px;font-size:15px;font-weight:560;text-decoration:underline;text-underline-offset:3px}
+.mine>p{margin:7px 0 0;font-size:13px;color:var(--soft)}
+@media(min-width:901px){.mine{margin:22px 0 0}}
 @media(max-width:900px){.pricebar{position:fixed;z-index:90;left:0;right:0;bottom:0;padding:11px var(--g) calc(11px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 #0001,0 -10px 26px #0000000f}}
 @media(min-width:901px){.viewer{height:min(54vh,560px)}.pricebar{margin-top:18px;padding-top:18px;border-top:1px solid var(--hair)}.stage .nofl.link{font-size:17px}}
 @media(max-width:380px){.seg label{font-size:14px}.seg label small{font-size:12.5px}.pricebar small{font-size:13px}.pricebar button{padding:12px 18px}.stage .nofl.link{font-size:14.5px}}
@@ -1271,7 +1284,8 @@ footer{background:#fff}.footer-col-title{text-transform:none;letter-spacing:-.01
     </div>
 </div>
 <p class="nofl">No 3D file? Start with a <a href="/idea?from=drawing" data-place="top-drawing">drawing</a> or <a href="/idea" data-place="top-photo">photo</a></p>
-<p class="nofl link">Just looking? <button type="button" id="sample">See what this ring costs</button></p></div>
+<p class="nofl link" id="looking">Just looking? <button type="button" id="sample">See what this ring costs</button></p>
+<section class="mine" id="mine" aria-labelledby="mineTitle" hidden><h2 id="mineTitle">Your files</h2><ul id="mineList"></ul><p>Kept on this device.</p></section></div>
 <div class="post"><a href="#delivery"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17H2V5.5h13V17H8.6M15 9h4l3.5 4.5V17h-1.6m-5.9 0h1.5"/><circle cx="6.25" cy="17.5" r="2.25"/><circle cx="18.7" cy="17.5" r="2.25"/></svg><span><b>Delivery in Ireland</b>€5 or €9</span></a><a href="#delivery"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22S4.5 15 4.5 9.5a7.5 7.5 0 0 1 15 0C19.5 15 12 22 12 22Z"/><circle cx="12" cy="9.5" r="2.6"/></svg><span><b>Free collection</b>in Cork City</span></a></div>
 </div><div class="making" id="making" role="status" aria-live="polite" hidden><div class="bed" id="makingBed"></div><h2>Getting it ready to print<span>.</span></h2><p id="makingNow">Saving your file</p></div><div class="veil" id="veil" hidden>Drop your 3D file here<span>.</span></div></section>
 <script>
@@ -1624,30 +1638,114 @@ $('sample').addEventListener('click', () => {
   intake([f]);
 });
 
-// Someone who ordered before, on this device: their last piece, one tap away with the same choices.
-try {
+// "Your files": the last few files opened on this device, with the choices made for them. They stay in this browser.
+const KEEP_FILES = 3;
+const kv = work => new Promise((ok, no) => {
   const open = indexedDB.open('3dplease', 1);
   open.onupgradeneeded = () => open.result.createObjectStore('kv');
+  open.onerror = () => no(open.error);
   open.onsuccess = () => {
-    const get = open.result.transaction('kv').objectStore('kv').get('again');
-    get.onsuccess = () => {
-      const m = get.result; if (!m || !m.file || Date.now() - m.at > 365 * 864e5) return;
-      const b = $('sample').cloneNode(false), line = $('sample').parentNode;
-      b.id = 'again'; b.textContent = `Print ${m.name.replace(/\.[a-z0-9]+$/i, '').slice(0, 24)} again`;
-      line.replaceChildren('Welcome back. ', b);
-      b.addEventListener('click', async () => {
-        track('print_again');
-        for (const [n, v] of [['material', m.material], ['strength', m.strength], ['quality', m.quality]]) { const r = form.querySelector(`input[name=${n}][value="${v}"]`); if (r) r.checked = true; }
-        syncColours();
-        const c = form.querySelector(`input[name=colour][value="${m.colour}"]`); if (c && !c.disabled) c.checked = true;
-        $('qty').value = m.qty || 1;
-        await intake([new File([m.file], m.name)]);
-        if (m.units !== '1') { $('units').value = m.units; $('units').dispatchEvent(new Event('change')); }
-        if (m.scale !== 1) { $('sizeBtn').click(); $('sizeRange').value = Math.round(m.scale * 100); await resize(m.scale); }
-      });
-    };
+    const db = open.result, t = db.transaction('kv', 'readwrite'), out = {};
+    t.oncomplete = () => { db.close(); ok(out); }; t.onerror = t.onabort = () => { db.close(); no(t.error); };
+    work(t.objectStore('kv'), out);
   };
-} catch (e) {}
+});
+const readKeys = keys => kv((st, out) => keys.forEach(k => { st.get(k).onsuccess = e => { out[k] = e.target.result; }; }));
+
+function thumb() {                       // the piece alone, as it is on screen: no coin, no grid, no warning lines
+  if (!V || !V.mesh || !$('making').hidden) return '';
+  const off = [...V.holder.children.filter(c => c !== V.mesh), ...V.mesh.children.filter(c => c.isLine)].filter(c => c.visible);
+  off.forEach(c => { c.visible = false; });
+  V.renderer.render(V.scene, V.camera);
+  const cv = V.renderer.domElement, k = Math.min(1, 480 / Math.max(cv.width, cv.height, 1)), w = Math.round(cv.width * k), h = Math.round(cv.height * k);
+  const small = document.createElement('canvas'); small.width = w || 1; small.height = h || 1;
+  const x = small.getContext('2d', { willReadFrequently: true }); x.drawImage(cv, 0, 0, small.width, small.height);
+  const d = x.getImageData(0, 0, small.width, small.height).data; let l = w, r = -1, t = h, u = -1;
+  for (let i = 3, n = 0; i < d.length; i += 4, n++) if (d[i] > 40) { const px = n % w, py = (n / w) | 0; if (px < l) l = px; if (px > r) r = px; if (py < t) t = py; if (py > u) u = py; }
+  let pic = '';
+  if (r > l && u > t) {
+    const side = Math.max(r - l, u - t) * 1.22, c = document.createElement('canvas'), q = cv.width / w; c.width = c.height = 138;
+    c.getContext('2d').drawImage(cv, ((l + r - side) / 2) * q, ((t + u - side) / 2) * q, side * q, side * q, 0, 0, 138, 138);
+    pic = c.toDataURL('image/png');
+  }
+  off.forEach(c => { c.visible = true; });
+  return pic;
+}
+let keepTimer = 0;
+function keepFileSoon() { clearTimeout(keepTimer); keepTimer = setTimeout(() => keepFile().catch(() => {}), 500); }
+async function keepFile() {
+  clearTimeout(keepTimer);
+  if (!state.file || state.sample || isMulti() || !state.analysis) return;
+  const o = readOpts(), id = state.file.name + '|' + state.file.size, file = state.file;
+  const m = { id, name: file.name, size: state.analysis.size.map(v => +v.toFixed(1)), scale: state.scale || 1, units: $('units').value, material: o.material, colour: o.colour, strength: o.strength, quality: o.quality, qty: o.qty, pic: thumb(), at: Date.now() };
+  await kv(st => {
+    st.get('files').onsuccess = e => {
+      const old = e.target.result || [], had = old.find(x => x.id === id);
+      if (!m.pic && had) m.pic = had.pic;
+      const list = [m, ...old.filter(x => x.id !== id)];
+      list.splice(KEEP_FILES).forEach(x => st.delete('file:' + x.id));
+      if (!had) st.put(file, 'file:' + id);
+      st.put(list, 'files');
+    };
+  });
+}
+async function openKept(m) {
+  const file = (await readKeys(['file:' + m.id]))['file:' + m.id];
+  if (!file) return;
+  track('reopen_file');
+  for (const [n, v] of [['material', m.material], ['strength', m.strength], ['quality', m.quality]]) { const r = form.querySelector(`input[name=${n}][value="${v}"]`); if (r) r.checked = true; }
+  syncColours();
+  const c = form.querySelector(`input[name=colour][value="${m.colour}"]`); if (c && !c.disabled) c.checked = true;
+  $('qty').value = m.qty || 1;
+  await intake([new File([file], m.name)]);
+  if (m.units !== '1') { $('units').value = m.units; $('units').dispatchEvent(new Event('change')); }
+  if (m.scale !== 1) { $('sizeBtn').click(); $('sizeRange').value = Math.round(m.scale * 100); await resize(m.scale); }
+}
+function binKept(m, li) {
+  const key = 'file:' + m.id; let kept = {};
+  const gone = kv(st => {
+    for (const k of [key, 'paid']) st.get(k).onsuccess = e => { kept[k] = e.target.result; if (k === key || (kept[k] && kept[k].name === m.name)) st.delete(k); };
+    st.get('files').onsuccess = e => { st.put((e.target.result || []).filter(x => x.id !== m.id), 'files'); };
+  }).catch(() => {});
+  const text = document.createElement('span'), undo = document.createElement('button');
+  text.className = 'gone'; text.textContent = 'Deleted from this device'; text.setAttribute('role', 'status'); undo.type = 'button'; undo.className = 'undo'; undo.textContent = 'Undo';
+  li.replaceChildren(text, undo); undo.focus({ preventScroll: true });
+  const timer = setTimeout(showKept, 6000);
+  undo.addEventListener('click', async () => {
+    clearTimeout(timer); await gone;
+    await kv(st => {
+      if (kept[key]) st.put(kept[key], key);
+      if (kept.paid) st.put(kept.paid, 'paid');
+      st.get('files').onsuccess = e => { st.put([...(e.target.result || []), m].sort((x, y) => y.at - x.at), 'files'); };
+    }).catch(() => {});
+    showKept();
+  });
+}
+const icon = d => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+async function showKept() {
+  let list = [];
+  try {
+    const got = await readKeys(['files', 'again']); list = got.files || [];
+    if (got.again) {                     // saved by the version before this one
+      const a = got.again, id = a.name + '|' + (a.file ? a.file.size : 0);
+      if (a.file && !list.some(x => x.id === id)) list = [...list, { ...a, file: undefined, id }].slice(0, KEEP_FILES);
+      await kv(st => { if (a.file) st.put(a.file, 'file:' + id); st.put(list, 'files'); st.delete('again'); });
+    }
+  } catch (e) {}
+  $('mine').hidden = !list.length; $('looking').hidden = !!list.length;
+  $('mineList').replaceChildren(...list.map(m => {
+    const li = document.createElement('li'), open = document.createElement('button'), bin = document.createElement('button'), name = m.name.replace(/\.[a-z0-9]+$/i, '');
+    open.type = bin.type = 'button'; open.className = 'open'; bin.className = 'bin';
+    open.innerHTML = `<span class="pic">${icon('m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 9 8-4.5M12 12 4 7.5m8 4.5v9')}</span><span class="what"><b></b><small></small></span>`;
+    if (m.pic) { const i = new Image(); i.alt = ''; i.src = m.pic; open.firstChild.replaceChildren(i); }
+    open.querySelector('b').textContent = name;
+    open.querySelector('small').textContent = [m.size && m.size.join(' × ') + ' mm', m.colour + ' ' + m.material].filter(Boolean).join(' · ');
+    bin.innerHTML = icon('M4 7h16M9.5 7V4.5h5V7M6.5 7l.8 12.5h9.4L17.5 7M10 10.5v5.5m4-5.5v5.5'); bin.setAttribute('aria-label', 'Delete ' + name); bin.title = 'Delete';
+    open.addEventListener('click', () => openKept(m)); bin.addEventListener('click', () => binKept(m, li));
+    li.append(open, bin); return li;
+  }));
+}
+showKept();
 
 // One or several files: the first becomes the order's first part, the rest are added to it.
 async function intake(files) {
@@ -2688,7 +2786,7 @@ function showDates() {
   $('arrive').textContent = o.post ? `Usually with you by ${dayName(arrivalDay(ready))}. Northern Ireland takes a little longer.` : `Ready to collect by ${dayName(ready)}.`;
 }
 
-function render() { $('spare').hidden = true; renderQuote(); $('shareBtn').hidden = !state.quote || state.sample || $('submitBtn').disabled; showDates(); thinWalls(); priceBar(); }
+function render() { $('spare').hidden = true; renderQuote(); $('shareBtn').hidden = !state.quote || state.sample || $('submitBtn').disabled; showDates(); thinWalls(); priceBar(); keepFileSoon(); }
 function renderQuote() {
   if (isMulti()) { $('sizer').hidden = true; $('arLink').hidden = true; }
   $('sizeBtn').hidden = isMulti() || !state.analysis;
@@ -3576,16 +3674,15 @@ function keepPiece(ref) {
   const o = readOpts(), ready = readyDay(o.rush), one = !isMulti() && state.oriented && state.oriented.length < 9e6;
   const rec = { ref, name: isMulti() ? '' : state.file.name, colour: COLOURS[o.colour], pos: one ? state.oriented : null, qty: o.qty, post: o.post, film: o.timelapse,
                 ready: dayName(ready), arrive: o.post ? dayName(arrivalDay(ready)) : '' };
-  const again = isMulti() || state.sample ? null : { file: state.file, name: state.file.name, scale: state.scale || 1, units: $('units').value, material: o.material, colour: o.colour, strength: o.strength, quality: o.quality, qty: o.qty, at: Date.now() };
   const save = new Promise(done => {
     try {
       const open = indexedDB.open('3dplease', 1);
       open.onupgradeneeded = () => open.result.createObjectStore('kv');
       open.onerror = done;
-      open.onsuccess = () => { const t = open.result.transaction('kv', 'readwrite'); t.objectStore('kv').put(rec, 'paid'); if (again) t.objectStore('kv').put(again, 'again'); t.oncomplete = t.onerror = t.onabort = done; };
+      open.onsuccess = () => { const t = open.result.transaction('kv', 'readwrite'); t.objectStore('kv').put(rec, 'paid'); t.oncomplete = t.onerror = t.onabort = done; };
     } catch (e) { done(); }
   });
-  return Promise.race([save, new Promise(r => setTimeout(r, 1200))]);
+  return Promise.race([Promise.all([save, keepFile().catch(() => {})]), new Promise(r => setTimeout(r, 1200))]);
 }
 
 function showFormError(msg) { const el = $('formError'); el.textContent = msg; el.hidden = false; }
@@ -3643,6 +3740,7 @@ $('backBtn').addEventListener('click', () => {
     $('f-notes').value = '';
     form.hidden = true;
     $('uploadStep').hidden = false;
+    showKept();
   }
   render();
   V?.resize();
