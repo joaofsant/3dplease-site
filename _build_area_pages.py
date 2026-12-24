@@ -747,6 +747,7 @@ def build_page(p):
       <span class="footer-col-title">Order</span>
       <ul class="footer-links">
         <li><a href="{QUOTE_URL}">Instant quote</a></li>
+        <li><a href="/pay">Where’s my order?</a></li>
         <li><a href="https://wa.me/353832059510" target="_blank" rel="noopener" data-place="area-{p['slug']}">WhatsApp</a></li>
         <li><a href="tel:{PHONE}" data-place="area-{p['slug']}">{PHONE}</a></li>
         <li><a href="mailto:{EMAIL}">{EMAIL}</a></li>
@@ -1121,6 +1122,7 @@ def build_idea_page():
       <span class="footer-col-title">Order</span>
       <ul class="footer-links">
         <li><a href="{QUOTE_URL}">Instant quote</a></li>
+        <li><a href="/pay">Where’s my order?</a></li>
         <li><a href="https://wa.me/353832059510" target="_blank" rel="noopener" data-place="idea-footer">WhatsApp</a></li>
         <li><a href="tel:{PHONE}" data-place="idea-footer">{PHONE}</a></li>
         <li><a href="mailto:{EMAIL}">{EMAIL}</a></li>

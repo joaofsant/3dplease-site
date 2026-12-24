@@ -138,9 +138,9 @@
 
   // Ask the receiver for a Stripe Checkout page for this order (the price comes from our records)
   function goPay() {
-    show({ spin: true, title: 'Taking you to secure payment…', body: 'This only takes a moment.' });
+    show({ spin: true, title: 'Finding your order…', body: 'This only takes a moment.' });
     call('action=pay&order=' + encodeURIComponent(ref)).then(function (d) {
-      if (d.ok && d.url) { location.assign(d.url); return; }
+      if (d.ok && d.url) { $('title').textContent = 'Taking you to secure payment…'; location.assign(d.url); return; }
       if (d.ok && d.paid) return showPaid(null, true);
       var msg = {
         'not priced yet': 'We haven\'t priced this order yet. We\'ll send you the payment link as soon as it\'s ready.',
@@ -161,7 +161,32 @@
                   'Order <strong>' + esc(ref) + '</strong> is confirmed' + (total ? ', ' + eur(total) + ' paid' : '') + '. We\'ve emailed you a confirmation with the order summary. ') +
                  'We\'ll let you know as soon as it\'s ready.',
            actions: [link('Back to 3D Please', '/', true)] });
-    celebrate(!already);
+    if (already) return track();
+    celebrate(true);
+    try { history.replaceState(null, '', '/pay?order=' + encodeURIComponent(ref)); } catch (e) {}   // reloading or saving this page shows where the order is
+    var a = $('actions'), p = document.createElement('p'); p.className = 'pay-small'; p.style.margin = '0';
+    p.textContent = 'Keep this page: it shows where your order is.'; a.insertBefore(p, a.firstChild);
+  }
+
+  // Where a paid order is now. The stage comes from our orders list; nothing personal is sent.
+  function track() {
+    call('action=status&order=' + encodeURIComponent(ref)).then(function (d) {
+      if (!d.ok || !d.stage || d.stage === 'unpaid') return;
+      if (d.stage === 'cancelled') return show({ icon: '!', title: 'This order was cancelled', body: 'If that\'s a mistake, message us and we\'ll sort it out.', actions: [link('Message us on WhatsApp', whatsappFor(ref))] });
+      var by = /\(by ([^)]+)\)/.exec(d.ready || ''), n = { received: 1, paid: 1, printing: 2, ready: 3, posted: 3, done: 4 }[d.stage] || 1;
+      if (d.stage === 'ready' && d.post) n = 2.5;
+      var names = ['Paid', 'Printing', d.post ? 'In the post' : 'Ready to collect', d.post ? 'Delivered' : 'Collected'];
+      var titles = { received: 'We\'ve got your order.', paid: 'In the queue to print.', printing: 'It\'s printing now.', ready: d.post ? 'Printed. Going in the post.' : 'It\'s ready to collect.', posted: 'It\'s on its way.', done: 'All done. Enjoy it.' };
+      $('title').textContent = titles[d.stage];
+      $('body').innerHTML = esc([d.item, d.qty > 1 ? d.qty + ' pieces' : ''].filter(Boolean).join(' · ')) +
+        (n < 3 && by ? '<br>We expect it ready by <strong>' + esc(by[1]) + '</strong>.' : d.stage === 'posted' ? '<br>An Post usually delivers the next working day.' : d.stage === 'ready' && !d.post ? '<br>We\'ve sent you where to collect it, in Cork City centre.' : '');
+      $('way').innerHTML = names.map(function (x, i) { return '<li' + (i < Math.floor(n) ? ' class="done"' : '') + '><div>' + x + '</div><span>' + (i + 1 === Math.ceil(n) && d.stage !== 'done' ? 'Now' : '') + '</span></li>'; }).join('');
+      $('way').hidden = false;
+      $('actions').innerHTML = '';
+      if (d.stage === 'done') $('actions').appendChild(link('Leave a Google review', 'https://g.page/r/CYiCOIpLPXshEAE/review'));
+      $('actions').appendChild(link('Ask about this order', whatsappFor(ref), true));
+    }).catch(function () {});
+    celebrate(false, true);
   }
 
   // The customer's own piece, left in this browser by the quote page, printing itself layer by layer, and the days to expect
@@ -239,11 +264,10 @@
   }
 
   function askForRef(err) {
-    $('tag').textContent = 'Payment';
     var form = document.createElement('form');
     form.className = 'pay-form';
-    form.innerHTML = '<input id="refInput" placeholder="3DP-261216-ABC" autocomplete="off" aria-label="Order reference" value="' + esc(ref) + '"><button class="btn-primary" type="submit">Pay →</button>';
-    show({ icon: '€', title: 'Pay for your order', body: 'Enter the order reference from your email or message.' + (err ? '<span class="pay-error" style="display:block">' + esc(err) + '</span>' : ''),
+    form.innerHTML = '<input id="refInput" placeholder="3DP-261216-ABC" autocomplete="off" aria-label="Order reference" value="' + esc(ref) + '"><button class="btn-primary" type="submit">Continue</button>';
+    show({ icon: '?', title: 'Find your order', tag: 'Your order', body: 'Enter the reference from your email or message, to see where it is or to pay for it.' + (err ? '<span class="pay-error" style="display:block">' + esc(err) + '</span>' : ''),
            actions: [form] });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
