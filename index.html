@@ -1652,7 +1652,7 @@ const kv = work => new Promise((ok, no) => {
 });
 const readKeys = keys => kv((st, out) => keys.forEach(k => { st.get(k).onsuccess = e => { out[k] = e.target.result; }; }));
 
-function thumb() {                       // the piece alone, as it is on screen: no coin, no grid, no warning lines
+function thumb() {                       // the piece alone, as it is on screen: no grid, no warning lines
   if (!V || !V.mesh || !$('making').hidden) return '';
   const off = [...V.holder.children.filter(c => c !== V.mesh), ...V.mesh.children.filter(c => c.isLine)].filter(c => c.visible);
   off.forEach(c => { c.visible = false; });
@@ -3017,15 +3017,6 @@ function clearModel() {
   V.mesh = null;
 }
 
-// A coin everyone knows, at its real size (25.75 mm), so a wrong size is obvious before paying.
-function addCoin(size) {
-  const k = 1 / unitK(state), R = 12.875 * k, h = 2.2 * k, coin = new THREE.Group();
-  const disc = (rad, high, colour) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, high, 64), new THREE.MeshStandardMaterial({ color: colour, roughness: 0.38, metalness: 0.35 })); m.position.y = high / 2; coin.add(m); };
-  disc(R, h, 0xc3c5c9); disc(R * 0.73, h * 1.06, 0xd8b25a);
-  coin.position.set(size.x / 2 + R * 1.5, 0, size.z / 2 - R * 0.4);
-  V.holder.add(coin);
-}
-
 async function showModel(positions, opts = {}) {
   try { await initViewer(); } catch (e) {
     console.warn(e);
@@ -3045,12 +3036,11 @@ async function showModel(positions, opts = {}) {
   mesh.position.set(-c.x, -box.min.y, -c.z);     // sit it on the plate, centred
   V.holder.add(mesh); V.mesh = mesh;
 
-  const r = Math.max(size.x, size.y, size.z, 26 / unitK(state)) || 1;
+  const r = Math.max(size.x, size.y, size.z) || 1;
   const grid = new THREE.GridHelper(Math.max(size.x, size.z) * 2.2, 14, 0xc4c4ca, 0xdedee3);
   grid.position.y = -r * 0.002;
   V.holder.add(grid);
 
-  addCoin(size);
   const cam = V.camera;
   const dist = (r / 2) / Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * 1.9;
   cam.near = r / 200; cam.far = r * 200; cam.updateProjectionMatrix();
@@ -3060,7 +3050,7 @@ async function showModel(positions, opts = {}) {
   V.controls.update();
   V.resize();
   $('viewerMsg').hidden = true;
-  $('viewerHint').hidden = false; $('viewerHint').textContent = '€2 coin for scale · drag to rotate';
+  $('viewerHint').hidden = false; $('viewerHint').textContent = 'Drag to rotate';
   arSoon();
   if (opts.reveal && !matchMedia('(prefers-reduced-motion: reduce)').matches) startPrintReveal(mesh, size);
 }
