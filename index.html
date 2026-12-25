@@ -3499,6 +3499,16 @@ function fileToBase64(file) {
   });
 }
 
+// The contact has to be something we can write to: a full email (name@site.ie) or a phone number (9 to 15 digits). Returns what's wrong, or ''.
+function contactProblem(v) {
+  const email = /(^|[\s,;:/(<])[^\s@,;:/()<>]+@([^\s@.,;:/()<>]+\.)+\p{L}{2,}(?=$|[\s,;/)>])/u;
+  if (email.test(v)) return '';
+  if (v.includes('@')) return 'That email doesn\'t look complete. It should look like name@example.com.';
+  const digits = (v.match(/\+?\d[\d\s().-]*/g) || []).map(n => n.replace(/\D/g, '').length);
+  if (digits.some(n => n >= 9 && n <= 15)) return '';
+  return digits.length ? 'That phone number doesn\'t look complete. Add the full number, or an email.' : 'Add a WhatsApp number (like 083 123 4567) or an email (like name@example.com).';
+}
+
 form.addEventListener('submit', async e => {
   e.preventDefault();
   if (state.sample) { fileInput.click(); return; }
@@ -3509,6 +3519,8 @@ form.addEventListener('submit', async e => {
   for (const el of [name, contact]) {
     if (!el.value.trim()) { el.focus(); showFormError(el === name ? 'Add your name.' : 'Add a WhatsApp number or email so we can confirm.'); return; }
   }
+  const wrong = contactProblem(contact.value.trim());
+  if (wrong) { contact.focus(); showFormError(wrong); return; }
   if (readOpts().post) {
     const addr = $('f-address'), eir = $('f-eircode');
     if (addr.value.trim().length < 6) { addr.focus(); showFormError('Add the address we should post it to.'); return; }
