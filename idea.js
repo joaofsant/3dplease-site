@@ -79,6 +79,7 @@ $('m-remove').addEventListener('click', () => setPhoto(''));
 function setDrawing(on) {
   drawing = on; document.body.classList.toggle('is-drawing', on); $('m-describe').hidden = $('m-size-first').hidden = on; estimate();
   $('m-to-drawing').hidden = true;
+  document.querySelectorAll('.start3 a').forEach((a) => { if (a.dataset.key === (on ? 'drawing' : 'photo')) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (!on) return;
   document.querySelector('.hero-tag').textContent = 'From a drawing';
   document.querySelector('.hero-title').innerHTML = 'Their drawing, <em style="white-space:nowrap">in 3D.</em>';
@@ -408,6 +409,8 @@ function estimate() {
 $('m-long').addEventListener('input', (e) => { long = Number(e.target.value); setWant([0, 0, 0]); estimate(); });
 [0, 1, 2].forEach((i) => $('m-want-' + i).addEventListener('input', estimate));
 estimate();
+
+if (token) document.querySelector('.start3').addEventListener('click', (e) => { if (e.target.closest('[aria-current]')) e.preventDefault(); });   // the black key is this page: don't lose the paid model
 
 /* ---------- start ---------- */
 (async function () {

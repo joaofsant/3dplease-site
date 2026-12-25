@@ -20,12 +20,12 @@
 <link rel="preload" href="/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/area.css?v=4">
 <link rel="stylesheet" href="/form.css?v=3">
+<link rel="stylesheet" href="/start.css?v=1">
 <style>
 [hidden]{display:none!important}:root{--hot:#d8410c}
 .wrap{max-width:1240px;margin:auto;padding-inline:clamp(18px,4vw,56px)}
 .d-top{display:flex;justify-content:space-between;align-items:flex-end;gap:18px 32px;flex-wrap:wrap;margin-top:clamp(22px,4vw,48px)}
 .d-top h1{font-size:clamp(36px,4.6vw,58px);font-weight:600;letter-spacing:-.055em;line-height:1.03}.d-top p{font-size:clamp(16px,1.5vw,19px);color:var(--muted);margin-top:10px;max-width:33em}
-.sw{display:flex;background:#f3f3f4;border-radius:99px;padding:4px}.sw a{font-weight:600;font-size:15px;color:var(--muted);min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:8px 24px;border-radius:99px;text-decoration:none}.sw a[aria-current]{background:var(--ink);color:#fff}
 .d{font-size:16px;line-height:1.5}.d button,.d textarea,.d input{font:inherit;letter-spacing:inherit;color:inherit}.d :focus-visible{outline:3px solid var(--hot);outline-offset:3px}
 .go{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:12px 24px;border:0;border-radius:99px;background:var(--hot);color:#fff!important;font-weight:600!important;cursor:pointer;text-decoration:none}.go:hover{background:#b93508}.go:disabled{background:#b9b9bf;cursor:default}
 .go.line{background:#fff;color:var(--ink)!important;box-shadow:inset 0 0 0 1.5px var(--border)}.go.line:hover{background:#f3f3f4}
@@ -44,7 +44,7 @@
 .sec{margin-top:clamp(48px,7vw,96px)}.sec h2{font-size:clamp(28px,3vw,42px);font-weight:600;letter-spacing:-.05em;line-height:1.08}
 .ex{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:22px}.ex button{border:0;padding:0;background:none;text-align:left;cursor:pointer;display:block;width:100%}.ex img{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:20px}.ex b{display:block;margin-top:11px;font-weight:600}.ex span{display:block;color:var(--muted);font-size:15px;line-height:1.42;margin-top:2px}.ex i{display:block;font-style:normal;font-size:15px;font-weight:560;margin-top:5px}
 .qa{margin-top:18px;border-bottom:1px solid var(--border)}.qa summary{padding:17px 0;font-weight:560;font-size:17px;cursor:pointer;border-top:1px solid var(--border)}.qa p{color:var(--muted);max-width:44em;padding-bottom:18px}footer{margin-top:clamp(56px,8vw,110px)}
-@media(max-width:860px){.first,.desk{grid-template-columns:minmax(0,1fr)}.sw{width:100%}.sw a{flex:1;padding-inline:8px}.ex{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin-inline:calc(-1*clamp(18px,4vw,56px));padding-inline:clamp(18px,4vw,56px);scroll-padding-inline:clamp(18px,4vw,56px);scrollbar-width:none}.ex>div{flex:0 0 72%;scroll-snap-align:start}.act .go{flex:1 1 100%}}
+@media(max-width:860px){.first,.desk{grid-template-columns:minmax(0,1fr)}.ex{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin-inline:calc(-1*clamp(18px,4vw,56px));padding-inline:clamp(18px,4vw,56px);scroll-padding-inline:clamp(18px,4vw,56px);scrollbar-width:none}.ex>div{flex:0 0 72%;scroll-snap-align:start}.act .go{flex:1 1 100%}}
 @media(prefers-reduced-motion:reduce){.busy i{animation-duration:3s}}
 </style>
 <!-- Google tag (gtag.js) -->
@@ -79,9 +79,9 @@
   <button class="menu" type="button" aria-label="Menu" aria-controls="navlinks" aria-expanded="false" onclick="this.setAttribute('aria-expanded',this.parentNode.classList.toggle('open'))"><i></i><i></i></button>
 </nav>
 
+<div class="startbar"><div class="start3" role="group" aria-label="Start with a drawing, a photo or an idea"><a href="/idea?from=drawing" data-place="bar-drawing" data-key="drawing">Drawing</a><a href="/idea" data-place="bar-photo" data-key="photo">Photo</a><a href="/design" data-place="bar-idea" data-key="idea" aria-current="page">Idea</a></div></div>
 <main>
-<div class="wrap"><div class="d-top"><div><h1 id="d-h">Tell us what you need.</h1><p id="d-p">Say what it’s for and give the measurements that matter. We design the part, check every measurement and show it to you in 3D.</p></div>
-<div class="sw" id="d-sw" role="group" aria-label="Start from"><a href="/idea?from=drawing">Drawing</a><a href="/idea">Photo</a><a href="/design" aria-current="page">Idea</a></div></div></div>
+<div class="wrap"><div class="d-top"><div><h1 id="d-h">Tell us what you need.</h1><p id="d-p">Say what it’s for and give the measurements that matter. We design the part, check every measurement and show it to you in 3D.</p></div></div></div>
 
 <section class="wrap first" id="d-first">
  <div><form class="box" id="d-f" novalidate><textarea id="d-t" rows="4" maxlength="900" aria-label="What do you need?" placeholder="A hook for…  a box that fits…  something to join a 35 mm pipe to a 27 mm one…"></textarea>
@@ -95,12 +95,12 @@
 
 <section class="wrap" id="d-part" hidden><div class="desk">
  <div><div class="view" id="d-view"><canvas id="d-cv" role="img" aria-label="Your part in 3D. Drag to turn it."></canvas><span class="size" id="d-size"></span><div class="busy" id="d-busy" hidden><i></i><span id="d-step" role="status"></span><small>You can close this page. The link in your email brings you back here.</small></div></div><div class="vers" id="d-vers" role="group" aria-label="Versions" hidden></div></div>
- <div><div class="says" id="d-says" hidden><h2 id="d-title"></h2><p id="d-m"></p><ul id="d-ask" hidden></ul><dl class="checks" id="d-checks"></dl><div class="more" id="d-more" hidden></div><div class="act" id="d-act"><button type="button" class="go" id="d-print">Print it for me: see the price</button><button type="button" class="go line" id="d-stl">Download the file (STL)</button></div><p class="left" id="d-pick" style="margin:-6px 0 0"></p></div>
+ <div><div class="says" id="d-says" hidden><h2 id="d-title"></h2><p id="d-m"></p><ul id="d-ask" hidden></ul><dl class="checks" id="d-checks"></dl><div class="more" id="d-more" hidden></div><div class="act" id="d-act"><button type="button" class="go" id="d-print">Print it for me: see the price</button><button type="button" class="go line" id="d-stl">Download the file (STL)</button></div></div>
   <p class="err" id="d-e2" role="alert" hidden></p>
   <form class="box" id="d-f2" style="margin-top:16px" novalidate hidden><textarea id="d-t2" rows="2" maxlength="900" style="min-height:64px" aria-label="What should change?" placeholder="Want to change something? Make it taller, move the holes…"></textarea><div class="row"><span class="left" id="d-left" style="margin:0"></span><button class="go" id="d-go2">Change it</button></div></form></div>
 </div></section>
 
-<section class="wrap sec" id="d-ex"><h2>From a sentence to a part.</h2><p style="color:var(--muted);margin-top:8px">Each one was designed from the words under it. Prices are for the print, collected in Cork.</p><div class="ex"><div><button type="button" data-ex="Feet for a garden chair. The legs are round metal tube, 25 mm outside. I need 4."><img src="/part-t2.webp" width="640" height="640" loading="lazy" alt="Chair feet, 3D view"><b>Chair feet</b><span>“Feet for a garden chair. The legs are round metal tube, 25 mm outside. I need 4.”</span><i>Printed: €16.50</i></button></div><div><button type="button" data-ex="Bracket to hold a 32 mm curtain pole, 80 mm out from the wall."><img src="/part-t1.webp" width="640" height="640" loading="lazy" alt="Curtain pole bracket, 3D view"><b>Curtain pole bracket</b><span>“Bracket to hold a 32 mm curtain pole, 80 mm out from the wall.”</span><i>Printed: €9.00</i></button></div><div><button type="button" data-ex="Knob for an old radio. The shaft is 6 mm with a flat side, 4.5 mm across the flat."><img src="/part-t7.webp" width="640" height="640" loading="lazy" alt="Radio knob, 3D view"><b>Radio knob</b><span>“Knob for an old radio. The shaft is 6 mm with a flat side, 4.5 mm across the flat.”</span><i>Printed: €7.00</i></button></div><div><button type="button" data-ex="Wall holder for my router, 230 x 145 x 35 mm. Slides in from the top, space for cables below."><img src="/part-t5.webp" width="640" height="640" loading="lazy" alt="Router holder, 3D view"><b>Router holder</b><span>“Wall holder for my router, 230 x 145 x 35 mm. Slides in from the top, space for cables below.”</span><i>Printed: €15.00</i></button></div></div></section>
+<section class="wrap sec" id="d-ex"><h2>From a sentence to a part.</h2><p style="color:var(--muted);margin-top:8px">Each one was designed from the words under it. Prices are for the print, collected in Cork.</p><div class="ex"><div><button type="button" data-ex="Feet for a garden chair. The legs are round metal tube, 25 mm outside. I need 4." data-k="feet"><img src="/part-t2.webp" width="640" height="640" loading="lazy" alt="Chair feet, 3D view"><b>Chair feet</b><span>“Feet for a garden chair. The legs are round metal tube, 25 mm outside. I need 4.”</span><i>Printed: €16.50</i></button></div><div><button type="button" data-ex="Bracket to hold a 32 mm curtain pole, 80 mm out from the wall." data-k="pole"><img src="/part-t1.webp" width="640" height="640" loading="lazy" alt="Curtain pole bracket, 3D view"><b>Curtain pole bracket</b><span>“Bracket to hold a 32 mm curtain pole, 80 mm out from the wall.”</span><i>Printed: €9.00</i></button></div><div><button type="button" data-ex="Knob for an old radio. The shaft is 6 mm with a flat side, 4.5 mm across the flat." data-k="knob"><img src="/part-t7.webp" width="640" height="640" loading="lazy" alt="Radio knob, 3D view"><b>Radio knob</b><span>“Knob for an old radio. The shaft is 6 mm with a flat side, 4.5 mm across the flat.”</span><i>Printed: €7.00</i></button></div><div><button type="button" data-ex="Wall holder for my router, 230 x 145 x 35 mm. Slides in from the top, space for cables below." data-k="router"><img src="/part-t5.webp" width="640" height="640" loading="lazy" alt="Router holder, 3D view"><b>Router holder</b><span>“Wall holder for my router, 230 x 145 x 35 mm. Slides in from the top, space for cables below.”</span><i>Printed: €15.00</i></button></div></div></section>
 <section class="wrap sec"><h2>Questions.</h2><div class="qa" style="margin-top:22px">
 <details><summary>Will it fit?</summary><p>We measure the finished part, not only the plan, and show you each number before you print. It fits if the measurements you give us are right, so measure twice. If something needs changing, use one of your versions.</p></details>
 <details><summary>What can’t you make?</summary><p>Weapons or anything for them, parts where a break could hurt someone (brakes, gas, mains electricity, lifting people), and logos or characters you don’t own. Figures and animals start from a photo or drawing instead.</p></details>
@@ -150,6 +150,6 @@
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
 } }
 </script>
-<script type="module" src="/design.js?v=1"></script>
+<script type="module" src="/design.js?v=2"></script>
 </body>
 </html>

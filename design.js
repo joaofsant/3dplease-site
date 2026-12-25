@@ -74,7 +74,7 @@ function show(a, r) {
   $('checks').replaceChildren(...(r ? r.checks : []).map((c) => { const d = document.createElement('div'); d.append(el('dt', c.label), el('dd', '✓ ' + mm(c.got))); if (c.say) d.append(el('small', c.say)); return d; }));
   const line = (k, x) => { const p = document.createElement('p'); p.append(el('b', k + ' '), x); return p; };
   $('more').hidden = !r; if (r) $('more').replaceChildren(line('Best in ' + a.material + '.', a.why || ''), ...((a.assumed || []).length ? [line('We chose:', a.assumed.join('. ').replace(/\.?$/, '.'))] : []), ...(r.pieces.length > 1 ? [line(r.pieces.length + ' separate pieces.', 'They’re shown side by side.')] : []));
-  $('act').hidden = !r; $('pick').textContent = r && a.material !== 'PLA' ? 'On the next page, choose ' + a.material + '.' : ''; $('size').textContent = r ? r.size.map((x) => x.toFixed(0)).join(' × ') + ' mm' : ''; if (r) V.put(r.tri);
+  $('act').hidden = !r; $('size').textContent = r ? r.size.map((x) => x.toFixed(0)).join(' × ') + ' mm' : ''; if (r) V.put(r.tri);
 }
 function tabs() {
   $('vers').hidden = parts.length < 2; $('vers').replaceChildren(...parts.map((p, i) => { const b = el('button', String(i + 1)); b.type = 'button'; b.setAttribute('aria-pressed', String(i === cur)); b.setAttribute('aria-label', 'Version ' + (i + 1)); b.onclick = () => { cur = i; show(p.a, p.r); tabs(); }; return b; }));
@@ -110,11 +110,12 @@ const fileName = (p) => ((p.a.title || 'part').replace(/[^\p{L}\d -]/gu, '').tri
 $('stl').onclick = () => { const p = parts[cur], a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([toSTL(p.r.tri)], { type: 'model/stl' })); a.download = fileName(p) + '.stl'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); track('model_download', { from: 'idea' }); };
 $('print').onclick = async () => {
   const p = parts[cur], n = fileName(p), files = p.r.pieces.map((t, i) => ({ name: n + (p.r.pieces.length > 1 ? ' ' + (i + 1) : '') + '.stl', buf: toSTL(t) }));
-  try { await put('print', files.length > 1 ? { files, at: Date.now() } : { ...files[0], at: Date.now() }); track('model_print', { from: 'idea' }); location.assign('/?model=1#order'); } catch (e) { say('e2', 'This browser can’t pass the file on. Download it, then add it on the home page.'); }
+  try { await put('print', { ...(files.length > 1 ? { files } : files[0]), material: p.a.material, at: Date.now() }); track('model_print', { from: 'idea' }); location.assign('/?model=1#order'); } catch (e) { say('e2', 'This browser can’t pass the file on. Download it, then add it on the home page.'); }
 };
 
 if (token) {
-  $('first').hidden = true; $('sw').hidden = true; $('part').hidden = false; $('ex').hidden = true; $('h').textContent = 'Your part.'; $('p').textContent = 'Turn it, check the numbers, change it. Print it when it’s right.'; busy('Opening your part');
+  document.querySelector('.start3').addEventListener('click', (e) => { if (e.target.closest('[aria-current]')) e.preventDefault(); });   // the black key is this page: don't lose the paid part
+  $('first').hidden = true; $('part').hidden = false; $('ex').hidden = true; $('h').textContent = 'Your part.'; $('p').textContent = 'Turn it, check the numbers, change it. Print it when it’s right.'; busy('Opening your part');
   guard(async () => {
     const [, first] = await Promise.all([load(), call({ action: 'ideaStatus', token })]); view = first;
     for (let i = 0; !view.paid && i < 8; i++) { busy('Checking your payment'); await wait(2500); view = await call({ action: 'ideaStatus', token }); }
@@ -123,6 +124,8 @@ if (token) {
     await follow();
   });
 } else {
+  const EX = {"feet": "Feet for a garden chair. The legs are round metal tube, 25 mm outside. I need 4.", "pole": "Bracket to hold a 32 mm curtain pole. Screws to the wall, the middle of the pole should sit 80 mm out from the wall.", "knob": "Knob for an old radio. The shaft is 6 mm with a flat side, 4.5 mm across the flat. About 25 mm wide and 15 high.", "handle": "Handle for a kitchen cupboard, screw holes 96 mm apart, M4 screws from behind.", "headphones": "Hook for my headphones under the desk, two screws. The headband is 40 mm wide.", "router": "Wall holder for my router, 230 x 145 x 35 mm. It slides in from the top, with space for cables at the bottom."}, ex = params.get('ex');   // an example tapped on the home page
+  if (Object.prototype.hasOwnProperty.call(EX, ex)) $('t').value = EX[ex];
   if (params.get('cancelled')) say('e1', 'You weren’t charged. Your idea is still here.');
   get('idea-draft').then((d) => { if (params.get('cancelled') && d && !$('t').value) { $('t').value = d.text; if (d.photo) setPhoto(d.photo); } });
 }

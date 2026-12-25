@@ -1,0 +1,15 @@
+/* Drawing | Photo | Idea: one three-key button, the same on every page that starts without a 3D file. */
+.start3{display:flex;width:100%;max-width:372px;padding:4px;border-radius:99px;background:#f3f3f4;view-transition-name:start3}
+.start3 a,.stage .start3 a{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 10px;border-radius:99px;font-size:15px;font-weight:560;letter-spacing:-.01em;line-height:1.2;color:#5c5c66;text-decoration:none;position:relative}
+.start3 a:hover{color:#0b0b0c}.start3 a:focus-visible{outline:3px solid #d8410c;outline-offset:2px}
+.start3 a[aria-current]{background:#0b0b0c;color:#fff;view-transition-name:start3-key}
+.startbar{display:flex;justify-content:center;padding:18px 20px 0;position:relative;z-index:1}
+.start-with{margin-top:clamp(12px,2.2svh,24px)}.start-with p{font-size:16px;color:#646467;margin-bottom:9px}.start-with .start3 a{color:#0b0b0c}.start-with .start3 a:hover{background:#fff}
+.chosen .start-with{display:none}.stage .start-with+.nofl{margin-top:14px}
+/* the row of examples on the home page */
+.card .ask{position:absolute;left:14px;right:14px;bottom:14px;padding:11px 14px;border-radius:14px;background:#fff;color:#0b0b0c;font-size:15px;font-weight:540;line-height:1.35;letter-spacing:-.015em}
+/* going from one page to the next, the button stays where it is and the black key slides across */
+@view-transition{navigation:auto}
+::view-transition-group(start3),::view-transition-group(start3-key){animation-duration:.26s;animation-timing-function:cubic-bezier(.3,.7,.2,1);z-index:5}::view-transition-group(start3-key){z-index:6}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}

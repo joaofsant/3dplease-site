@@ -71,6 +71,7 @@
 <link rel="preload" href="/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/area.css?v=4">
 <link rel="stylesheet" href="/form.css?v=3">
+<link rel="stylesheet" href="/start.css?v=1">
 <style>
   .cards4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; padding: 0 var(--g); }
   .cards2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; padding: 0 var(--g); }
@@ -167,13 +168,13 @@
   <button class="menu" type="button" aria-label="Menu" aria-controls="navlinks" aria-expanded="false" onclick="this.setAttribute('aria-expanded',this.parentNode.classList.toggle('open'))"><i></i><i></i></button>
 </nav>
 
-<div class="crumbs"><a href="/">3D Please</a><span>/</span>Photo to 3D</div>
+<div class="startbar"><div class="start3" role="group" aria-label="Start with a drawing, a photo or an idea"><a href="/idea?from=drawing" data-place="bar-drawing" data-key="drawing">Drawing</a><a href="/idea" data-place="bar-photo" data-key="photo" aria-current="page">Photo</a><a href="/design" data-place="bar-idea" data-key="idea">Idea</a></div></div>
 
-<script>if(new URLSearchParams(location.search).get('from')==='drawing')document.body.classList.add('is-drawing')</script>
+<script>if(new URLSearchParams(location.search).get('from')==='drawing'){document.body.classList.add('is-drawing');document.querySelectorAll('.start3 a').forEach(function(a){if(a.dataset.key==='drawing')a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}</script>
 <section class="hero">
   <div class="hero-left">
     <div class="hero-tag">No file needed</div>
-    <h1 class="hero-title">Your photo or idea, <em style="white-space:nowrap">in 3D.</em></h1>
+    <h1 class="hero-title">Your photo, <em style="white-space:nowrap">in 3D.</em></h1>
     <p class="hero-body">Add a photo, describe it, or both. See your model in 3D in minutes. Keep the file, or we print it and post it to you.</p>
     <div class="ba ba-drawing"><figure><img src="/h-match-a.webp" width="360" height="360" alt="A child's crayon drawing of Dad"><figcaption>The drawing</figcaption></figure><figure><img src="/h-match-b.webp" width="720" height="720" alt="The same figure as a 3D print"><figcaption>The print</figcaption></figure></div>
     <div class="ba ba-photo"><figure><img src="/h-dog-a.webp" width="360" height="360" alt="A photo of a scruffy terrier"><figcaption>The photo</figcaption></figure><figure><img src="/h-dog-b.webp" width="720" height="720" alt="The same dog as a 3D print"><figcaption>The print</figcaption></figure></div>
@@ -192,7 +193,7 @@
           <button type="button" class="btn-primary" id="m-trace-use" disabled>Use this figure</button>
           <div class="m-trace-row"><button type="button" class="m-text" id="m-trace-all">Use the whole drawing</button><button type="button" class="m-text" id="m-trace-cancel">Change photo</button></div>
         </div>
-        <p class="m-hint" id="m-to-drawing">Is it a child&#x27;s drawing? <a href="/idea?from=drawing">Start here instead</a></p>
+        <p class="m-hint" id="m-to-drawing" hidden>Is it a child&#x27;s drawing? <a href="/idea?from=drawing">Start here instead</a></p>
         <button type="button" class="m-text" id="m-remove" hidden>Remove photo</button>
         <div id="m-describe"><label class="m-label" for="m-text">Describe it</label>
         <textarea id="m-text" rows="3" maxlength="600" placeholder="Changes to the photo, like: wearing a Santa hat. No photo? Describe the whole thing."></textarea></div>
@@ -397,6 +398,6 @@
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
 } }
 </script>
-<script type="module" src="/idea.js?v=10"></script>
+<script type="module" src="/idea.js?v=11"></script>
 </body>
 </html>
