@@ -82,11 +82,15 @@ async function load() {
   const cv = $('cv'), r = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }), s = new T.Scene(), c = new T.PerspectiveCamera(28, 1, 1, 6000), o = new O.OrbitControls(c, cv);
   r.setPixelRatio(Math.min(devicePixelRatio, 2)); s.add(new T.HemisphereLight(0xffffff, 0x9999a5, 1.6)); const a = new T.DirectionalLight(0xffffff, 2.6); a.position.set(-1.2, 2.2, 1.6); s.add(a); const b = new T.DirectionalLight(0xffffff, 0.8); b.position.set(2, 0.6, -1); s.add(b);
   o.enableZoom = o.enablePan = false; o.enableDamping = true; o.autoRotateSpeed = 1.1; o.autoRotate = !matchMedia('(prefers-reduced-motion:reduce)').matches; o.addEventListener('start', () => { o.autoRotate = false; });
-  let g = null, R = 1; const aim = () => { const d = R / Math.sin(14 * Math.PI / 180) / Math.min(1, c.aspect); c.position.normalize().multiplyScalar(d); c.near = d / 50; c.far = d * 6; c.updateProjectionMatrix(); };
+  let g = null, R = 1, zoom = null; const aim = () => { const d = R / Math.sin(14 * Math.PI / 180) / Math.min(1, c.aspect); c.position.normalize().multiplyScalar(d); c.near = d / 50; c.far = d * 6; c.updateProjectionMatrix(); };
   const fit = () => { const x = $('view').clientWidth, y = $('view').clientHeight; if (!x) return; r.setSize(x, y, false); c.aspect = x / y; aim(); }; c.position.set(-0.62, 0.52, 0.8); new ResizeObserver(fit).observe($('view')); fit();
-  r.setAnimationLoop(() => { o.update(); r.render(s, c); });
+  r.setAnimationLoop(() => {
+    if (zoom) { const x = Math.min(1, Math.max(0, (performance.now() - zoom.t) / 1500)), e = x * x * (3 - 2 * x); R = zoom.a + (zoom.b - zoom.a) * e; g.position.copy(zoom.m).lerp(zoom.n, e).negate(); aim(); if (x === 1) zoom = null; }
+    o.update(); r.render(s, c);
+  });
   // scene: the part where it is used, with see-through grey shapes for what it touches. Otherwise the part alone, the way it prints.
   V = { put(tri, scene, turn = true) {
+    zoom = null;
     if (g) { s.remove(g); g.traverse((x) => { x.geometry?.dispose(); x.material?.dispose(); }); g = null; } if (!tri) return;
     const geo = (a) => { const q = new T.BufferGeometry(); q.setAttribute('position', new T.BufferAttribute(a.slice(), 3)); q.rotateX(-Math.PI / 2); q.computeVertexNormals(); q.computeBoundingBox(); return q; };
     const q = geo(scene ? scene.tri : tri), size = (b) => b.getSize(new T.Vector3()).length() / 2, all = q.boundingBox.clone(); g = new T.Group();
@@ -96,7 +100,9 @@ async function load() {
       const l = new T.LineSegments(new T.EdgesGeometry(k, 28), new T.LineBasicMaterial({ color: 0x5d6675, transparent: true, opacity: 0.55 })); g.add(m, l);
     });
     const own = size(q.boundingBox), mid = q.boundingBox.getCenter(new T.Vector3()); R = own;
-    if (scene) { R = Math.min(size(all), own * 2.4) * 1.08; mid.lerp(all.getCenter(new T.Vector3()), R < size(all) ? 0.25 : 1); }   // something big around it must not make the part tiny
+    if (scene) { R = Math.min(size(all), own * 3.1) * 1.08; mid.lerp(all.getCenter(new T.Vector3()), R < size(all) ? 0.25 : 1); }   // something big around it must not make the part tiny
+    const wide = size(all) * 1.08;                    // the whole thing first, then closer to the part
+    if (scene && wide > R * 1.2 && !matchMedia('(prefers-reduced-motion:reduce)').matches) { const m = all.getCenter(new T.Vector3()); zoom = { t: performance.now() + 700, a: wide, b: R, m, n: mid.clone() }; R = wide; mid.copy(m); }
     g.position.copy(mid).negate(); s.add(g); if (turn) c.position.set(-0.62, 0.52, 0.8); aim();
   } };
 }
