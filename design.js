@@ -75,9 +75,9 @@ addEventListener('pageshow', () => lock($('pay'), false, L.pay));
 document.querySelectorAll('[data-ex]').forEach((b) => { b.onclick = () => { clear(); $('t').value = b.dataset.ex; keep(); $('t').focus({ preventScroll: true }); $('first').scrollIntoView({ block: 'center', behavior: 'smooth' }); }; });
 
 /* ---------- after paying: 3D and measuring, loaded only here ---------- */
-let V = null, engine = null, toSTL = null, view = null, parts = [], cur = -1, asked = [], replies = [];
+let V = null, engine = null, toSTL = null, view = null, parts = [], cur = -1, asked = [], replies = [], inPlace = false;
 async function load() {
-  const [T, O, M, E, font] = await Promise.all([import('three'), import('three/addons/controls/OrbitControls.js'), import('/part-solid.js'), import('/part-engine.js'), fetch('/part-font.json').then((r) => r.json()).catch(() => null)]);
+  const [T, O, M, E, font] = await Promise.all([import('three'), import('three/addons/controls/OrbitControls.js'), import('/part-solid.js'), import('/part-engine.js?v=2'), fetch('/part-font.json').then((r) => r.json()).catch(() => null)]);
   const w = await M.default({ locateFile: () => '/part.wasm' }); w.setup(); engine = E.makeEngine(w, font); toSTL = E.toSTL;
   const cv = $('cv'), r = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }), s = new T.Scene(), c = new T.PerspectiveCamera(28, 1, 1, 6000), o = new O.OrbitControls(c, cv);
   r.setPixelRatio(Math.min(devicePixelRatio, 2)); s.add(new T.HemisphereLight(0xffffff, 0x9999a5, 1.6)); const a = new T.DirectionalLight(0xffffff, 2.6); a.position.set(-1.2, 2.2, 1.6); s.add(a); const b = new T.DirectionalLight(0xffffff, 0.8); b.position.set(2, 0.6, -1); s.add(b);
@@ -85,10 +85,19 @@ async function load() {
   let g = null, R = 1; const aim = () => { const d = R / Math.sin(14 * Math.PI / 180) / Math.min(1, c.aspect); c.position.normalize().multiplyScalar(d); c.near = d / 50; c.far = d * 6; c.updateProjectionMatrix(); };
   const fit = () => { const x = $('view').clientWidth, y = $('view').clientHeight; if (!x) return; r.setSize(x, y, false); c.aspect = x / y; aim(); }; c.position.set(-0.62, 0.52, 0.8); new ResizeObserver(fit).observe($('view')); fit();
   r.setAnimationLoop(() => { o.update(); r.render(s, c); });
-  V = { put(tri) {
+  // scene: the part where it is used, with see-through grey shapes for what it touches. Otherwise the part alone, the way it prints.
+  V = { put(tri, scene, turn = true) {
     if (g) { s.remove(g); g.traverse((x) => { x.geometry?.dispose(); x.material?.dispose(); }); g = null; } if (!tri) return;
-    const q = new T.BufferGeometry(); q.setAttribute('position', new T.BufferAttribute(tri.slice(), 3)); q.rotateX(-Math.PI / 2); q.computeBoundingBox(); const m = q.boundingBox.getCenter(new T.Vector3()); q.translate(-m.x, -m.y, -m.z); q.computeVertexNormals(); R = q.boundingBox.getSize(new T.Vector3()).length() / 2;
-    g = new T.Group(); g.add(new T.Mesh(q, new T.MeshStandardMaterial({ color: CLAY, roughness: 0.7 })), new T.LineSegments(new T.EdgesGeometry(q, 28), new T.LineBasicMaterial({ color: 0x5a3322 }))); s.add(g); c.position.set(-0.62, 0.52, 0.8); aim();
+    const geo = (a) => { const q = new T.BufferGeometry(); q.setAttribute('position', new T.BufferAttribute(a.slice(), 3)); q.rotateX(-Math.PI / 2); q.computeVertexNormals(); q.computeBoundingBox(); return q; };
+    const q = geo(scene ? scene.tri : tri), size = (b) => b.getSize(new T.Vector3()).length() / 2, all = q.boundingBox.clone(); g = new T.Group();
+    g.add(new T.Mesh(q, new T.MeshStandardMaterial({ color: CLAY, roughness: 0.7 })), new T.LineSegments(new T.EdgesGeometry(q, 28), new T.LineBasicMaterial({ color: 0x5a3322 })));
+    if (scene) scene.things.forEach((x, i) => {
+      const k = geo(x.tri), m = new T.Mesh(k, new T.MeshStandardMaterial({ color: 0x8d97a8, roughness: 0.9, transparent: true, opacity: 0.3, depthWrite: false })); m.renderOrder = 1 + i; all.union(k.boundingBox);
+      const l = new T.LineSegments(new T.EdgesGeometry(k, 28), new T.LineBasicMaterial({ color: 0x5d6675, transparent: true, opacity: 0.55 })); g.add(m, l);
+    });
+    const own = size(q.boundingBox), mid = q.boundingBox.getCenter(new T.Vector3()); R = own;
+    if (scene) { R = Math.min(size(all), own * 2.4) * 1.08; mid.lerp(all.getCenter(new T.Vector3()), R < size(all) ? 0.25 : 1); }   // something big around it must not make the part tiny
+    g.position.copy(mid).negate(); s.add(g); if (turn) c.position.set(-0.62, 0.52, 0.8); aim();
   } };
 }
 const busy = (t) => { $('busy').hidden = !t; if (t) $('step').textContent = t; $('go2').disabled = !!t; };
@@ -99,8 +108,16 @@ function show(a, r) {
   $('checks').replaceChildren(...(r ? r.checks : []).map((c) => { const d = el('div'); d.append(el('dt', c.label), el('dd', '✓ ' + mm(c.got))); if (c.say) d.append(el('small', c.say)); return d; }));
   const line = (k, x) => { const p = el('p'); p.append(el('b', k + ' '), x); return p; };
   $('more').hidden = !r; if (r) $('more').replaceChildren(line(L.best + ' ' + a.material + '.', a.why || ''), ...((a.assumed || []).length ? [line(L.chose, a.assumed.join('. ').replace(/\.?$/, '.'))] : []), ...(r.pieces.length > 1 ? [line(L.pieces.replace('#', r.pieces.length), L.side)] : []));
-  $('act').hidden = !r; $('size').textContent = r ? r.size.map((x) => x.toFixed(0)).join(' × ') + ' mm' : ''; if (r) V.put(r.tri);
+  $('act').hidden = !r; $('size').textContent = r ? r.size.map((x) => x.toFixed(0)).join(' × ') + ' mm' : ''; if (r) look(true);
 }
+// Two ways to look at the same part: alone, or where it goes.
+function look(turn) {
+  const p = parts[cur], s = p && p.s, on = !!s && inPlace; $('mode').hidden = !s; $('around').hidden = !on; $('size').hidden = on;
+  $('m0').setAttribute('aria-pressed', String(!on)); $('m1').setAttribute('aria-pressed', String(on));
+  if (on) $('around').textContent = L.around.replace('#', s.things.map((x) => x.name).filter(Boolean).join(', ')); if (p) V.put(p.r.tri, on ? s : null, turn);
+}
+$('m0').onclick = () => { if (inPlace) { inPlace = false; look(true); } };
+$('m1').onclick = () => { if (!inPlace) { inPlace = true; look(true); track('idea_in_place'); } };
 function tabs() {
   $('vers').hidden = parts.length < 2; $('vers').replaceChildren(...parts.map((p, i) => { const b = el('button', String(i + 1)); b.type = 'button'; b.setAttribute('aria-pressed', String(i === cur)); b.setAttribute('aria-label', L.version + ' ' + (i + 1)); b.onclick = () => { cur = i; show(p.a, p.r); tabs(); }; return b; }));
   const n = view.left; $('f2').hidden = n < 1 || view.refunded; $('left').textContent = (n === 1 ? L.left1 : L.left).replace('#', n);
@@ -111,7 +128,7 @@ async function follow() {
   for (;;) {
     if (view.refunded) { busy(); parts = []; const a = view.answers.at(-1)?.a, own = a && a.status !== 'ok'; show({ ...(own ? a : { status: 'no', title: L.cant }), questions: [] }); $('m').textContent = ((own && a.message) || L.failed) + ' ' + L.back; tabs(); return; }
     if (view.working) { busy(L.busy); await wait(4000); view = await call({ action: 'ideaStatus', token }); continue; }
-    parts = view.versions.map((n) => { const a = view.answers[n].a; try { return { a, r: engine.build(a) }; } catch (e) { return null; } }).filter(Boolean);
+    parts = view.versions.map((n) => { const a = view.answers[n].a; try { const r = engine.build(a); let s = null; try { s = engine.place(a); } catch (e) {} return { a, r, s: s && s.things.length ? s : null }; } catch (e) { return null; } }).filter(Boolean);
     const n = view.answers.length - 1, last = view.answers[n];
     if (last && last.a.status === 'ok' && !view.versions.includes(n)) {
       let r = null, problems; busy(L.measuring); await wait(30); try { r = engine.build(last.a); problems = r.problems; } catch (e) { problems = [e.message]; }

@@ -76,6 +76,32 @@ export function makeEngine({ Manifold, CrossSection }, font) {
     return hi - lo;
   }
 
+  const flat = m => { const q = m.getMesh(), n = q.numProp, o = new Float32Array(q.triVerts.length * 3); q.triVerts.forEach((v, i) => { for (let k = 0; k < 3; k++) o[i * 3 + k] = q.vertProperties[v * n + k]; }); return o; };
+  const box = m => { const b = m.boundingBox(); return { min: [...b.min], max: [...b.max], mid: [0, 1, 2].map(i => (b.min[i] + b.max[i]) / 2) }; };
+
+  // The part where it is used, with plain grey shapes for what it touches. Only a picture: it never reaches the file.
+  // Anything drawn through the part, or away from it, would tell the customer something untrue, so that thing is left out.
+  function place(spec) {
+    const a = spec.around; if (!a || !Array.isArray(a.things) || !a.things.length) return null;
+    count = 0; let pieces = make(spec.part).decompose().filter(b => b.volume() > 0.5);
+    for (const m of (Array.isArray(a.move) ? a.move : []).slice(0, 12)) {
+      const p = vec(m.piece, 'move.piece'), i = pieces.findIndex(b => { const x = box(b); return p.every((v, k) => v > x.min[k] - 0.5 && v < x.max[k] + 0.5); }); if (i < 0) throw new Error('move.piece is not in any piece');
+      const c = box(pieces[i]).mid; let q = pieces[i].translate(c.map(v => -v)); if (m.rot) q = q.rotate(vec(m.rot, 'move.rot', 3, -360, 360)); const d = box(q).mid; pieces[i] = q.translate(vec(m.to, 'move.to').map((v, k) => v - d[k]));
+    }
+    const part = Manifold.union(pieces), things = [], left = [];
+    a.things.slice(0, 4).forEach((t, i) => {
+      try {
+        const s = make(t.part, `things[${i}]`), hit = part.intersect(s).volume(), limit = Math.max(15, 0.015 * Math.min(part.volume(), s.volume())), gap = hit > 0 ? 0 : part.minGap(s, 12);
+        things.push({ name: String(t.name || '').slice(0, 40), s, hit, gap, bad: hit > limit });
+      } catch (e) { left.push(`${t && t.name}: ${e.message}`); }
+    });
+    for (const t of things) if (!t.bad && t.gap > 6 && !things.some(o => o !== t && !o.bad && o.gap <= 6 && o.s.minGap(t.s, 12) <= 6)) t.bad = true;   // held by nothing
+    things.filter(t => t.bad).forEach(t => left.push(`${t.name}: overlap ${t.hit.toFixed(0)} mm3, gap ${t.gap.toFixed(1)} mm`));
+    const good = things.filter(t => !t.bad); if (!good.length) return { things: [], left };
+    const rot = a.rot ? vec(a.rot, 'around.rot', 3, -360, 360) : [0, 0, 0];
+    return { tri: flat(part.rotate(rot)), things: good.map(t => ({ name: t.name, tri: flat(t.s.rotate(rot)), hit: t.hit, gap: t.gap })), left };
+  }
+
   function build(spec) {
     count = 0;
     const solid = make(spec.part), problems = [];
@@ -106,10 +132,9 @@ export function makeEngine({ Manifold, CrossSection }, font) {
       const c = [0, 1, 2].map(k => A[k] + (u[k] + w[k]) / 3); c[a] -= Math.sign(N[a]) * 0.02; const d = across(tri, c, a); if (d > 0.05 && d < thin) { thin = d; thinAt = c; }
     }
     if (thin < 0.79) problems.push(`a wall near [${thinAt.map(v => v.toFixed(1))}] is only ${thin.toFixed(2)} mm thick: 1.2 mm is the least`);
-    const flat = m => { const q = m.getMesh(), n = q.numProp, o = new Float32Array(q.triVerts.length * 3); q.triVerts.forEach((v, i) => { for (let k = 0; k < 3; k++) o[i * 3 + k] = q.vertProperties[v * n + k]; }); return o; };
     return { pieces: parts.length > 1 ? parts.map(flat) : [tri], tri, size, min: bb.min, volume: solid.volume() / 1000, bodies, checks, thin, hang: hang / area, problems, ok: !problems.length };
   }
-  return { build };
+  return { build, place };
 }
 
 export function toSTL(tri) {
