@@ -656,7 +656,7 @@ def build_page(p):
     <div class="section-head-left">
       <h2 class="section-label">What people get printed.</h2>
     </div>
-    <p class="section-sub">PLA in white, black and natural. PETG in black and white. Flexible TPU in black and purple. Other colours and carbon fibre on request.</p>
+    <p class="section-sub">PLA in white, black, natural, green, gold, pastel yellow and matte pink, mint green, ice blue and lavender purple. PETG in black and white. Flexible TPU in black and purple. Other colours and carbon fibre on request.</p>
   </div>
   <div class="cards3">
 {uses}

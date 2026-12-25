@@ -1145,6 +1145,13 @@ footer{background:#fff}.footer-col-title{text-transform:none;letter-spacing:-.01
                 <!-- grey is out of stock: put PLA back in data-mats, and the grey dot back under the ring, when it returns -->
                 <span class="swatch" data-mats="" hidden><input type="radio" name="colour" id="c-grey" value="Grey"><label for="c-grey"><span class="chip" style="background:#8f8c86"></span>Grey</label></span>
                 <span class="swatch" data-mats="PLA"><input type="radio" name="colour" id="c-natural" value="Natural"><label for="c-natural"><span class="chip" style="background:#ebe1c8"></span>Natural</label></span>
+                <span class="swatch" data-mats="PLA"><input type="radio" name="colour" id="c-green" value="Green"><label for="c-green"><span class="chip" style="background:#2f9a57"></span>Green</label></span>
+                <span class="swatch" data-mats="PLA"><input type="radio" name="colour" id="c-pink" value="Matte pink"><label for="c-pink"><span class="chip" style="background:#eeb3c2"></span>Matte pink</label></span>
+                <span class="swatch" data-mats="PLA"><input type="radio" name="colour" id="c-mint" value="Matte mint green"><label for="c-mint"><span class="chip" style="background:#a9dcc3"></span>Matte mint green</label></span>
+                <span class="swatch" data-mats="PLA"><input type="radio" name="colour" id="c-ice" value="Matte ice blue"><label for="c-ice"><span class="chip" style="background:#b4d7ea"></span>Matte ice blue</label></span>
+                <span class="swatch" data-mats="PLA"><input type="radio" name="colour" id="c-lavender" value="Matte lavender purple"><label for="c-lavender"><span class="chip" style="background:#b6a4d8"></span>Matte lavender purple</label></span>
+                <span class="swatch" data-mats="PLA"><input type="radio" name="colour" id="c-yellow" value="Pastel yellow"><label for="c-yellow"><span class="chip" style="background:#f6e58f"></span>Pastel yellow</label></span>
+                <span class="swatch" data-mats="PLA"><input type="radio" name="colour" id="c-gold" value="Gold"><label for="c-gold"><span class="chip" style="background:#c9a045"></span>Gold</label></span>
                 <span class="swatch" data-mats="TPU" hidden><input type="radio" name="colour" id="c-purple" value="Purple" disabled><label for="c-purple"><span class="chip" style="background:#6b3fa0"></span>Purple</label></span>
               </div>
               <p class="opt-sub" id="tpuNote" hidden>TPU is rubbery and bends back into shape: grips, bumpers, seals, cases. Black or purple.</p>
@@ -1397,7 +1404,7 @@ footer{background:#fff}.footer-col-title{text-transform:none;letter-spacing:-.01
     <div class="mat-cell">
       <div class="mat-name">On request</div>
       <span class="mat-best">Colours &amp; carbon fibre</span>
-      <p class="mat-desc">PLA in white, black and natural and PETG in black and white are in stock. Other colours, and PET-CF (carbon fibre) for stiff, heat-resistant parts, are ordered in for your job: a few extra days, priced by hand.</p>
+      <p class="mat-desc">In stock: PLA in white, black, natural, green, gold and pastel yellow, and in matte pink, mint green, ice blue and lavender purple. PETG in black and white. Other colours, and PET-CF (carbon fibre) for stiff, heat-resistant parts, are ordered in for your job: a few extra days, priced by hand.</p>
       <span class="mat-tag">Ask us</span>
     </div>
   </div></details></div></section>
@@ -1588,7 +1595,7 @@ const LABELS = {
   strength: { standard: 'Standard · 15%', strong: 'Strong · 40%', solid: 'Solid · 100%' },
   finish: { draft: 'Draft · 0.24 mm', standard: 'Standard · 0.20 mm', fine: 'Fine · 0.16 mm' }
 };
-const COLOURS = { Black: 0x3a393e, White: 0xf2f0ea, Grey: 0x9a968f, Natural: 0xe6dcc2, Purple: 0x6b3fa0 };
+const COLOURS = { Black: 0x3a393e, White: 0xf2f0ea, Grey: 0x9a968f, Natural: 0xe6dcc2, Purple: 0x6b3fa0, 'Green': 0x2f9a57, 'Matte pink': 0xeeb3c2, 'Matte mint green': 0xa9dcc3, 'Matte ice blue': 0xb4d7ea, 'Matte lavender purple': 0xb6a4d8, 'Pastel yellow': 0xf6e58f, 'Gold': 0xc9a045 };
 
 /* ---------- DOM ---------- */
 const $ = id => document.getElementById(id);
