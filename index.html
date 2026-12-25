@@ -3717,6 +3717,7 @@ function showSuccess(order, ref) {
   $('successBody').textContent = 'We\'ll check your file and confirm by WhatsApp or email, usually within a few hours. ' +
     (order.customer.address ? 'We post it with An Post the day it\'s ready.' : 'Collection is in Cork City.');
   $('successSummary').innerHTML = summaryRows(order);
+  $('stage').scrollIntoView({ block: 'start' });   // the page got shorter: bring the confirmation into view
 }
 $('backBtn').addEventListener('click', () => {
   $('successState').hidden = true; $('shareBox').hidden = true; $('quoteFlow').hidden = false;
