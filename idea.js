@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import * as pack from '/pack.js';
 
 const ENDPOINT = 'https://script.google.com/macros/s/AKfycby-CNamoffZ3NzbXWvBnV3Ccfz3Zdf2Y4aijuBZy1kz0p4sLy_Unqzn3ISXjuc33Hp07Q/exec';
 const $ = (id) => document.getElementById(id);
@@ -37,7 +38,12 @@ const say = (e) => {
   const m = !e ? '' : typeof e === 'string' ? e : ERRORS[e.code] || 'Something went wrong. Try again in a minute, or message us on WhatsApp.';
   $('m-error').textContent = m; $('m-error').hidden = !m;
 };
-const show = (name) => ['form', 'find', 'work', 'model', 'done'].forEach((s) => { $('m-' + s).hidden = s !== name; });
+const kindOf = (n) => (info && info.list && info.list[n - 1] ? info.list[n - 1].kind : info && info.drawing ? 'drawing' : 'photo');
+const show = (name) => {
+  ['form', 'find', 'work', 'model', 'done'].forEach((s) => { $('m-' + s).hidden = s !== name; });
+  const on = !!(info && info.paid && !info.refunded); $('m-count').hidden = !on; if (info && info.refunded) pack.forget(token); if (!on) return;   // the counter stays on screen in every step
+  pack.counter($('m-count'), info.left, info.total); pack.remember(token, info.left); pack.topKeys(token, info.left);
+};
 
 /* ---------- small store in this browser: keeps the photo while the customer pays ---------- */
 function db(mode, fn) {
@@ -199,7 +205,7 @@ function standUp(geo) {                              // drawings come out thin: 
   const all = new Float32Array(v.length + t.length); all.set(v); all.set(t, v.length);
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(all, 3)); return g;
 }
-const isDrawing = (set) => { if (info && info.drawing) return true; try { if (set) localStorage.setItem('3dp-drawing-' + token, '1'); return localStorage.getItem('3dp-drawing-' + token) === '1'; } catch (e) { return drawing; } };
+const isDrawing = (n) => kindOf(n) === 'drawing';
 ['dragover', 'dragleave', 'drop'].forEach((ev) => $('m-drop').addEventListener(ev, (e) => {
   e.preventDefault(); $('m-drop').classList.toggle('drag', ev === 'dragover');
   if (ev === 'drop') takeFile(e.dataTransfer.files[0]);
@@ -207,17 +213,16 @@ const isDrawing = (set) => { if (info && info.drawing) return true; try { if (se
 
 function setForm() {                                 // before paying: €9. After paying: just make it.
   const paid = !!(info && info.paid);
-  $('m-pay-fields').hidden = paid;
+  const spare = !paid && !token ? pack.lastLeft() : 0;   // this device has a pack with versions left
+  $('m-pay-fields').hidden = paid || spare > 0;
   $('m-form-title').textContent = !paid ? 'Start here' : info.versions ? 'Make version ' + (info.versions + 1) : 'Payment received. Now let\'s make it.';
-  $('m-go').textContent = paid ? 'Make my model' : 'Make my model · €9';
+  $('m-go').textContent = paid ? 'Make my model' : spare ? 'Make my model' + ' · ' + pack.leftText(spare) : 'Make my model · €9';
   $('m-back').hidden = !(paid ? info.versions : !token && last());
-  if (!paid) $('m-back').textContent = 'Open my last model' + (lastLeft() ? ' · ' + versionsLeft(lastLeft()) : '');
+  if (!paid) $('m-back').textContent = 'Open my last model' + '';
   $('m-find-open').hidden = paid;
   show('form');
 }
 $('m-back').addEventListener('click', () => { if (!token) return location.assign('/idea?m=' + last()); say(); openVersion(info.versions); });
-const versionsLeft = (n) => n + (n === 1 ? ' version left' : ' versions left');
-function lastLeft() { try { return Number(localStorage.getItem('last-model-left')) || 0; } catch (e) { return 0; } }
 $('m-find-open').addEventListener('click', () => { say(); $('m-find-done').hidden = true; $('m-find-go').hidden = false; show('find'); $('m-find-email').focus(); });
 $('m-find-back').addEventListener('click', () => { say(); setForm(); });
 $('m-find').addEventListener('submit', async (e) => {
@@ -231,9 +236,7 @@ $('m-find').addEventListener('submit', async (e) => {
   } catch (x) { say('We couldn\'t send it right now. Try again in a few minutes, or message us on WhatsApp.'); }
   b.disabled = false; b.textContent = 'Send me the link';
 });
-function last(set) {                                 // this device's latest paid page, so coming back needs no link
-  try { if (set) localStorage.setItem('last-model', set); const t = localStorage.getItem('last-model'); return /^[a-f0-9]{32}$/.test(t) ? t : ''; } catch (e) { return ''; }
-}
+const last = pack.last;
 
 $('m-form').addEventListener('submit', async (e) => {
   e.preventDefault(); say();
@@ -244,6 +247,10 @@ $('m-form').addEventListener('submit', async (e) => {
   const w = readWant(); if (w.some(Number.isNaN)) { $('m-size-first').open = true; return say(SIZE_ERROR); }
   setWant(w);
   if (info && info.paid) return begin();
+  if (!token && pack.lastLeft()) {                   // straight on with the pack they already have
+    await put('draft', { photo, text, want, long, drawing, permission: $('m-permission').checked, at: Date.now() }).catch(() => {});
+    return location.assign('/idea?m=' + last() + '&go=1');
+  }
   const b = $('m-go'); b.disabled = true; b.textContent = 'Taking you to secure payment…';
   try {
     await put('draft', { photo, text, want, long, drawing, permission: $('m-permission').checked, at: Date.now() }).catch(() => {});
@@ -256,9 +263,9 @@ window.addEventListener('pageshow', (e) => { if (e.persisted) { $('m-go').disabl
 
 /* ---------- making ---------- */
 async function begin() {
+  try { history.replaceState(null, '', '/idea?m=' + token); } catch (e) {}   // a reload shows the model and never uses another version
   say(); show('work'); progress(null);
   try {
-    if (drawing) isDrawing(true);
     info = await call({ action: 'start', drawing, token, photo, text: drawing ? '' : $('m-text').value.trim(), permission: $('m-permission').checked });
     await put('draft', { photo, text: $('m-text').value.trim(), want, long, drawing, permission: $('m-permission').checked, at: Date.now() }).catch(() => {});
     follow();
@@ -293,6 +300,7 @@ function settle() {                                  // decide what to show from
 
 /* ---------- model ---------- */
 async function openVersion(n, direct) {
+  if (kindOf(n) === 'idea') return location.replace('/design?m=' + token + '&v=' + n);
   current = n; const turn = ++opening;
   if (!models[n]) {
     show('work'); $('m-work-title').textContent = 'Opening your model…'; $('m-bar').style.width = '95%';
@@ -300,22 +308,17 @@ async function openVersion(n, direct) {
       let buf = null;
       if (direct) { try { const r = await fetch(direct); if (r.ok) buf = await r.arrayBuffer(); } catch (e) {} }
       if (!buf) buf = Uint8Array.from(atob((await call({ action: 'file', token, n })).stl), (c) => c.charCodeAt(0)).buffer;
-      let geo = new STLLoader().parse(buf); if (isDrawing()) geo = standUp(geo); geo.computeBoundingBox();
+      let geo = new STLLoader().parse(buf); if (isDrawing(n)) geo = standUp(geo); geo.computeBoundingBox();
       models[n] = { geo, size: geo.boundingBox.getSize(new THREE.Vector3()) };
     } catch (e) { if (turn === opening) { show('model'); drawTabs(); say('We couldn\'t open this version. Tap it again in a minute.'); } return; }
   }
   if (turn !== opening) return;
   show('model'); drawTabs(); fitSize(); draw(); drawSizes();
 }
+const AGAIN = "Try again";
 function drawTabs() {
-  $('m-tabs').replaceChildren(...[1, 2, 3, 4].map((n) => {
-    const b = document.createElement('button'); b.type = 'button'; b.textContent = 'V' + n;
-    b.disabled = n > info.versions; b.setAttribute('aria-pressed', n === current);
-    b.addEventListener('click', () => { say(); openVersion(n); }); return b;
-  }));
-  $('m-again').hidden = !info.left;
-  $('m-again').textContent = 'Try again · ' + versionsLeft(info.left);
-  try { localStorage.setItem('last-model-left', info.left); } catch (e) {}
+  pack.versions($('m-list'), { token, left: info.left, total: info.total, list: info.list, current, here: ['drawing', 'photo'], open: (n) => { say(); openVersion(n); $('m-view').scrollIntoView({ block: 'center', behavior: 'smooth' }); }, get: async (n) => { say(); await openVersion(n); if (current === n && models[n]) $('m-download').click(); } });
+  $('m-again').hidden = !info.left; $('m-again').textContent = AGAIN + ' · ' + pack.leftText(info.left, info.total);
 }
 let gl;
 function draw() {
@@ -415,8 +418,9 @@ if (token) document.querySelector('.start3').addEventListener('click', (e) => { 
 /* ---------- start ---------- */
 (async function () {
   const draft = await get('draft');
-  if (token ? isDrawing() || (draft && draft.drawing && Date.now() - draft.at < 7 * 864e5) : drawing || (params.get('cancelled') && draft && draft.drawing)) setDrawing(true);
-  if (draft && Date.now() - draft.at < 7 * 864e5 && (token || params.get('cancelled'))) {
+  const fresh = params.get('new'), go = params.get('go') === '1';   // new: another model in the same pack. go: what they just filled in.
+  if (token ? fresh === 'drawing' || (!fresh && draft && draft.drawing && Date.now() - draft.at < 7 * 864e5) : drawing || (params.get('cancelled') && draft && draft.drawing)) setDrawing(true);
+  if (draft && Date.now() - draft.at < 7 * 864e5 && ((token && !fresh) || params.get('cancelled'))) {
     setPhoto(draft.photo); $('m-text').value = draft.text || ''; $('m-permission').checked = !!draft.permission; long = draft.long || 10; setWant(draft.want || [0, 0, 0]); estimate();
   }
   if (token) $('m-to-drawing').hidden = true;
@@ -426,12 +430,16 @@ if (token) document.querySelector('.start3').addEventListener('click', (e) => { 
   try {
     info = await call({ action: 'status', token });
     for (let i = 0; !info.paid && i < 5; i++) { $('m-work-title').textContent = 'Confirming your payment…'; await wait(3000); info = await call({ action: 'status', token }); }
-  } catch (e) { $('m-done-title').textContent = 'We couldn\'t open this page'; $('m-done-text').textContent = ERRORS[e.code] || 'Try again in a minute, or message us on WhatsApp.'; return show('done'); }
+  } catch (e) { if (e.code === 'not found') pack.forget(token); $('m-done-title').textContent = 'We couldn\'t open this page'; $('m-done-text').textContent = ERRORS[e.code] || 'Try again in a minute, or message us on WhatsApp.'; return show('done'); }
   if (!info.paid) { $('m-done-title').textContent = 'We\'re still waiting for your payment'; $('m-done-text').textContent = 'If you paid, reload this page in a minute. We also email you the link as soon as it\'s in.'; return show('done'); }
   try { if (!localStorage.getItem('3dp-' + info.ref)) { localStorage.setItem('3dp-' + info.ref, '1'); track('purchase', { transaction_id: info.ref, value: 9, currency: 'EUR' }); } } catch (e) {}
-  if (info.drawing && !drawing) setDrawing(true);     // same page on another device
-  last(token);
+  if (!fresh && !draft && !drawing && kindOf(info.versions) === 'drawing') setDrawing(true);   // same page on another device
+  pack.remember(token, info.left);
   if (info.job) return follow();
-  if (!info.versions && !info.failed && !info.refunded && (photo || $('m-text').value.trim()) && (!photo || $('m-permission').checked)) return begin();   // straight from payment
+  if (info.refunded) { pack.forget(token); return settle(); }
+  const ready = (photo || $('m-text').value.trim()) && (!photo || $('m-permission').checked);
+  if (ready && info.left && !fresh && (go || (!info.versions && !info.failed))) return begin();   // straight from payment
+  if (fresh && info.left) return setForm();
+  const v = Number(params.get('v')); if (v >= 1 && v <= info.versions) { await openVersion(v); if (params.get('get') && models[v]) $('m-download').click(); return; }
   settle();
 })();

@@ -44,7 +44,7 @@
       "@type": "Offer",
       "priceCurrency": "EUR",
       "price": "9.00",
-      "description": "Up to 4 versions of a 3D model from a photo or a description, with the files. Printing is extra."
+      "description": "6 versions, for one 3D model or several, from photos, drawings or ideas, with the files. No expiry, no renewal. Printing is extra."
     }
   },
   {
@@ -183,6 +183,7 @@
 
   <aside class="hero-right">
     <div class="card m">
+      <div id="m-count" hidden></div>
       <form id="m-form" novalidate>
         <h2 id="m-form-title">Start here</h2>
         <span class="m-label" id="m-photo-label" style="margin-top:0">Photo</span>
@@ -200,7 +201,7 @@
         <label class="m-check" id="m-permission-row" hidden><input type="checkbox" id="m-permission"><span id="m-permission-text">The photo is mine to use, and anyone in it has agreed. <a href="#photo-privacy">What happens to it?</a></span></label>
         <div id="m-pay-fields">
           <input type="text" id="m-website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
-          <div class="m-price"><span><b>Your 3D model</b><small>Up to 4 versions. The file is yours.</small></span><strong>€9</strong></div>
+          <div class="m-price"><span><b>6 versions</b><small>For one model or several. No expiry, no renewal. The files are yours.</small></span><strong>€9</strong></div>
           <div class="m-print"><b>Want it printed too?</b><small>Optional. Decide when you&#x27;ve seen your model.</small>
             <label class="m-long" for="m-long"><span>Longest side</span><output id="m-long-out" for="m-long">10 cm</output></label>
             <input type="range" id="m-long" min="5" max="25" step="1" value="10">
@@ -231,7 +232,6 @@
 
       <div id="m-model" hidden>
         <h2>Your model</h2>
-        <div class="m-row" id="m-tabs" role="group" aria-label="Versions"></div>
         <div class="m-view" id="m-view" role="img" aria-label="Your model in 3D. Drag to turn it."></div>
         <p class="m-hint">Drag to turn it.</p>
         <span class="m-label" id="m-mm-label">Size in cm</span>
@@ -240,6 +240,7 @@
         <button type="button" class="btn-primary" id="m-print">Print it for me: see the price</button>
         <button type="button" class="btn-secondary" id="m-download">Download the file (STL)</button>
         <button type="button" class="btn-secondary" id="m-again">Try again</button>
+        <div id="m-list"></div>
       </div>
 
       <div id="m-done" hidden>
@@ -272,7 +273,7 @@
     <div class="tile">
       <span class="tile-num">02</span>
       <h3>See it in 3D</h3>
-      <p>€9 covers up to 4 versions. Turn it around and pick the one you like.</p>
+      <p>€9 gives you 6 versions, for one model or several. Turn each one around and download any of them.</p>
     </div>
     <div class="tile">
       <span class="tile-num">03</span>
@@ -326,11 +327,11 @@
   <div class="faq">
     <details>
       <summary>What do I get for €9?</summary>
-      <p>Up to 4 versions of your 3D model, and the file (STL) of each one. The file is yours to keep. Printing is extra: you see the exact price before you decide.</p>
+      <p>6 versions, and the file (STL) of each one. Use them on one model or on several, from photos, drawings or ideas. They don&#x27;t expire and nothing renews. Every version stays on your page. Printing is extra: you see the exact price before you decide.</p>
     </details>
     <details>
       <summary>Will it look exactly like my photo?</summary>
-      <p>It&#x27;s a likeness, not a scan. Software builds the model from one picture, so small details and faces can change. That&#x27;s why you get up to 4 versions.</p>
+      <p>It&#x27;s a likeness, not a scan. Software builds the model from one picture, so small details and faces can change. That&#x27;s why you get 6 versions.</p>
     </details>
     <details>
       <summary>Can I choose the size?</summary>
@@ -398,6 +399,6 @@
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
 } }
 </script>
-<script type="module" src="/idea.js?v=11"></script>
+<script type="module" src="/idea.js?v=12"></script>
 </body>
 </html>

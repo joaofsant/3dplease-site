@@ -1,6 +1,7 @@
 /* /design, the same file on every 3D Please site: say what you need -> free check, with a few optional questions -> pay €9 -> Claude lists shapes ->
    this page builds and measures the solid -> change, download or print. The words are in window.L, in each site's design.html.
    The server (Google Apps Script) decides what matters: paid, versions left, refunds. Nothing written by the model is run as code. */
+import * as pack from '/pack.js';
 const ENDPOINT = 'https://script.google.com/macros/s/AKfycbxMTmu3eYh9BVQUOo9MqPTJpYavXq7SxaBuFK5J_ypkEdDww0NaCoXY2jqTpaybYL5hjA/exec';
 const L = window.L, CLAY = 0xd8794f;                 // brick: the shape reads best in it. The customer picks the real colour with the print.
 const $ = (i) => document.getElementById('d-' + i), wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -67,15 +68,17 @@ function clear() { now = EMPTY(); $('t').value = ''; setPhoto(''); say('e1'); pa
 $('clear').onclick = () => { clear(); $('t').focus(); };
 $('pay').onclick = async () => {
   say('e1'); if (!$('ok').checked) { say('e1', L.tick); $('ok').focus(); return; }
-  lock($('pay'), true, L.paying); keep();
-  try { const text = $('t').value.trim(); await put('idea-draft', { text, photo, at: Date.now() }).catch(() => {}); const d = await call({ action: 'ideaCreate', startNow: true, text, answers: given(), website: $('web').value }); track('begin_checkout', { value: 9, currency: 'EUR' }); location.assign(d.url); }
-  catch (x) { say('e1', x); lock($('pay'), false, L.pay); }
+  lock($('pay'), true, spare ? L.opening : L.paying); keep();
+  try { const text = $('t').value.trim(); await put('idea-draft', { text, photo, answers: given(), at: Date.now() }).catch(() => {}); if (spare) { location.assign('/design?m=' + pack.last() + '&new=idea&go=1'); return; } const d = await call({ action: 'ideaCreate', startNow: true, text, answers: given(), website: $('web').value }); track('begin_checkout', { value: 9, currency: 'EUR' }); location.assign(d.url); }
+  catch (x) { say('e1', x); lock($('pay'), false, payText); }
 };
-addEventListener('pageshow', () => lock($('pay'), false, L.pay));
+const spare = token ? 0 : pack.lastLeft(), payText = spare ? L.design + ' · ' + pack.leftText(spare) : L.pay;
+if (spare) { $('chk').hidden = $('small').hidden = true; $('ok').checked = true; $('pay').textContent = payText; }
+addEventListener('pageshow', () => lock($('pay'), false, payText));
 document.querySelectorAll('[data-ex]').forEach((b) => { b.onclick = () => { clear(); $('t').value = b.dataset.ex; keep(); $('t').focus({ preventScroll: true }); $('first').scrollIntoView({ block: 'center', behavior: 'smooth' }); }; });
 
 /* ---------- after paying: 3D and measuring, loaded only here ---------- */
-let V = null, engine = null, toSTL = null, view = null, parts = [], cur = -1, asked = [], replies = [], inPlace = false;
+let V = null, engine = null, toSTL = null, view = null, parts = [], cur = -1, asked = [], replies = [], inPlace = false, fresh = false;   // fresh: the next thing they write starts another part
 async function load() {
   const [T, O, M, E, font] = await Promise.all([import('three'), import('three/addons/controls/OrbitControls.js'), import('/part-solid.js'), import('/part-engine.js?v=2'), fetch('/part-font.json').then((r) => r.json()).catch(() => null)]);
   const w = await M.default({ locateFile: () => '/part.wasm' }); w.setup(); engine = E.makeEngine(w, font); toSTL = E.toSTL;
@@ -125,16 +128,29 @@ function look(turn) {
 $('m0').onclick = () => { if (inPlace) { inPlace = false; look(true); } };
 $('m1').onclick = () => { if (!inPlace) { inPlace = true; look(true); track('idea_in_place'); } };
 function tabs() {
-  $('vers').hidden = parts.length < 2; $('vers').replaceChildren(...parts.map((p, i) => { const b = el('button', String(i + 1)); b.type = 'button'; b.setAttribute('aria-pressed', String(i === cur)); b.setAttribute('aria-label', L.version + ' ' + (i + 1)); b.onclick = () => { cur = i; show(p.a, p.r); tabs(); }; return b; }));
-  const n = view.left; $('f2').hidden = n < 1 || view.refunded; $('left').textContent = (n === 1 ? L.left1 : L.left).replace('#', n);
-  $('go2').textContent = asked.length ? L.send : parts.length ? L.edit : L.design; $('t2').placeholder = asked.length ? L.phExtra : parts.length ? L.phEdit : L.phNew;
+  const on = view.paid && !view.refunded; if (view.refunded) pack.forget(token); $('count').hidden = $('vers').hidden = !on; if (on) { pack.counter($('count'), view.left, view.total); pack.remember(token, view.left); pack.topKeys(token, view.left); pack.versions($('vers'), { token, left: view.left, total: view.total, list: view.list, current: parts[cur]?.no, here: ['idea'], open, get: download, fresh: another }); }
+  const n = view.left; $('f2').hidden = n < 1 || view.refunded; $('left').textContent = pack.leftText(n, view.total);
+  const one = cur >= 0 && !fresh; $('go2').textContent = asked.length ? L.send : one ? L.edit : L.design; $('t2').placeholder = asked.length ? L.phExtra : one ? L.phEdit : L.phNew;
 }
+// Open or download any version of this page's kind. The pack counts photos and drawings too, so versions go by their number in the pack.
+const HEAD = [$('h').textContent, $('p').textContent], seen = () => { $('view').hidden = $('tint').hidden = false; $('h').textContent = L.yours; $('p').textContent = L.lead; };
+const indexOf = (no) => parts.findIndex((p) => p.no === no);
+function open(no) { const i = indexOf(no); if (i < 0 || $('busy').hidden === false) return; say('e2'); fresh = false; seen(); cur = i; show(parts[i].a, parts[i].r); tabs(); $('view').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+function save(buf, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buf], { type: 'model/stl' })); a.download = name + '.stl'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); track('model_download', { from: 'idea' }); }
+async function download(no) {                         // from this page when it can, otherwise the copy we keep
+  say('e2'); const p = parts[indexOf(no)], v = view.list[no - 1]; if (p) return save(toSTL(p.r.tri), fileName(p));
+  try { save(Uint8Array.from(atob((await call({ action: 'file', token, n: no })).stl), (c) => c.charCodeAt(0)), v.name || L.file + ' ' + no); } catch (e) { say('e2', e); }
+}
+// Another part with the same pack.
+function another() { if ($('busy').hidden === false) return; say('e2'); fresh = true; cur = -1; asked = []; replies = []; $('says').hidden = true; $('view').hidden = $('tint').hidden = $('around').hidden = true; [$('h').textContent, $('p').textContent] = HEAD; $('t2').value = ''; tabs(); $('t2').focus(); $('f2').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+
 // What the server knows -> what is on screen. Carries on from wherever it stopped, on any device.
 async function follow() {
   for (;;) {
     if (view.refunded) { busy(); parts = []; const a = view.answers.at(-1)?.a, own = a && a.status !== 'ok'; show({ ...(own ? a : { status: 'no', title: L.cant }), questions: [] }); $('m').textContent = ((own && a.message) || L.failed) + ' ' + L.back; tabs(); return; }
     if (view.working) { busy(L.busy); await wait(4000); view = await call({ action: 'ideaStatus', token }); continue; }
-    parts = view.versions.map((n) => { const a = view.answers[n].a; try { const r = engine.build(a); let s = null; try { s = engine.place(a); } catch (e) {} return { a, r, s: s && s.things.length ? s : null }; } catch (e) { return null; } }).filter(Boolean);
+    const nos = view.list.map((x, i) => (x.kind === 'idea' ? i + 1 : 0)).filter(Boolean);
+    parts = view.versions.map((n, j) => { const a = view.answers[n].a; try { const r = engine.build(a); let s = null; try { s = engine.place(a); } catch (e) {} return { a, r, no: nos[j], s: s && s.things.length ? s : null }; } catch (e) { return null; } }).filter(Boolean);
     const n = view.answers.length - 1, last = view.answers[n];
     if (last && last.a.status === 'ok' && !view.versions.includes(n)) {
       let r = null, problems; busy(L.measuring); await wait(30); try { r = engine.build(last.a); problems = r.problems; } catch (e) { problems = [e.message]; }
@@ -142,13 +158,14 @@ async function follow() {
       if (view.fixesLeft > 0) { busy(L.fixing); view = await call({ action: 'ideaFix', token, problems }); continue; }
       view = await call({ action: 'ideaFail', token }); if (view.refunded) continue; busy(); if (parts.length) { cur = parts.length - 1; show(parts[cur].a, parts[cur].r); } tabs(); say('e2', L.miss); return;
     }
-    busy(); cur = parts.length - 1; if (last && last.a.status !== 'ok') show(last.a, null); else if (parts.length) show(parts[cur].a, parts[cur].r); tabs(); return;
+    busy(); cur = parts.length - 1; if (wanted) { const i = indexOf(wanted); wanted = 0; if (i >= 0) { cur = i; show(parts[i].a, parts[i].r); tabs(); return; } } if (last && last.a.status !== 'ok') show(last.a, null); else if (parts.length) show(parts[cur].a, parts[cur].r); tabs(); return;
   }
 }
-async function ask(text, pic) {
-  say('e2'); busy(parts.length ? L.changing : L.busy);
-  try { view = await call({ action: 'ideaAsk', token, text, photo: pic || '' }); $('t2').value = ''; }
-  catch (e) { if (!e.code || e.code === 'working') { await wait(3000); view = await call({ action: 'ideaStatus', token }); if (!view.working && !view.answers.length) throw e; } else throw e; }   // the phone dropped the line: the server carries on
+let wanted = Number(params.get('v')) || 0;
+async function ask(text, pic, answers) {
+  const from = fresh || asked.length || cur < 0 ? undefined : parts[cur].no, was = fresh; say('e2'); seen(); busy(from ? L.changing : L.busy); if (fresh) V.put(null);
+  try { view = await call({ action: 'ideaAsk', token, text, photo: pic || '', answers: answers && answers.length ? answers : undefined, fresh: was || undefined, from }); $('t2').value = ''; fresh = false; }
+  catch (e) { if (!e.code || e.code === 'working') { await wait(3000); view = await call({ action: 'ideaStatus', token }); if (!view.working && !view.answers.length) throw e; fresh = false; } else throw e; }   // the phone dropped the line: the server carries on
   await follow();
 }
 const guard = async (fn) => { try { await fn(); } catch (e) { busy(); say('e2', e); if (view) tabs(); } };
@@ -158,7 +175,7 @@ $('f2').onsubmit = (e) => {
   if (t.length < 2) { $('t2').focus(); return; } guard(() => ask(t));
 };
 const fileName = (p) => ((p.a.title || L.file).replace(/[^\p{L}\d -]/gu, '').trim().slice(0, 40) || L.file);
-$('stl').onclick = () => { const p = parts[cur], a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([toSTL(p.r.tri)], { type: 'model/stl' })); a.download = fileName(p) + '.stl'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); track('model_download', { from: 'idea' }); };
+$('stl').onclick = () => download(parts[cur].no);
 $('print').onclick = async () => {
   const p = parts[cur], n = fileName(p), files = p.r.pieces.map((t, i) => ({ name: n + (p.r.pieces.length > 1 ? ' ' + (i + 1) : '') + '.stl', buf: toSTL(t) }));
   try { await put('print', { ...(files.length > 1 ? { files } : files[0]), material: p.a.material, at: Date.now() }); track('model_print', { from: 'idea' }); location.assign('/?model=1#order'); } catch (e) { say('e2', L.pass); }
@@ -171,8 +188,14 @@ if (token) {
     const [, first] = await Promise.all([load(), call({ action: 'ideaStatus', token })]); view = first;
     for (let i = 0; !view.paid && i < 8; i++) { busy(L.payment); await wait(2500); view = await call({ action: 'ideaStatus', token }); }
     if (!view.paid) { busy(); say('e2', L.late); return; }
-    if (!view.answers.length && !view.working && !view.refunded) { const d = await get('idea-draft'), mine = d && d.text && Date.now() - d.at < 864e5; if (view.draft || mine) return ask(view.draft || d.text, mine ? d.photo : ''); }
-    await follow();
+    const more = params.get('new') === 'idea' && view.left > 0 && !view.refunded && !view.working, go = params.get('go') === '1';
+    if (more) {                                       // another part in the same pack
+      try { history.replaceState(null, '', '/design?m=' + token); } catch (e) {}   // a reload must not use another version
+      const d = go && await get('idea-draft'); wanted = 0; await follow(); fresh = true; cur = -1; tabs();
+      if (d && d.text && Date.now() - d.at < 36e5) return ask(d.text, d.photo, d.answers); busy(); return another();
+    }
+    if (!view.answers.length && !view.working && !view.refunded && !view.list.length) { const d = await get('idea-draft'), mine = d && d.text && Date.now() - d.at < 864e5; if (view.draft || mine) return ask(view.draft || d.text, mine ? d.photo : ''); }
+    await follow(); const n = Number(params.get('v')); if (params.get('get') && indexOf(n) >= 0) download(n);
   });
 } else {
   // an example tapped on the home page, or what was here before going to the payment page or another tab

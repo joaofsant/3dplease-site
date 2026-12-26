@@ -19,7 +19,7 @@ TODAY = date.today().isoformat()
 
 PRICE_FROM = "€6"
 GOOGLE_REVIEWS = "https://g.page/r/CYiCOIpLPXshEAE"
-MODEL_PRICE = "€9"   # "Photo to 3D": up to 4 versions of a model (idea.html). The charge itself is set in the Apps Script "3D Please models"
+MODEL_PRICE = "€9"   # "Photo to 3D": 6 versions, for one model or several (idea.html). The charge itself is set in the Apps Script "3D Please models"
 POST_SMALL = "€5"
 POST_LARGE = "€9"
 POST_SMALL_RULE = "whole order up to 250 g and longest side up to 200 mm"
@@ -788,7 +788,7 @@ IDEA_DESCRIPTION = ("Add a photo or describe your idea and get your own 3D model
 
 IDEA_STEPS = [
     ("Add a photo or describe it", "One or both. A pet, a person, a drawing, or something you have in mind."),
-    ("See it in 3D", f"{MODEL_PRICE} covers up to 4 versions. Turn it around and pick the one you like."),
+    ("See it in 3D", f"{MODEL_PRICE} gives you 6 versions, for one model or several. Turn each one around and download any of them."),
     ("Keep the file or print it", "Download the file, or get the exact print price and pay online."),
     ("It arrives at your door", "We print it in Cork and post it anywhere in Ireland, or you collect it."),
 ]
@@ -798,11 +798,11 @@ IDEA_NOT = ["Characters, logos or designs you don't own", "Weapons or parts for 
             "Photos of people who haven't agreed"]
 IDEA_FAQ = [
     ("What do I get for €9?",
-     "Up to 4 versions of your 3D model, and the file (STL) of each one. The file is yours to keep. "
+     "6 versions, and the file (STL) of each one. Use them on one model or on several, from photos, drawings or ideas. They don't expire and nothing renews. Every version stays on your page. "
      "Printing is extra: you see the exact price before you decide."),
     ("Will it look exactly like my photo?",
      "It's a likeness, not a scan. Software builds the model from one picture, so small details and faces can change. "
-     "That's why you get up to 4 versions."),
+     "That's why you get 6 versions."),
     ("Can I choose the size?",
      "Yes. Type the width, depth and height, up to 25 cm each, and change them again when you see your model. "
      "Those are the outside measurements. Holes and inside details follow your photo."),
@@ -842,7 +842,7 @@ def idea_jsonld():
                 "@type": "Offer",
                 "priceCurrency": "EUR",
                 "price": "9.00",
-                "description": "Up to 4 versions of a 3D model from a photo or a description, with the files. Printing is extra.",
+                "description": "6 versions, for one 3D model or several, from photos, drawings or ideas, with the files. No expiry, no renewal. Printing is extra.",
             },
         },
         {
@@ -1008,7 +1008,7 @@ def build_idea_page():
         <label class="m-check" id="m-permission-row" hidden><input type="checkbox" id="m-permission"><span id="m-permission-text">The photo is mine to use, and anyone in it has agreed. <a href="#photo-privacy">What happens to it?</a></span></label>
         <div id="m-pay-fields">
           <input type="text" id="m-website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
-          <div class="m-price"><span><b>Your 3D model</b><small>Up to 4 versions. The file is yours.</small></span><strong>{MODEL_PRICE}</strong></div>
+          <div class="m-price"><span><b>6 versions</b><small>For one model or several. No expiry, no renewal. The files are yours.</small></span><strong>{MODEL_PRICE}</strong></div>
           <div class="m-print"><b>Want it printed too?</b><small>Optional. Decide when you&#x27;ve seen your model.</small>
             <label class="m-long" for="m-long"><span>Longest side</span><output id="m-long-out" for="m-long">10 cm</output></label>
             <input type="range" id="m-long" min="5" max="25" step="1" value="10">
