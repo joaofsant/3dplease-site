@@ -1016,8 +1016,6 @@ footer{background:#fff}.footer-col-title{text-transform:none;letter-spacing:-.01
 .opt-sub,.check{font-size:14px;color:var(--muted)}
 .qtyrow{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.stepper{height:48px}.stepper button{width:46px;font-size:20px}.stepper input{font-size:16px;width:44px}
 .spare{border:0;background:none;padding:0;min-height:44px;font:560 15px var(--sans);letter-spacing:inherit;color:var(--accent-text);cursor:pointer;text-decoration:underline;text-decoration-color:#e9b9a5;text-underline-offset:4px}
-.tech{border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}.tech summary{display:flex;align-items:center;gap:12px;min-height:54px;cursor:pointer;list-style:none;font-size:15px}.tech summary::-webkit-details-marker{display:none}
-.tech summary b{font-weight:560}.tech summary span{margin-left:auto;color:var(--muted)}.tech summary::after{content:'+';font-size:22px;width:16px;text-align:center}.tech[open] summary::after{content:'–'}
 .share,.shareown{display:block;width:100%;border:0;background:none;padding:0;min-height:48px;font:520 15px/48px var(--sans);letter-spacing:inherit;color:var(--ink);text-align:center;text-decoration:underline;text-decoration-color:#b3b3b4;text-underline-offset:4px;cursor:pointer}.sharebox{display:grid;gap:10px;margin-top:20px}.sharebox .btn-ghost{display:flex;align-items:center;justify-content:center;width:100%;margin:0;min-height:48px;font-size:15px;text-decoration:none}
 .success-title{font-size:22px}.success-body,.success-summary{font-size:15px}.arrive{color:var(--ink);font-weight:540;margin-top:10px}.promise{font-size:14px;line-height:1.5;color:var(--muted);text-align:center;margin-top:14px}.promise b{color:var(--ink);font-weight:560}
 @media(min-width:901px){.reviews-grid{display:block;columns:3;column-gap:clamp(28px,4%,60px)}.review{break-inside:avoid;margin-bottom:46px}}
@@ -1025,7 +1023,6 @@ footer{background:#fff}.footer-col-title{text-transform:none;letter-spacing:-.01
 .specs{flex-wrap:wrap}#sizeBtn{margin-left:auto;min-height:44px}.arlink{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:12px;border:1px solid var(--border);border-radius:99px;color:var(--ink);font-size:15px;font-weight:560;text-decoration:none}.arlink img{position:absolute;width:1px;height:1px;opacity:0}
 .making{position:fixed;inset:0;z-index:200;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}.making .bed{width:min(100%,760px);height:min(58svh,560px)}.making canvas{display:block;width:100%;height:100%}.making h2{font-size:clamp(30px,8vw,54px);font-weight:600;letter-spacing:-.06em;line-height:1.05;margin-top:18px}.making h2 span{color:var(--accent)}.making p{font-size:17px;color:var(--muted);margin-top:12px}
 .viewer-hint{font-size:12px}
-.techin{display:grid;gap:22px;padding:6px 0 22px}
 .file-name,.specs,.link-btn{font-size:14px}.specs select{font-size:14px}
 .pb-label{font-size:14px;text-transform:none;letter-spacing:0}.pb-meta,.pb-note,.pb-break summary,.pb-break table,.pb-break td:last-child{font-size:14px}
 .field-group label{font-size:15px}.fine-print{font-size:14px}
@@ -1166,7 +1163,6 @@ footer{background:#fff}.footer-col-title{text-transform:none;letter-spacing:-.01
               </div><button type="button" class="spare" id="spare" hidden></button></div>
             </div>
 
-            <details class="full tech" id="tech"><summary><b>Strength and finish</b><span id="techNow">Standard</span></summary><div class="techin">
             <div class="full">
               <span class="opt-label">Strength <span class="hint">· how solid the inside is</span></span>
               <div class="seg" role="radiogroup" aria-label="Strength">
@@ -1193,7 +1189,6 @@ footer{background:#fff}.footer-col-title{text-transform:none;letter-spacing:-.01
               </div>
               <p class="opt-sub" id="supportNote"></p>
             </div>
-            </div></details>
 
             <div class="full">
               <span class="opt-label">Watch yours being printed? <span class="hint">A short timelapse, free</span></span>
@@ -2920,8 +2915,6 @@ function priceBar() {
   $('barNote').textContent = manual ? 'We reply with a fixed price' : !q ? 'Working it out…'
     : o.post ? `Delivered · ${eur(q.printTotal)} collected` : `Collected · ${eur(q.printTotal + q.shippingFee)} delivered`;
   $('barGo').textContent = state.sample ? 'Try your file' : 'Continue';
-  const word = { strength: { strong: 'Strong', solid: 'Solid' }, quality: { draft: 'Draft', fine: 'Fine' } };
-  $('techNow').textContent = [word.strength[o.strength], word.quality[o.quality]].filter(Boolean).join(' · ') || 'Standard';
   const box = $('pbAmount').getBoundingClientRect();
   bar.classList.toggle('off', form.hidden || (!state.analysis && !manual) || box.bottom < innerHeight);
 }
